@@ -1437,6 +1437,66 @@ p {
   align-items: center;
 }
 
+.mock-history-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.mock-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mock-review-item {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  overflow: hidden;
+}
+
+.mock-review-summary {
+  padding: 12px 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mock-review-summary:hover {
+  background: var(--bg-subtle);
+}
+
+.mock-review-body {
+  padding: 14px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mock-qa-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.mock-answer-box {
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  background: var(--bg-canvas);
+  font-size: 0.92rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* Study Center (Pusat Materi) */
 .subtabs-row {
   display: flex;
@@ -1669,7 +1729,8 @@ p {
     display: flex;
   }
 
-  .ro-grid {
+  .ro-grid,
+  .mock-qa-grid {
     grid-template-columns: 1fr;
   }
 
@@ -7730,8 +7791,20 @@ function importAppStateJson(rawText) {
 // Module: lib/gemini-client.js
 // Optional Gemini API client for deeper Speaking/Writing feedback (runs either via local server proxy or BYOK in browser).
 
+function isLocalServerHost(hostname) {
+  const h = String(hostname || '').toLowerCase();
+  if (!h) return false;
+  if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]') return true;
+  if (/^192\.168\.\d+\.\d+$/.test(h) || /^10\.\d+\.\d+\.\d+$/.test(h)) return true;
+  return /^172\.(1[6-9]|2\d|3[01])\.\d+\.\d+$/.test(h);
+}
+
 async function checkServerGeminiStatus() {
-  if (typeof window === 'undefined' || window.location.protocol === 'file:') {
+  if (
+    typeof window === 'undefined' ||
+    window.location.protocol === 'file:' ||
+    !isLocalServerHost(window.location.hostname)
+  ) {
     return { available: false };
   }
   try {
@@ -9797,14 +9870,100 @@ function startMockSession(mode) {
   renderCurrentView();
 }
 
+function formatMockUserAnswerText(question, draftAnswer, recordedPayload) {
+  const code = question.taskCode;
+  if (code === 'FIB-DD' || code === 'FIB-DND' || code === 'FIB-L') {
+    const arr = Array.isArray(draftAnswer) ? draftAnswer : [];
+    const total = code === 'FIB-DD' ? question.blanks.length : question.answers.length;
+    const lines = [];
+    for (let i = 0; i < total; i++) {
+      lines.push(`#${i + 1}: ${arr[i] ? String(arr[i]).trim() : '(kosong)'}`);
+    }
+    return lines.join('\n');
+  }
+  if (code === 'RO') {
+    const order = Array.isArray(draftAnswer) ? draftAnswer : draftAnswer?.targetIds || [];
+    if (!order.length) return '(Tidak ada kalimat dipindahkan ke Target)';
+    const sentMap = new Map(question.sentences.map((s) => [s.id, s.text]));
+    return order.map((id, idx) => `${idx + 1}. [${id}] ${sentMap.get(id) || ''}`).join('\n');
+  }
+  if (code === 'MCMA-R' || code === 'MCMA-L') {
+    const sel = Array.isArray(draftAnswer) ? draftAnswer : [];
+    if (!sel.length) return '(Tidak ada opsi dipilih)';
+    return sel.map((idx) => `- ${question.options[idx] || `Opsi ${idx + 1}`}`).join('\n');
+  }
+  if (code === 'MCSA-R' || code === 'MCSA-L' || code === 'HCS' || code === 'SMW') {
+    if (typeof draftAnswer !== 'number' || draftAnswer < 0) return '(Tidak ada opsi dipilih)';
+    return question.options[draftAnswer] || '(Opsi tidak valid)';
+  }
+  if (code === 'HIW') {
+    const clicked = Array.isArray(draftAnswer) ? [...new Set(draftAnswer)].sort((a, b) => a - b) : [];
+    if (!clicked.length) return '(Tidak ada kata yang diklik)';
+    const words = question.displayText.split(/\s+/);
+    return clicked.map((idx) => `"${words[idx] || '?'}"`).join(', ');
+  }
+  if (code === 'WFD' || code === 'SWT' || code === 'WE' || code === 'SST') {
+    const txt = String(draftAnswer || '').trim();
+    return txt ? `${txt}\n(${countWordsInText(txt)} kata)` : '(Kosong)';
+  }
+  // Speaking tasks
+  const spoken = String(draftAnswer || recordedPayload?.transcript || '').trim();
+  if (spoken) return spoken;
+  if (recordedPayload?.durationSec) {
+    return `(Rekaman audio ${Math.round(recordedPayload.durationSec)} detik tanpa transkrip teks)`;
+  }
+  return '(Tidak ada rekaman / transkrip)';
+}
+
+function formatMockCorrectKeyText(question) {
+  const code = question.taskCode;
+  if (code === 'FIB-DD') {
+    return question.blanks.map((b, i) => `#${i + 1}: ${b.answer}`).join('\n');
+  }
+  if (code === 'FIB-DND' || code === 'FIB-L') {
+    return question.answers.map((ans, i) => `#${i + 1}: ${ans}`).join('\n');
+  }
+  if (code === 'RO') {
+    const sentMap = new Map(question.sentences.map((s) => [s.id, s.text]));
+    return question.correctOrder.map((id, idx) => `${idx + 1}. [${id}] ${sentMap.get(id) || ''}`).join('\n');
+  }
+  if (code === 'MCMA-R' || code === 'MCMA-L') {
+    return question.correctIndices.map((idx) => `- ${question.options[idx]}`).join('\n');
+  }
+  if (code === 'MCSA-R' || code === 'MCSA-L' || code === 'HCS' || code === 'SMW') {
+    return question.options[question.correctIndex] || '';
+  }
+  if (code === 'HIW') {
+    const words = question.displayText.split(/\s+/);
+    return question.incorrectWordIndices
+      .map((idx) => `"${words[idx]}" -> "${question.corrections[idx]}"`)
+      .join('\n');
+  }
+  if (code === 'WFD') return question.audioText;
+  if (code === 'ASQ') return (question.acceptedAnswers || []).join(' / ');
+  return question.modelAnswer || question.prompt || '';
+}
+
 function advanceMockQuestion(question, gseScore, resultObj) {
   const sess = uiState.mockSession;
   if (!sess) return;
+  const explanationText =
+    question.taskCode === 'RO' && Array.isArray(question.pairExplanations)
+      ? question.pairExplanations.join(' | ')
+      : question.taskCode === 'FIB-DD' && Array.isArray(question.blanks)
+        ? question.blanks.map((b, i) => `#${i + 1} (${b.answer}): ${b.explanationId}`).join(' | ')
+        : question.explanationId || '';
+
   sess.results.push({
     questionId: question.id,
     taskCode: question.taskCode,
+    title: question.title,
     gseScore: typeof gseScore === 'number' ? gseScore : 40,
-    summaryId: resultObj.summaryId || ''
+    summaryId: resultObj.summaryId || '',
+    warnings: Array.isArray(resultObj.warnings) ? resultObj.warnings : [],
+    userAnswerText: formatMockUserAnswerText(question, uiState.draftAnswer, uiState.recordedPayload),
+    correctAnswerText: formatMockCorrectKeyText(question),
+    explanationId: explanationText
   });
 
   sess.index += 1;
@@ -9823,7 +9982,8 @@ function advanceMockQuestion(question, gseScore, resultObj) {
       cefr: report.cefr,
       skills: report.skills,
       skillsProfile: report.skillsProfile,
-      itemsCount: sess.results.length
+      itemsCount: sess.results.length,
+      items: sess.results
     };
     const nextHistory = [entry, ...(uiState.appData.mockHistory || [])].slice(0, 15);
     persistAppData({ ...uiState.appData, mockHistory: nextHistory });
@@ -9870,13 +10030,18 @@ function renderSimulationView(container) {
     return;
   }
 
-  const activeReport = uiState.mockReport || (uiState.appData.mockHistory || [])[0] || null;
+  const history = uiState.appData.mockHistory || [];
+  const activeReport =
+    (uiState.mockReport && history.find((h) => h.id === uiState.mockReport.id)) ||
+    uiState.mockReport ||
+    history[0] ||
+    null;
 
   container.innerHTML = `
     <div>
       <h1>Simulasi Tes &amp; PTE Academic Score Report</h1>
       <p class="helper-text">
-        Uji kesiapan dalam format terurut ala ruang tes komputer, lengkap dengan penilaian terintegrasi skala 10-90 GSE dan 8 Skills Profile.
+        Uji kesiapan dalam format terurut ala ruang tes komputer, lengkap dengan penilaian terintegrasi skala 10-90 GSE, 8 Skills Profile, serta rincian jawaban per soal.
       </p>
     </div>
 
@@ -9927,12 +10092,36 @@ function renderSimulationView(container) {
     </div>
 
     ${
+      history.length > 0
+        ? `<div class="card">
+            <div class="mock-history-strip">
+              <span class="field-label" style="margin:0;">Riwayat Simulasi (${history.length}):</span>
+              ${history
+                .map((h, i) => {
+                  const isSel = activeReport && activeReport.id === h.id;
+                  const dt = new Date(h.finishedAt).toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  });
+                  return `<button type="button" class="preset-btn ${isSel ? 'is-selected' : ''}" data-select-mock-report="${escapeHtml(
+                    h.id
+                  )}">#${i + 1} ${escapeHtml(h.mode.toUpperCase())} (${h.overall ?? '--'}) | ${escapeHtml(dt)}</button>`;
+                })
+                .join('')}
+            </div>
+          </div>`
+        : ''
+    }
+
+    ${
       activeReport
         ? renderScoreReportCardHtml(activeReport)
         : `<div class="card">
             <h2>Belum Ada Laporan Skor Simulasi</h2>
             <p class="helper-text" style="margin-top:6px;">
-              Jalankan salah satu simulasi di atas untuk melihat PTE Academic Score Report 10-90 GSE, padanan CEFR, dan 8 Skills Profile kamu.
+              Jalankan salah satu simulasi di atas hingga soal terakhir untuk melihat PTE Academic Score Report 10-90 GSE, 8 Skills Profile, dan rincian jawaban per soal.
             </p>
           </div>`
     }
@@ -9940,6 +10129,23 @@ function renderSimulationView(container) {
 
   container.querySelectorAll('[data-start-mock]').forEach((btn) => {
     btn.addEventListener('click', () => startMockSession(btn.dataset.startMock));
+  });
+
+  container.querySelectorAll('[data-select-mock-report]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const found = history.find((h) => h.id === btn.dataset.selectMockReport);
+      if (found) {
+        uiState.mockReport = found;
+        renderSimulationView(container);
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-mock-retry-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = QUESTION_MAP.get(btn.dataset.mockRetryQ);
+      if (q) switchView('latihan', { taskCode: q.taskCode, questionId: q.id });
+    });
   });
 }
 
@@ -10026,6 +10232,73 @@ function renderScoreReportCardHtml(report) {
             })
             .join('')}
         </div>
+      </div>
+
+      <div>
+        <h3>Rincian Jawaban &amp; Pembahasan per Soal</h3>
+        ${
+          Array.isArray(report.items) && report.items.length > 0
+            ? `<div class="mock-review-list" style="margin-top:10px;">
+                ${report.items
+                  .map((item, idx) => {
+                    const q = QUESTION_MAP.get(item.questionId);
+                    const meta = TASK_META_MAP.get(item.taskCode);
+                    const sc = Number(item.gseScore) || 10;
+                    const tagCls = sc >= target ? 'tag-ok' : sc >= whvMin ? 'tag-teal' : 'tag-err';
+                    const titleText = item.title || q?.title || item.questionId;
+                    const explainText =
+                      item.explanationId ||
+                      (q?.taskCode === 'RO' && Array.isArray(q.pairExplanations)
+                        ? q.pairExplanations.join(' | ')
+                        : q?.taskCode === 'FIB-DD' && Array.isArray(q.blanks)
+                          ? q.blanks.map((b, i) => `#${i + 1} (${b.answer}): ${b.explanationId}`).join(' | ')
+                          : q?.explanationId || '');
+                    return `
+                      <details class="mock-review-item" ${sc < target || idx === 0 ? 'open' : ''}>
+                        <summary class="mock-review-summary">
+                          <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span class="tag tag-navy">#${idx + 1} ${escapeHtml(meta ? meta.code : item.taskCode)}</span>
+                            <span>${escapeHtml(titleText)}</span>
+                          </span>
+                          <span class="tag ${tagCls}">${sc} / 90 GSE</span>
+                        </summary>
+                        <div class="mock-review-body">
+                          ${item.summaryId ? `<p class="helper-text"><strong>Ringkasan Skor:</strong> ${escapeHtml(item.summaryId)}</p>` : ''}
+                          ${
+                            Array.isArray(item.warnings) && item.warnings.length
+                              ? `<p class="helper-text" style="color:var(--err-text);"><strong>Catatan:</strong> ${escapeHtml(
+                                  item.warnings.join(' | ')
+                                )}</p>`
+                              : ''
+                          }
+                          <div class="mock-qa-grid">
+                            <div>
+                              <span class="field-label">Jawaban Kamu</span>
+                              <div class="mock-answer-box">${escapeHtml(item.userAnswerText || '(Tidak tercatat)')}</div>
+                            </div>
+                            <div>
+                              <span class="field-label">Kunci / Model Answer</span>
+                              <div class="mock-answer-box">${escapeHtml(
+                                item.correctAnswerText || (q ? formatMockCorrectKeyText(q) : '-')
+                              )}</div>
+                            </div>
+                          </div>
+                          ${explainText ? `<p class="helper-text"><strong>Pembahasan:</strong> ${escapeHtml(explainText)}</p>` : ''}
+                          <div>
+                            <button type="button" class="btn btn-outline btn-sm" data-mock-retry-q="${escapeHtml(item.questionId)}">
+                              Latih Ulang Soal Ini
+                            </button>
+                          </div>
+                        </div>
+                      </details>
+                    `;
+                  })
+                  .join('')}
+              </div>`
+            : `<p class="muted-note" style="margin-top:8px;">
+                Simulasi lama ini belum menyimpan rincian jawaban per soal. Jalankan simulasi baru untuk melihat perbandingan jawaban lengkap.
+              </p>`
+        }
       </div>
     </section>
   `;
