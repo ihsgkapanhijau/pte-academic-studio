@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PTE Studio 2025 | Latihan &amp; Materi PTE Academic</title>
+    <meta
+      name="description"
+      content="Platform belajar dan simulasi PTE Academic edisi 2025 bergaya ujian komputer untuk persiapan WHV dan target skor 40+."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            class="icon-btn mobile-only"
+            aria-label="Buka menu navigasi"
+            aria-expanded="false"
+            aria-controls="primary-nav"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
+            </svg>
+          </button>
+          <a href="#beranda" class="brand-link" data-nav="beranda">
+            <span class="brand-wordmark">PTE Studio</span>
+            <span class="brand-edition">2025</span>
+          </a>
+        </div>
+
+        <nav id="primary-nav" class="primary-nav" aria-label="Navigasi utama">
+          <button type="button" class="nav-tab is-active" data-view="beranda">Beranda</button>
+          <button type="button" class="nav-tab" data-view="latihan">Latihan Soal</button>
+          <button type="button" class="nav-tab" data-view="simulasi">Simulasi Tes</button>
+          <button type="button" class="nav-tab" data-view="materi">Pusat Materi</button>
+          <button type="button" class="nav-tab" data-view="catatan">
+            Catatan Salah
+            <span id="nav-mistake-count" class="nav-count" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <button type="button" id="btn-mic-check" class="btn btn-outline btn-sm">Cek Mic</button>
+          <button
+            type="button"
+            id="btn-theme-toggle"
+            class="icon-btn"
+            aria-label="Ganti tema terang atau gelap"
+            title="Ganti Light / Dark mode"
+          >
+            <span id="theme-icon-label" class="theme-label">Dark</span>
+          </button>
+          <button type="button" id="btn-open-settings" class="icon-btn" aria-label="Buka pengaturan">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div id="view-container" class="view-container">
+        <p class="loading-note">Memuat PTE Academic Studio...</p>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p>
+          <strong>PTE Studio 2025</strong> disusun berdasarkan struktur resmi <em>The Official Guide to PTE Academic (2025)</em>.
+          Seluruh progres tersimpan lokal di browser ini.
+        </p>
+        <div class="footer-actions">
+          <button type="button" id="btn-footer-export" class="text-btn">Backup JSON</button>
+          <button type="button" id="btn-footer-materials" class="text-btn">Panduan Hari H</button>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Modal Cek Mikrofon -->
+    <div id="mic-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="mic-modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="mic-modal-title">Cek Mikrofon &amp; Pengenalan Suara</h2>
+          <button type="button" class="icon-btn modal-close" data-close-modal="mic-modal" aria-label="Tutup dialog cek mikrofon">Tutup</button>
+        </div>
+        <div class="modal-body">
+          <p class="helper-text">
+            Posisikan mikrofon sekitar dua jari dari sudut mulut, lalu klik mulai dan baca kalimat uji dengan suara normal.
+          </p>
+          <blockquote class="sample-read">
+            "Hello, I am testing my microphone volume and speaking clarity for PTE Academic."
+          </blockquote>
+          <div class="meter-wrap" aria-label="Indikator level suara mikrofon">
+            <div id="mic-test-bar" class="meter-fill"></div>
+          </div>
+          <div class="modal-controls-row">
+            <button type="button" id="btn-mic-test-start" class="btn btn-primary">Mulai Tes Mic</button>
+            <button type="button" id="btn-mic-test-stop" class="btn btn-outline" disabled>Stop</button>
+          </div>
+          <p id="mic-test-status" class="status-text" aria-live="polite">Siap menguji mikrofon.</p>
+          <div id="mic-test-playback-wrap" hidden>
+            <label class="field-label">Putar ulang rekaman uji:</label>
+            <audio id="mic-test-audio" controls></audio>
+            <p id="mic-test-transcript" class="transcript-preview"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Pengaturan & Backup -->
+    <div
+      id="settings-modal"
+      class="modal-backdrop"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="settings-modal-title">Pengaturan Belajar &amp; Backup Data</h2>
+          <button type="button" class="icon-btn modal-close" data-close-modal="settings-modal" aria-label="Tutup pengaturan">Tutup</button>
+        </div>
+        <div class="modal-body">
+          <form id="settings-form" class="settings-form">
+            <div class="form-row">
+              <label for="set-target-score" class="field-label">Target Skor Pribadi (10-90)</label>
+              <input id="set-target-score" type="number" min="10" max="90" step="1" class="input-field" />
+            </div>
+            <div class="form-row">
+              <label for="set-whv-min" class="field-label">Batas Minimal Visa / Institusi</label>
+              <input id="set-whv-min" type="number" min="10" max="90" step="1" class="input-field" />
+            </div>
+            <div class="form-row">
+              <label for="set-exam-date" class="field-label">Perkiraan Tanggal Tes</label>
+              <input id="set-exam-date" type="date" class="input-field" />
+            </div>
+            <div class="form-row">
+              <label for="set-audio-rate" class="field-label">Kecepatan Audio TTS</label>
+              <select id="set-audio-rate" class="input-field">
+                <option value="0.85">0.85x (Lebih Pelan)</option>
+                <option value="1">1.0x (Normal Ujian)</option>
+                <option value="1.15">1.15x (Lebih Cepat)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="set-audio-accent" class="field-label">Preferensi Aksen Audio</label>
+              <select id="set-audio-accent" class="input-field">
+                <option value="auto">Campuran Otomatis</option>
+                <option value="en-AU">Australian English (en-AU)</option>
+                <option value="en-GB">British English (en-GB)</option>
+                <option value="en-US">American English (en-US)</option>
+              </select>
+            </div>
+            <div class="form-row checkbox-row">
+              <input id="set-strict-mode" type="checkbox" />
+              <label for="set-strict-mode">Aktifkan Mode Ujian Ketat (audio 1x putar dan timer aktif)</label>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="form-row">
+              <label for="set-gemini-key" class="field-label">Gemini API Key (Opsional, untuk Review Tambahan)</label>
+              <input
+                id="set-gemini-key"
+                type="password"
+                placeholder="Kosongkan jika memakai auto-scoring lokal saja"
+                class="input-field"
+                autocomplete="off"
+              />
+              <span id="gemini-server-badge" class="helper-text"></span>
+            </div>
+
+            <div class="modal-controls-row">
+              <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
+              <span id="settings-save-feedback" class="status-text" aria-live="polite"></span>
+            </div>
+          </form>
+
+          <hr class="divider" />
+
+          <div class="backup-section">
+            <h3>Backup &amp; Pulihkan Progres (JSON)</h3>
+            <p class="helper-text">Ekspor seluruh riwayat nilai, bookmark, dan checklist agar aman berpindah perangkat.</p>
+            <div class="modal-controls-row">
+              <button type="button" id="btn-export-json" class="btn btn-outline">Unduh Backup JSON</button>
+              <label class="btn btn-outline file-upload-btn" for="input-import-json">Impor File JSON</label>
+              <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+            </div>
+            <p id="import-feedback" class="status-text" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
