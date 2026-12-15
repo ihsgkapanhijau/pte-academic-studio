@@ -1,0 +1,3171 @@
+// Main application controller for PTE Engine: Belajar PTE Academic (2025 Edition).
+
+import {
+  PTE_PARTS,
+  PTE_TASK_TYPES,
+  SCORE_PRESETS,
+  SKILLS_PROFILE_AREAS
+} from './data/exam-blueprint.js';
+import { SPEAKING_QUESTIONS } from './data/questions-speaking.js';
+import { WRITING_QUESTIONS } from './data/questions-writing.js';
+import { READING_QUESTIONS } from './data/questions-reading.js';
+import { LISTENING_QUESTIONS } from './data/questions-listening.js';
+import {
+  ACADEMIC_COLLOCATIONS,
+  EFFECTIVE_SKILLS_CHECKLISTS,
+  PTE_GLOSSARY,
+  SAFE_FRAMEWORKS_2025,
+  TEST_DAY_GUIDE,
+  WHV_30DAY_PLAN
+} from './data/study-materials.js';
+import {
+  computeIntegratedScoreReport,
+  countWordsInText,
+  getCefrForScore,
+  scoreObjectiveQuestion,
+  scoreSpeakingQuestion,
+  scoreWritingQuestion
+} from './lib/scoring.js';
+import { renderDescribeImageSvg } from './lib/chart-renderer.js';
+import { PteAudioEngine } from './lib/audio-engine.js';
+import {
+  exportAppStateJson,
+  importAppStateJson,
+  loadAppState,
+  recordQuestionAttempt,
+  saveAppState,
+  toggleQuestionBookmark
+} from './lib/storage.js';
+import { checkServerGeminiStatus, requestGeminiReview } from './lib/gemini-client.js';
+
+const ALL_BANK_QUESTIONS = [
+  ...SPEAKING_QUESTIONS,
+  ...WRITING_QUESTIONS,
+  ...READING_QUESTIONS,
+  ...LISTENING_QUESTIONS
+];
+
+const QUESTION_MAP = new Map(ALL_BANK_QUESTIONS.map((q) => [q.id, q]));
+const TASK_META_MAP = new Map(PTE_TASK_TYPES.map((t) => [t.code, t]));
+
+const audioEngine = new PteAudioEngine();
+
+const uiState = {
+  appData: loadAppState(),
+  currentView: 'beranda',
+  activePlanWeek: 1,
+  activeTaskCode: 'RA',
+  activeQuestionId: 'ra-01',
+  difficultyFilter: 'all',
+  mobileSidebarOpen: false,
+  scratchpadOpen: false,
+  scratchpadText: '',
+  senseGroupPreview: false,
+  timerIntervalId: null,
+  timerSecondsLeft: 0,
+  timerPhase: 'idle', // idle | prep | record | work
+  audioPlayedCount: 0,
+  speakingStage: 'ready', // ready | prep | recording | recorded
+  stopMicFn: null,
+  recordedPayload: null,
+  selectedBankWord: null,
+  activeDndSlot: null,
+  draftAnswer: null,
+  lastResult: null,
+  geminiStatusText: '',
+  geminiFeedback: '',
+  geminiBusy: false,
+  serverGeminiAvailable: false,
+  // Study center state
+  materiTab: 'guides',
+  materiGuideCode: 'RA',
+  collocationCat: 'all',
+  flashcardIdx: 0,
+  flashcardFlipped: false,
+  glossaryQuery: '',
+  // Mistake book filter
+  mistakeFilter: 'all',
+  // Mock test state
+  mockSession: null, // { mode, queue, index, startedAt, sectionSecondsLeft, results: [] }
+  mockReport: null,
+  // Mic modal state
+  stopTestMicFn: null
+};
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function daysUntilDate(isoDate) {
+  if (!isoDate) return 30;
+  const target = new Date(`${isoDate}T00:00:00`);
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+}
+
+function getQuestionsByTask(taskCode, difficulty = 'all') {
+  return ALL_BANK_QUESTIONS.filter(
+    (q) => q.taskCode === taskCode && (difficulty === 'all' || q.difficulty === difficulty)
+  );
+}
+
+function clearActiveTimer() {
+  if (uiState.timerIntervalId) {
+    clearInterval(uiState.timerIntervalId);
+    uiState.timerIntervalId = null;
+  }
+}
+
+function resetQuestionSession(question) {
+  clearActiveTimer();
+  audioEngine.stopAll();
+  uiState.stopMicFn = null;
+  uiState.recordedPayload = null;
+  uiState.speakingStage = 'ready';
+  uiState.audioPlayedCount = 0;
+  uiState.selectedBankWord = null;
+  uiState.activeDndSlot = null;
+  uiState.lastResult = null;
+  uiState.geminiFeedback = '';
+  uiState.geminiStatusText = '';
+  uiState.geminiBusy = false;
+
+  const taskMeta = TASK_META_MAP.get(question.taskCode);
+  uiState.timerSecondsLeft = taskMeta ? taskMeta.responseSeconds : 60;
+  uiState.timerPhase = 'idle';
+
+  if (question.taskCode === 'FIB-DD') {
+    uiState.draftAnswer = new Array(question.blanks.length).fill('');
+  } else if (question.taskCode === 'FIB-DND') {
+    uiState.draftAnswer = new Array(question.answers.length).fill('');
+  } else if (question.taskCode === 'FIB-L') {
+    uiState.draftAnswer = new Array(question.answers.length).fill('');
+  } else if (question.taskCode === 'RO') {
+    uiState.draftAnswer = {
+      sourceIds: question.sentences.map((s) => s.id),
+      targetIds: []
+    };
+  } else if (question.taskCode === 'MCMA-R' || question.taskCode === 'MCMA-L' || question.taskCode === 'HIW') {
+    uiState.draftAnswer = [];
+  } else if (question.taskCode === 'MCSA-R' || question.taskCode === 'MCSA-L' || question.taskCode === 'HCS' || question.taskCode === 'SMW') {
+    uiState.draftAnswer = null;
+  } else {
+    uiState.draftAnswer = '';
+  }
+}
+
+function persistAppData(nextData) {
+  uiState.appData = nextData;
+  saveAppState(nextData);
+  updateMistakeCounterBadge();
+}
+
+function applyTheme(theme) {
+  const safeTheme = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', safeTheme);
+  const label = document.getElementById('theme-icon-label');
+  if (label) {
+    label.textContent = safeTheme === 'dark' ? 'Light' : 'Dark';
+  }
+}
+
+function getMistakeQuestionIds() {
+  const target = Number(uiState.appData.targetScore) || 40;
+  const ids = new Set(uiState.appData.bookmarks || []);
+  for (const [qId, att] of Object.entries(uiState.appData.attempts || {})) {
+    const q = QUESTION_MAP.get(qId);
+    const meta = q ? TASK_META_MAP.get(q.taskCode) : null;
+    if (meta && meta.isScored && typeof att.lastScore === 'number' && att.lastScore < target) {
+      ids.add(qId);
+    }
+  }
+  return [...ids].filter((id) => QUESTION_MAP.has(id));
+}
+
+function updateMistakeCounterBadge() {
+  const el = document.getElementById('nav-mistake-count');
+  if (!el) return;
+  const count = getMistakeQuestionIds().length;
+  el.textContent = String(count);
+  el.hidden = count === 0;
+}
+
+function switchView(viewName, { taskCode = null, questionId = null, materiTab = null } = {}) {
+  clearActiveTimer();
+  audioEngine.stopAll();
+  uiState.currentView = viewName;
+
+  if (taskCode && TASK_META_MAP.has(taskCode)) {
+    uiState.activeTaskCode = taskCode;
+    const list = getQuestionsByTask(taskCode, 'all');
+    const chosen = questionId ? QUESTION_MAP.get(questionId) : list[0];
+    if (chosen) {
+      uiState.activeQuestionId = chosen.id;
+      uiState.difficultyFilter = 'all';
+      resetQuestionSession(chosen);
+    }
+  } else if (viewName === 'latihan') {
+    const currentQ = QUESTION_MAP.get(uiState.activeQuestionId);
+    if (!currentQ) {
+      const first = ALL_BANK_QUESTIONS[0];
+      uiState.activeTaskCode = first.taskCode;
+      uiState.activeQuestionId = first.id;
+      resetQuestionSession(first);
+    }
+  }
+
+  if (materiTab) {
+    uiState.materiTab = materiTab;
+  }
+
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    btn.classList.toggle('is-active', btn.dataset.view === viewName);
+  });
+
+  // Close mobile menu drawer if open
+  const nav = document.getElementById('primary-nav');
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  if (nav && menuBtn) {
+    nav.classList.remove('is-open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+  }
+
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  const container = document.getElementById('view-container');
+  if (!container) return;
+
+  if (uiState.currentView === 'beranda') {
+    renderDashboardView(container);
+  } else if (uiState.currentView === 'latihan') {
+    renderPracticeView(container);
+  } else if (uiState.currentView === 'simulasi') {
+    renderSimulationView(container);
+  } else if (uiState.currentView === 'materi') {
+    renderStudyCenterView(container);
+  } else if (uiState.currentView === 'catatan') {
+    renderMistakeBookView(container);
+  }
+}
+
+/* ============================================================================
+ * VIEW 1: BERANDA (DASHBOARD & 30-DAY WHV STUDY PLAN)
+ * ============================================================================ */
+function renderDashboardView(container) {
+  const data = uiState.appData;
+  const report = computeIntegratedScoreReport(data.attempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
+  const daysLeft = daysUntilDate(data.examDate);
+  const targetCefr = getCefrForScore(data.targetScore);
+
+  const highImpactTasks = PTE_TASK_TYPES.filter((t) => t.impactLevel === 'high' || t.isNew2025);
+  const activeWeekObj = WHV_30DAY_PLAN.find((w) => w.week === uiState.activePlanWeek) || WHV_30DAY_PLAN[0];
+
+  const skillCardsHtml = [
+    { key: 'speaking', label: 'Speaking', hint: 'RA, RS, DI, RL, SGD, RTS' },
+    { key: 'writing', label: 'Writing', hint: 'SWT, WE, SST, WFD' },
+    { key: 'reading', label: 'Reading', hint: 'FIB-DD, FIB-DND, RO, HIW, SWT' },
+    { key: 'listening', label: 'Listening', hint: 'RS, WFD, FIB-L, HIW, SST, SGD' }
+  ]
+    .map((sk) => {
+      const val = report.skills[sk.key];
+      const pct = val !== null ? Math.round(((val - 10) / 80) * 100) : 0;
+      const whvPct = Math.round(((Math.max(10, Math.min(90, data.whvMinScore)) - 10) / 80) * 100);
+      const targetPct = Math.round(((Math.max(10, Math.min(90, data.targetScore)) - 10) / 80) * 100);
+      const statusTag =
+        val === null
+          ? '<span class="tag tag-navy">Belum ada data</span>'
+          : val >= data.targetScore
+            ? `<span class="tag tag-ok">Mencapai target ${data.targetScore}</span>`
+            : val >= data.whvMinScore
+              ? `<span class="tag tag-teal">Di atas batas WHV ${data.whvMinScore}</span>`
+              : `<span class="tag tag-err">Di bawah batas ${data.whvMinScore}</span>`;
+      return `
+        <article class="skill-card">
+          <div class="audio-controls-row">
+            <h3>${sk.label}</h3>
+            ${statusTag}
+          </div>
+          <div class="skill-score-num">${val !== null ? `${val} / 90` : '--'}</div>
+          <div class="bar-track" aria-hidden="true">
+            <div class="bar-fill" style="width: ${pct}%"></div>
+            <span class="bar-marker-whv" style="left: ${whvPct}%" title="Min WHV ${data.whvMinScore}"></span>
+            <span class="bar-marker-target" style="left: ${targetPct}%" title="Target ${data.targetScore}"></span>
+          </div>
+          <p class="muted-note">${sk.hint}</p>
+        </article>
+      `;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <section class="hero-band">
+      <div class="hero-copy">
+        <h1>PTE Engine: Belajar PTE Academic</h1>
+        <p class="helper-text">
+          Disusun mengikuti format PTE Academic edisi 2025 (proyek belajar independen, tidak berafiliasi dengan Pearson) untuk persiapan 30 hari menuju target pribadi <strong>${data.targetScore}+</strong> (aman di atas batas minimal WHV <strong>${data.whvMinScore}</strong>).
+          Mencakup seluruh 23 tipe soal termasuk tipe baru <strong>Summarize Group Discussion</strong> dan <strong>Respond to a Situation</strong>.
+        </p>
+        <div class="hero-actions">
+          <button type="button" id="dash-start-ra" class="btn btn-primary">Mulai Latihan Read Aloud</button>
+          <button type="button" id="dash-open-materi" class="btn btn-navy">Buka Pusat Materi</button>
+          <button type="button" id="dash-open-mock" class="btn btn-outline">Simulasi Mini Mock</button>
+        </div>
+      </div>
+
+      <aside class="target-box" aria-label="Ringkasan Target Skor dan Jadwal">
+        <div class="target-metrics-row">
+          <div class="metric-pair">
+            <span class="metric-label">Estimasi Skor Saat Ini</span>
+            <span class="metric-big">${report.overall !== null ? report.overall : '--'}</span>
+            <span class="muted-note">${
+              report.overall !== null
+                ? `CEFR ${report.cefr.code} (${report.totalAttempted} soal dikerjakan)`
+                : 'Kerjakan minimal 1 soal untuk mulai menghitung'
+            }</span>
+          </div>
+          <div class="metric-pair">
+            <span class="metric-label">Target Pribadi / WHV Min</span>
+            <span class="metric-big">${data.targetScore} <small style="font-size:0.9rem;color:var(--text-muted)">/ min ${data.whvMinScore}</small></span>
+            <span class="muted-note">Setara ${targetCefr.code} | ${daysLeft >= 0 ? `${daysLeft} hari menuju tes` : 'Jadwal tes terlewat'}</span>
+          </div>
+        </div>
+        <div>
+          <span class="field-label">Pilih Cepat Target Skor:</span>
+          <div class="preset-strip">
+            ${SCORE_PRESETS.map(
+              (p) =>
+                `<button type="button" class="preset-btn ${data.targetScore === p.score ? 'is-selected' : ''}" data-preset-score="${p.score}">${escapeHtml(p.label)}</button>`
+            ).join('')}
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section aria-label="Ringkasan 4 Kemampuan Utama">
+      <div class="skills-strip">${skillCardsHtml}</div>
+    </section>
+
+    <section class="dashboard-split">
+      <div class="card">
+        <h2>Prioritas Skor 40+ &amp; Tipe Baru 2025</h2>
+        <p class="helper-text">
+          Fokuskan 70% waktumu di tipe berimpact tinggi berikut agar skor aman jauh di atas batas WHV ${data.whvMinScore}.
+        </p>
+        <div class="priority-list">
+          ${highImpactTasks
+            .map((t) => {
+              const count = getQuestionsByTask(t.code).length;
+              const badge = t.isNew2025
+                ? '<span class="tag tag-amber">Baru 2025</span>'
+                : '<span class="tag tag-teal">High Impact</span>';
+              return `
+                <button type="button" class="priority-item" data-jump-task="${t.code}">
+                  <div>
+                    <strong>${escapeHtml(t.name)}</strong>
+                    <div class="muted-note">${escapeHtml(t.whvTipId)}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
+                    ${badge}
+                    <span class="muted-note">${count} soal</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="audio-controls-row">
+          <div>
+            <h2>Roadmap Belajar 30 Hari (Target ${data.targetScore}+)</h2>
+            <p class="helper-text">${escapeHtml(activeWeekObj.goalId)}</p>
+          </div>
+          <span class="tag tag-navy">${countCompletedPlanTasks()} / ${countTotalPlanTasks()} selesai</span>
+        </div>
+
+        <div class="week-tabs" role="tablist" aria-label="Pilih minggu belajar">
+          ${WHV_30DAY_PLAN.map(
+            (w) =>
+              `<button type="button" role="tab" aria-selected="${w.week === uiState.activePlanWeek}" class="week-tab ${
+                w.week === uiState.activePlanWeek ? 'is-active' : ''
+              }" data-plan-week="${w.week}">Minggu ${w.week}</button>`
+          ).join('')}
+        </div>
+
+        <div>
+          ${activeWeekObj.days
+            .map(
+              (dayItem) => `
+              <div class="plan-day-card">
+                <div class="audio-controls-row">
+                  <h3>${escapeHtml(dayItem.day)}: ${escapeHtml(dayItem.title)}</h3>
+                  <button type="button" class="btn btn-outline btn-sm" data-jump-task="${dayItem.practiceLink}">Latih ${dayItem.practiceLink}</button>
+                </div>
+                ${dayItem.tasks
+                  .map((txt, idx) => {
+                    const key = `${dayItem.id}_${idx}`;
+                    const checked = Boolean(data.planDone[key]);
+                    return `
+                      <label class="plan-task-row">
+                        <input type="checkbox" data-plan-key="${key}" ${checked ? 'checked' : ''} />
+                        <span>${escapeHtml(txt)}</span>
+                      </label>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    </section>
+  `;
+
+  container.querySelector('#dash-start-ra')?.addEventListener('click', () => switchView('latihan', { taskCode: 'RA' }));
+  container.querySelector('#dash-open-materi')?.addEventListener('click', () => switchView('materi'));
+  container.querySelector('#dash-open-mock')?.addEventListener('click', () => switchView('simulasi'));
+
+  container.querySelectorAll('[data-preset-score]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTarget = Number(btn.dataset.presetScore);
+      persistAppData({ ...uiState.appData, targetScore: nextTarget });
+      renderDashboardView(container);
+    });
+  });
+
+  container.querySelectorAll('[data-jump-task]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView('latihan', { taskCode: btn.dataset.jumpTask }));
+  });
+
+  container.querySelectorAll('[data-plan-week]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.activePlanWeek = Number(btn.dataset.planWeek);
+      renderDashboardView(container);
+    });
+  });
+
+  wireTablistKeyboard(container, '[data-plan-week]');
+
+  container.querySelectorAll('[data-plan-key]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const nextPlan = { ...uiState.appData.planDone, [chk.dataset.planKey]: chk.checked };
+      persistAppData({ ...uiState.appData, planDone: nextPlan });
+      renderDashboardView(container);
+    });
+  });
+}
+
+function countTotalPlanTasks() {
+  return WHV_30DAY_PLAN.reduce((sum, w) => sum + w.days.reduce((s, d) => s + d.tasks.length, 0), 0);
+}
+
+function countCompletedPlanTasks() {
+  return Object.values(uiState.appData.planDone || {}).filter(Boolean).length;
+}
+
+/* ============================================================================
+ * VIEW 2: LATIHAN SOAL (ALL 23 TASK TYPES)
+ * ============================================================================ */
+function renderPracticeView(container) {
+  const taskMeta = TASK_META_MAP.get(uiState.activeTaskCode) || PTE_TASK_TYPES[0];
+  const filteredList = getQuestionsByTask(taskMeta.code, uiState.difficultyFilter);
+  let activeQ = QUESTION_MAP.get(uiState.activeQuestionId);
+  if (!activeQ || activeQ.taskCode !== taskMeta.code) {
+    activeQ = filteredList[0] || getQuestionsByTask(taskMeta.code, 'all')[0];
+    if (activeQ) {
+      uiState.activeQuestionId = activeQ.id;
+      resetQuestionSession(activeQ);
+    }
+  }
+
+  const sections = [
+    { key: 'speaking', label: 'Part 1: Speaking (8)' },
+    { key: 'writing', label: 'Part 1: Writing (2)' },
+    { key: 'reading', label: 'Part 2: Reading (5)' },
+    { key: 'listening', label: 'Part 3: Listening (8)' }
+  ];
+
+  const sidebarHtml = sections
+    .map((sec) => {
+      const tasks = PTE_TASK_TYPES.filter((t) => t.section === sec.key);
+      return `
+        <div>
+          <div class="sidebar-group-title">${sec.label}</div>
+          ${tasks
+            .map((t) => {
+              const list = getQuestionsByTask(t.code);
+              const done = list.filter((q) => uiState.appData.attempts[q.id]).length;
+              return `
+                <button type="button" class="task-nav-btn ${t.code === taskMeta.code ? 'is-active' : ''}" data-select-task="${t.code}">
+                  <span>${escapeHtml(t.shortName)}${t.isNew2025 ? ' *' : ''}</span>
+                  <span class="task-nav-meta">${done}/${list.length}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    })
+    .join('');
+
+  const allInTask = getQuestionsByTask(taskMeta.code, 'all');
+  const displayList = filteredList.length > 0 ? filteredList : allInTask;
+  const isBookmarked = activeQ ? uiState.appData.bookmarks.includes(activeQ.id) : false;
+
+  container.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+      <div>
+        <h1>Latihan Soal: ${escapeHtml(taskMeta.name)}</h1>
+        <p class="helper-text">${escapeHtml(taskMeta.summaryId)}</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${taskMeta.isNew2025 ? '<span class="tag tag-amber">Tipe Baru 2025</span>' : ''}
+        <span class="tag tag-teal">${escapeHtml(taskMeta.scoringMode)}</span>
+        <span class="tag tag-navy">${escapeHtml(taskMeta.taskCountRange)} di ujian</span>
+        <button type="button" id="btn-open-task-guide" class="btn btn-outline btn-sm">Lihat Strategi ${taskMeta.code}</button>
+      </div>
+    </div>
+
+    <div class="practice-layout">
+      <aside class="task-sidebar ${uiState.mobileSidebarOpen ? '' : 'is-collapsed-mobile'}" aria-label="Daftar 23 tipe soal PTE Academic">
+        <button
+          type="button"
+          id="btn-toggle-sidebar-mobile"
+          class="btn btn-outline btn-sm sidebar-mobile-toggle"
+          aria-expanded="${uiState.mobileSidebarOpen}"
+        >
+          <span>Pilih Tipe Soal (23): ${escapeHtml(taskMeta.shortName)}</span>
+          <span>${uiState.mobileSidebarOpen ? 'Tutup' : 'Buka'}</span>
+        </button>
+        <div class="task-sidebar-groups">
+          ${sidebarHtml}
+          <p class="muted-note" style="padding:0 6px;">* Tipe soal baru PTE Academic 2025.</p>
+        </div>
+      </aside>
+
+      <div class="practice-main">
+        <div class="question-selector-bar">
+          <div class="audio-controls-row">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label for="diff-filter" class="field-label" style="margin:0;">Tingkat:</label>
+              <select id="diff-filter" class="inline-select" style="margin:0;">
+                <option value="all" ${uiState.difficultyFilter === 'all' ? 'selected' : ''}>Semua (${allInTask.length})</option>
+                <option value="dasar" ${uiState.difficultyFilter === 'dasar' ? 'selected' : ''}>Dasar</option>
+                <option value="menengah" ${uiState.difficultyFilter === 'menengah' ? 'selected' : ''}>Menengah</option>
+                <option value="lanjut" ${uiState.difficultyFilter === 'lanjut' ? 'selected' : ''}>Lanjut</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button type="button" id="btn-toggle-strict" class="btn btn-outline btn-sm">
+                ${uiState.appData.examStrictMode ? 'Mode Ujian Ketat: ON' : 'Mode Latihan Bebas'}
+              </button>
+              <button type="button" id="btn-toggle-bookmark" class="btn btn-outline btn-sm">
+                ${isBookmarked ? 'Tersimpan di Bookmark' : 'Simpan Bookmark'}
+              </button>
+            </div>
+          </div>
+
+          <div class="question-pills" role="list" aria-label="Pilih nomor soal">
+            ${displayList
+              .map((q, idx) => {
+                const attempted = Boolean(uiState.appData.attempts[q.id]);
+                return `<button type="button" class="q-pill ${q.id === activeQ.id ? 'is-active' : ''} ${attempted ? 'is-done' : ''}" data-select-q="${q.id}" title="${escapeHtml(q.title)}">#${idx + 1}</button>`;
+              })
+              .join('')}
+          </div>
+        </div>
+
+        <div id="exam-simulator-mount"></div>
+      </div>
+    </div>
+  `;
+
+  container.querySelector('#btn-open-task-guide')?.addEventListener('click', () => {
+    uiState.materiGuideCode = taskMeta.code;
+    switchView('materi', { materiTab: 'guides' });
+  });
+
+  container.querySelector('#btn-toggle-sidebar-mobile')?.addEventListener('click', () => {
+    uiState.mobileSidebarOpen = !uiState.mobileSidebarOpen;
+    renderPracticeView(container);
+  });
+
+  container.querySelectorAll('[data-select-task]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.mobileSidebarOpen = false;
+      switchView('latihan', { taskCode: btn.dataset.selectTask });
+    });
+  });
+
+  container.querySelector('#diff-filter')?.addEventListener('change', (ev) => {
+    uiState.difficultyFilter = ev.target.value;
+    const filtered = getQuestionsByTask(taskMeta.code, uiState.difficultyFilter);
+    if (filtered.length > 0) {
+      uiState.activeQuestionId = filtered[0].id;
+      resetQuestionSession(filtered[0]);
+    }
+    renderPracticeView(container);
+  });
+
+  container.querySelector('#btn-toggle-strict')?.addEventListener('click', () => {
+    persistAppData({ ...uiState.appData, examStrictMode: !uiState.appData.examStrictMode });
+    renderPracticeView(container);
+  });
+
+  container.querySelector('#btn-toggle-bookmark')?.addEventListener('click', () => {
+    persistAppData(toggleQuestionBookmark(uiState.appData, activeQ.id));
+    renderPracticeView(container);
+  });
+
+  container.querySelectorAll('[data-select-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = QUESTION_MAP.get(btn.dataset.selectQ);
+      if (q) {
+        uiState.activeQuestionId = q.id;
+        resetQuestionSession(q);
+        renderPracticeView(container);
+      }
+    });
+  });
+
+  const simMount = container.querySelector('#exam-simulator-mount');
+  if (simMount && activeQ) {
+    renderExamCard(simMount, activeQ, { isMock: false });
+  }
+}
+
+/* ============================================================================
+ * SHARED EXAM SIMULATOR CARD (USED BY PRACTICE & MOCK TEST)
+ * ============================================================================ */
+function renderExamCard(mountEl, question, { isMock = false } = {}) {
+  const taskMeta = TASK_META_MAP.get(question.taskCode);
+  const strict = isMock || uiState.appData.examStrictMode;
+  const isSpeaking = taskMeta.section === 'speaking';
+  const isWriting = taskMeta.section === 'writing' || taskMeta.code === 'SST';
+
+  mountEl.innerHTML = `
+    <article class="exam-surface">
+      <div class="exam-bar">
+        <span class="exam-bar-title">${escapeHtml(taskMeta.name)} | ${escapeHtml(question.title)}</span>
+        <div class="exam-bar-controls">
+          <button type="button" id="sim-toggle-scratchpad" class="btn btn-outline btn-sm">
+            ${uiState.scratchpadOpen ? 'Tutup Catatan' : 'Whiteboard Catatan'}
+          </button>
+          <button type="button" id="sim-start-timer" class="btn btn-outline btn-sm">
+            ${uiState.timerIntervalId ? 'Reset Timer' : 'Mulai Timer'}
+          </button>
+          <span id="sim-timer-display" class="timer-pill ${uiState.timerSecondsLeft <= 10 && uiState.timerIntervalId ? 'is-urgent' : ''}">
+            ${formatClock(uiState.timerSecondsLeft)}
+          </span>
+        </div>
+      </div>
+
+      <div class="exam-body">
+        ${
+          uiState.scratchpadOpen
+            ? `
+          <div class="scratchpad-box">
+            <label for="sim-scratchpad-input" class="field-label">Erasable Whiteboard (Catatan Cepat)</label>
+            <textarea id="sim-scratchpad-input" rows="3" class="textarea-field" placeholder="Tulis singkatan atau kata kunci selama mendengar/membaca...">${escapeHtml(uiState.scratchpadText)}</textarea>
+          </div>
+        `
+            : ''
+        }
+
+        <div id="sim-task-body"></div>
+
+        <div class="audio-controls-row">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${
+              !isSpeaking
+                ? `<button type="button" id="sim-submit-answer" class="btn btn-primary">${
+                    isMock ? 'Simpan &amp; Lanjut' : 'Periksa &amp; Nilai'
+                  }</button>`
+                : ''
+            }
+            ${
+              !isMock
+                ? `<button type="button" id="sim-reset-answer" class="btn btn-outline">Ulangi Soal</button>`
+                : ''
+            }
+          </div>
+          ${
+            !isMock
+              ? `<button type="button" id="sim-next-question" class="btn btn-navy">Soal Berikutnya</button>`
+              : ''
+          }
+        </div>
+
+        ${!isMock && uiState.lastResult ? renderResultPanelHtml(question, taskMeta, uiState.lastResult) : ''}
+      </div>
+    </article>
+  `;
+
+  mountEl.querySelector('#sim-toggle-scratchpad')?.addEventListener('click', () => {
+    uiState.scratchpadOpen = !uiState.scratchpadOpen;
+    renderExamCard(mountEl, question, { isMock });
+  });
+
+  mountEl.querySelector('#sim-scratchpad-input')?.addEventListener('input', (ev) => {
+    uiState.scratchpadText = ev.target.value;
+  });
+
+  mountEl.querySelector('#sim-start-timer')?.addEventListener('click', () => {
+    clearActiveTimer();
+    uiState.timerSecondsLeft = taskMeta.responseSeconds;
+    startCountdownTimer(mountEl);
+  });
+
+  mountEl.querySelector('#sim-reset-answer')?.addEventListener('click', () => {
+    resetQuestionSession(question);
+    renderExamCard(mountEl, question, { isMock: false });
+  });
+
+  mountEl.querySelector('#sim-next-question')?.addEventListener('click', () => {
+    const list = getQuestionsByTask(taskMeta.code, uiState.difficultyFilter);
+    const pool = list.length ? list : getQuestionsByTask(taskMeta.code, 'all');
+    const idx = pool.findIndex((item) => item.id === question.id);
+    const nextQ = pool[(idx + 1) % pool.length];
+    uiState.activeQuestionId = nextQ.id;
+    resetQuestionSession(nextQ);
+    renderPracticeView(document.getElementById('view-container'));
+  });
+
+  const bodyMount = mountEl.querySelector('#sim-task-body');
+  if (isSpeaking) {
+    renderSpeakingTaskBody(bodyMount, mountEl, question, taskMeta, { strict, isMock });
+  } else if (isWriting) {
+    renderWritingTaskBody(bodyMount, mountEl, question, taskMeta, { strict, isMock });
+  } else if (taskMeta.section === 'reading') {
+    renderReadingTaskBody(bodyMount, mountEl, question);
+  } else {
+    renderListeningTaskBody(bodyMount, mountEl, question, taskMeta, { strict });
+  }
+
+  mountEl.querySelector('#sim-submit-answer')?.addEventListener('click', () => {
+    if (isWriting) {
+      const result = scoreWritingQuestion(question, uiState.draftAnswer);
+      handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
+    } else {
+      const result = evaluateObjectiveDraft(question, uiState.draftAnswer);
+      handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
+    }
+  });
+
+  if (!isMock && uiState.lastResult) {
+    wireResultPanelHandlers(mountEl, question, taskMeta, uiState.lastResult);
+  }
+}
+
+function startCountdownTimer(mountEl, onExpire = null) {
+  clearActiveTimer();
+  const pill = mountEl.querySelector('#sim-timer-display');
+  if (pill) pill.textContent = formatClock(uiState.timerSecondsLeft);
+
+  uiState.timerIntervalId = setInterval(() => {
+    uiState.timerSecondsLeft -= 1;
+    const el = mountEl.querySelector('#sim-timer-display');
+    if (el) {
+      el.textContent = formatClock(uiState.timerSecondsLeft);
+      el.classList.toggle('is-urgent', uiState.timerSecondsLeft <= 10);
+    }
+    if (uiState.timerSecondsLeft <= 0) {
+      clearActiveTimer();
+      if (onExpire) onExpire();
+    }
+  }, 1000);
+}
+
+function handleScoredSubmission(mountEl, question, taskMeta, gseScore, resultObj, { isMock = false } = {}) {
+  clearActiveTimer();
+  audioEngine.stopAll();
+
+  const updated = recordQuestionAttempt(uiState.appData, question.id, question.taskCode, gseScore, resultObj);
+  persistAppData(updated);
+
+  if (isMock) {
+    advanceMockQuestion(question, gseScore, resultObj);
+    return;
+  }
+
+  uiState.lastResult = resultObj;
+  renderExamCard(mountEl, question, { isMock: false });
+}
+
+/* ---------------- SPEAKING BODY ---------------- */
+function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, isMock }) {
+  const hasAudioStimulus = ['RS', 'RL', 'ASQ', 'SGD', 'RTS'].includes(question.taskCode);
+  const canReplay = !strict || uiState.audioPlayedCount === 0;
+  const payload = uiState.recordedPayload;
+
+  let stimulusHtml = '';
+  if (question.taskCode === 'PI' || question.taskCode === 'RA') {
+    const textDisplay =
+      question.taskCode === 'RA' && uiState.senseGroupPreview && Array.isArray(question.senseGroups)
+        ? question.senseGroups.map((ch) => `<span class="sense-group-chunk">${escapeHtml(ch)}</span>`).join(' ')
+        : escapeHtml(question.prompt);
+
+    stimulusHtml = `
+      <div class="exam-instruction">
+        ${
+          question.taskCode === 'PI'
+            ? `Kamu punya ${taskMeta.prepSeconds} detik persiapan dan ${taskMeta.responseSeconds} detik untuk memperkenalkan diri secara alami.`
+            : `Persiapan ${taskMeta.prepSeconds} detik, lalu baca lantang teks berikut dalam ${taskMeta.responseSeconds} detik.`
+        }
+      </div>
+      <div class="academic-passage">${textDisplay}</div>
+      ${
+        question.taskCode === 'RA'
+          ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" id="sp-toggle-sense" class="btn btn-outline btn-sm">
+                ${uiState.senseGroupPreview ? 'Sembunyikan Sense Groups' : 'Tampilkan Sense Groups (Panduan Jeda)'}
+              </button>
+              <button type="button" id="sp-listen-model" class="btn btn-outline btn-sm">Dengar Contoh Pengucapan</button>
+            </div>`
+          : ''
+      }
+    `;
+  } else if (question.taskCode === 'DI') {
+    stimulusHtml = `
+      <div class="exam-instruction">
+        Amati grafik/diagram di bawah selama ${taskMeta.prepSeconds} detik, lalu jelaskan poin-poin utamanya dalam ${taskMeta.responseSeconds} detik.
+      </div>
+      <div class="di-chart-wrap">${renderDescribeImageSvg(question.chartSpec)}</div>
+    `;
+  } else if (question.taskCode === 'RTS') {
+    stimulusHtml = `
+      <div class="exam-instruction">
+        Baca dan dengarkan situasi berikut. Siapkan respons selama ${taskMeta.prepSeconds} detik, lalu bicara setelah bunyi beep selama ${taskMeta.responseSeconds} detik.
+      </div>
+      <div class="academic-passage">${escapeHtml(question.situationText)}</div>
+      ${renderAudioPlayerBarHtml({ canReplay, showBeepInfo: true, audioPlayed: uiState.audioPlayedCount })}
+    `;
+  } else if (hasAudioStimulus) {
+    stimulusHtml = `
+      <div class="exam-instruction">
+        ${
+          question.taskCode === 'RS'
+            ? 'Putar kalimat audio 1 kali, lalu ulangi kalimat persis seperti yang kamu dengar (15 detik).'
+            : question.taskCode === 'RL'
+              ? 'Putar rekaman kuliah, catat kata kunci, lalu ceritakan kembali dalam 40 detik.'
+              : question.taskCode === 'ASQ'
+                ? 'Dengarkan pertanyaan singkat lalu jawab dalam 1-3 kata (10 detik).'
+                : 'Dengarkan diskusi 3 pembicara, catat poin tiap pembicara, lalu rangkum dalam 2 menit setelah bunyi beep.'
+        }
+      </div>
+      ${renderAudioPlayerBarHtml({
+        canReplay,
+        showBeepInfo: Boolean(taskMeta.hasBeepBeforeRecord),
+        audioPlayed: uiState.audioPlayedCount
+      })}
+      ${
+        question.taskCode === 'SGD' && !strict
+          ? `<details style="margin-top:4px;">
+              <summary class="text-btn" style="padding-left:0;">Lihat Transkrip Diskusi 3 Pembicara (Mode Latihan)</summary>
+              <div class="speaker-turns-list" style="margin-top:8px;">
+                ${question.dialogue
+                  .map(
+                    (turn, idx) =>
+                      `<div class="speaker-turn" data-sgd-turn="${idx}"><strong>${escapeHtml(turn.speaker)} (${escapeHtml(turn.name)}, ${escapeHtml(turn.role)}):</strong> ${escapeHtml(turn.text)}</div>`
+                  )
+                  .join('')}
+              </div>
+            </details>`
+          : ''
+      }
+      ${
+        question.taskCode === 'RL' && !strict
+          ? `<details style="margin-top:4px;">
+              <summary class="text-btn" style="padding-left:0;">Lihat Transkrip Kuliah (Mode Latihan)</summary>
+              <div class="academic-passage" style="margin-top:8px;">${escapeHtml(question.audioText)}</div>
+            </details>`
+          : ''
+      }
+    `;
+  }
+
+  bodyEl.innerHTML = `
+    ${stimulusHtml}
+
+    <div class="audio-status-box">
+      <div class="audio-controls-row">
+        <div class="recording-indicator">
+          <span class="rec-dot ${uiState.speakingStage === 'recording' ? 'is-live' : ''}"></span>
+          <span id="sp-rec-status">${
+            uiState.speakingStage === 'recording'
+              ? 'Sedang Merekam... Bicara dengan jelas'
+              : uiState.speakingStage === 'recorded'
+                ? 'Rekaman Selesai'
+                : 'Status Mikrofon: Siap Merekam'
+          }</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="sp-btn-prep" class="btn btn-outline btn-sm" ${
+            uiState.speakingStage === 'recording' ? 'disabled' : ''
+          }>Mulai Persiapan (${taskMeta.prepSeconds}d)</button>
+          <button type="button" id="sp-btn-record" class="btn btn-primary btn-sm" ${
+            uiState.speakingStage === 'recording' ? 'disabled' : ''
+          }>Rekam Sekarang</button>
+          <button type="button" id="sp-btn-stop" class="btn btn-navy btn-sm" ${
+            uiState.speakingStage !== 'recording' ? 'disabled' : ''
+          }>Selesai Rekam</button>
+        </div>
+      </div>
+
+      <div class="meter-wrap" aria-label="Level suara rekaman">
+        <div id="sp-meter-bar" class="meter-fill"></div>
+      </div>
+
+      <p id="sp-mic-error" class="muted-note" aria-live="polite"></p>
+
+      ${
+        payload?.blobUrl
+          ? `
+        <div>
+          <label class="field-label">Putar ulang rekamanmu:</label>
+          <audio src="${payload.blobUrl}" controls style="width:100%;max-width:460px;"></audio>
+        </div>
+      `
+          : ''
+      }
+
+      <div>
+        <label for="sp-transcript-input" class="field-label">
+          Transkrip Suara (Otomatis via browser atau ketik/koreksi manual):
+        </label>
+        <textarea
+          id="sp-transcript-input"
+          rows="3"
+          class="textarea-field"
+          placeholder="Saat merekam di Chrome/Edge transkrip muncul otomatis di sini. Kamu juga bisa mengetik atau mengedit hasilnya sebelum dinilai."
+        >${escapeHtml(typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : payload?.transcript || '')}</textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <label for="sp-self-check" class="muted-note">Estimasi mandiri (jika mic/STT mati):</label>
+          <select id="sp-self-check" class="inline-select" style="margin:0;">
+            <option value="">Otomatis dari suara/transkrip</option>
+            <option value="85">Lancar &amp; Lengkap (~78 GSE)</option>
+            <option value="65">Cukup Baik (~62 GSE)</option>
+            <option value="45">Ada Jeda / Kurang Lengkap (~46 GSE)</option>
+          </select>
+        </div>
+        <button type="button" id="sp-btn-score" class="btn btn-primary">${
+          isMock ? 'Simpan &amp; Lanjut' : 'Hitung Skor Speaking'
+        }</button>
+      </div>
+    </div>
+  `;
+
+  bodyEl.querySelector('#sp-toggle-sense')?.addEventListener('click', () => {
+    uiState.senseGroupPreview = !uiState.senseGroupPreview;
+    renderExamCard(mountEl, question, { isMock });
+  });
+
+  bodyEl.querySelector('#sp-listen-model')?.addEventListener('click', () => {
+    audioEngine.speakText(question.prompt, {
+      rate: uiState.appData.audioRate,
+      accent: uiState.appData.audioAccent
+    });
+  });
+
+  wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+
+  const startRecFlow = async () => {
+    const errEl = bodyEl.querySelector('#sp-mic-error');
+    if (errEl) errEl.textContent = '';
+    clearActiveTimer();
+
+    try {
+      uiState.speakingStage = 'recording';
+      uiState.timerSecondsLeft = taskMeta.responseSeconds;
+      const stopFn = await audioEngine.startRecording({
+        onLevel: (pct) => {
+          const bar = mountEl.querySelector('#sp-meter-bar');
+          if (bar) bar.style.width = `${pct}%`;
+        },
+        onTranscript: (liveText) => {
+          uiState.draftAnswer = liveText;
+          const box = mountEl.querySelector('#sp-transcript-input');
+          if (box) box.value = liveText;
+        },
+        onError: (msg) => {
+          const liveErr = mountEl.querySelector('#sp-mic-error');
+          if (liveErr) liveErr.textContent = msg;
+        }
+      });
+      uiState.stopMicFn = stopFn;
+      renderExamCard(mountEl, question, { isMock });
+      startCountdownTimer(mountEl, () => stopRecFlow());
+    } catch (err) {
+      uiState.speakingStage = 'ready';
+      const el = bodyEl.querySelector('#sp-mic-error');
+      if (el) el.textContent = err.message || 'Mikrofon tidak dapat diakses.';
+    }
+  };
+
+  const stopRecFlow = async () => {
+    clearActiveTimer();
+    if (!uiState.stopMicFn) return;
+    const stopFn = uiState.stopMicFn;
+    uiState.stopMicFn = null;
+    const res = await stopFn();
+    uiState.recordedPayload = res;
+    if (res.transcript) uiState.draftAnswer = res.transcript;
+    uiState.speakingStage = 'recorded';
+    renderExamCard(mountEl, question, { isMock });
+  };
+
+  bodyEl.querySelector('#sp-btn-prep')?.addEventListener('click', () => {
+    clearActiveTimer();
+    uiState.speakingStage = 'prep';
+    uiState.timerSecondsLeft = taskMeta.prepSeconds;
+    startCountdownTimer(mountEl, async () => {
+      if (taskMeta.hasBeepBeforeRecord) {
+        await audioEngine.playBeep(300, 880);
+      }
+      startRecFlow();
+    });
+  });
+
+  bodyEl.querySelector('#sp-btn-record')?.addEventListener('click', () => startRecFlow());
+  bodyEl.querySelector('#sp-btn-stop')?.addEventListener('click', () => stopRecFlow());
+
+  bodyEl.querySelector('#sp-transcript-input')?.addEventListener('input', (ev) => {
+    uiState.draftAnswer = ev.target.value;
+  });
+
+  bodyEl.querySelector('#sp-btn-score')?.addEventListener('click', async () => {
+    if (uiState.speakingStage === 'recording' && uiState.stopMicFn) {
+      await stopRecFlow();
+    }
+    const selfValRaw = bodyEl.querySelector('#sp-self-check')?.value || '';
+    const selfCheckScore = selfValRaw ? Number(selfValRaw) : null;
+    const textVal = String(uiState.draftAnswer || bodyEl.querySelector('#sp-transcript-input')?.value || '').trim();
+    const basePayload = uiState.recordedPayload || {
+      durationSec: 15,
+      pauseCount: 0,
+      longestPauseMs: 0,
+      activeSpeechMs: textVal ? 6000 : 0,
+      avgConfidence: 0.8
+    };
+    const result = scoreSpeakingQuestion(question, {
+      ...basePayload,
+      transcript: textVal,
+      selfCheckScore
+    });
+    handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
+  });
+}
+
+/* ---------------- WRITING BODY ---------------- */
+function renderWritingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, isMock }) {
+  const minW = question.taskCode === 'SWT' ? 5 : question.taskCode === 'SST' ? 50 : 200;
+  const maxW = question.taskCode === 'SWT' ? 75 : question.taskCode === 'SST' ? 70 : 300;
+  const currentText = typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : '';
+  const initialCount = countWordsInText(currentText);
+  const canReplay = !strict || uiState.audioPlayedCount === 0;
+
+  bodyEl.innerHTML = `
+    <div class="exam-instruction">
+      ${
+        question.taskCode === 'SWT'
+          ? 'Rangkum bacaan di bawah menjadi <strong>TEPAT SATU KALIMAT</strong> (5-75 kata, ideal 35-65 kata) dalam 10 menit.'
+          : question.taskCode === 'SST'
+            ? 'Dengarkan rekaman kuliah lalu tulis ringkasan <strong>50-70 kata</strong> dalam 10 menit.'
+            : 'Tulis esai akademik sepanjang <strong>200-300 kata</strong> dalam 20 menit untuk menanggapi topik berikut.'
+      }
+    </div>
+
+    ${
+      question.taskCode === 'SST'
+        ? `${renderAudioPlayerBarHtml({ canReplay, showBeepInfo: false, audioPlayed: uiState.audioPlayedCount })}
+           ${
+             !strict
+               ? `<details><summary class="text-btn" style="padding-left:0;">Lihat Transkrip Audio (Mode Latihan)</summary><div class="academic-passage" style="margin-top:8px;">${escapeHtml(question.audioText)}</div></details>`
+               : ''
+           }`
+        : `<div class="academic-passage">${escapeHtml(question.prompt).replace(/\n\n/g, '<br><br>')}</div>`
+    }
+
+    <div>
+      <div class="editor-toolbar">
+        <div class="toolbar-btns">
+          <button type="button" id="wr-cut" class="btn btn-outline btn-sm">Cut</button>
+          <button type="button" id="wr-copy" class="btn btn-outline btn-sm">Copy</button>
+          <button type="button" id="wr-paste" class="btn btn-outline btn-sm">Paste</button>
+          <button type="button" id="wr-clear" class="btn btn-outline btn-sm">Kosongkan</button>
+        </div>
+        <span id="wr-word-count" class="word-counter ${
+          initialCount >= minW && initialCount <= maxW ? 'is-valid' : initialCount > 0 ? 'is-warn' : ''
+        }">Word Count: ${initialCount} (target ${minW}-${maxW})</span>
+      </div>
+      <label for="wr-textarea" class="field-label">Kotak Jawaban (${taskMeta.shortName})</label>
+      <textarea
+        id="wr-textarea"
+        rows="${question.taskCode === 'WE' ? 11 : 5}"
+        class="textarea-field"
+        spellcheck="false"
+        placeholder="${
+          question.taskCode === 'SWT'
+            ? 'Tulis ringkasan tepat 1 kalimat berakhiran satu tanda titik...'
+            : question.taskCode === 'SST'
+              ? 'Tulis ringkasan kuliah 50-70 kata...'
+              : 'Tulis esai 4 paragraf (200-300 kata)...'
+        }"
+      >${escapeHtml(currentText)}</textarea>
+      <p id="wr-clipboard-note" class="muted-note" aria-live="polite" style="margin-top:4px;"></p>
+    </div>
+  `;
+
+  if (question.taskCode === 'SST') {
+    wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+  }
+
+  const textarea = bodyEl.querySelector('#wr-textarea');
+  const counterEl = bodyEl.querySelector('#wr-word-count');
+  const noteEl = bodyEl.querySelector('#wr-clipboard-note');
+  let internalClip = '';
+
+  const updateCount = () => {
+    uiState.draftAnswer = textarea.value;
+    const wc = countWordsInText(textarea.value);
+    counterEl.textContent = `Word Count: ${wc} (target ${minW}-${maxW})`;
+    counterEl.classList.toggle('is-valid', wc >= minW && wc <= maxW);
+    counterEl.classList.toggle('is-warn', wc > 0 && (wc < minW || wc > maxW));
+  };
+
+  textarea.addEventListener('input', updateCount);
+
+  bodyEl.querySelector('#wr-cut')?.addEventListener('click', () => {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    if (start === end) {
+      noteEl.textContent = 'Blok teks dulu untuk memakai Cut.';
+      return;
+    }
+    internalClip = textarea.value.slice(start, end);
+    textarea.value = textarea.value.slice(0, start) + textarea.value.slice(end);
+    textarea.setSelectionRange(start, start);
+    textarea.focus();
+    updateCount();
+  });
+
+  bodyEl.querySelector('#wr-copy')?.addEventListener('click', () => {
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    if (start === end) {
+      noteEl.textContent = 'Blok teks dulu untuk memakai Copy.';
+      return;
+    }
+    internalClip = textarea.value.slice(start, end);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(internalClip).catch(() => {});
+    }
+    noteEl.textContent = 'Teks disalin ke clipboard latihan.';
+  });
+
+  bodyEl.querySelector('#wr-paste')?.addEventListener('click', () => {
+    if (!internalClip) {
+      noteEl.textContent = 'Gunakan Ctrl+V atau salin teks memakai tombol Copy terlebih dahulu.';
+      return;
+    }
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    textarea.value = textarea.value.slice(0, start) + internalClip + textarea.value.slice(end);
+    textarea.setSelectionRange(start + internalClip.length, start + internalClip.length);
+    textarea.focus();
+    updateCount();
+  });
+
+  bodyEl.querySelector('#wr-clear')?.addEventListener('click', () => {
+    textarea.value = '';
+    updateCount();
+    textarea.focus();
+  });
+}
+
+/* ---------------- READING BODY ---------------- */
+function renderReadingTaskBody(bodyEl, mountEl, question) {
+  if (question.taskCode === 'FIB-DD') {
+    const selections = Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : [];
+    const renderedPassage = escapeHtml(question.template).replace(/\{\{(\d+)\}\}/g, (_, idxStr) => {
+      const idx = Number(idxStr);
+      const blank = question.blanks[idx];
+      const chosen = selections[idx] || '';
+      const opts = blank.options
+        .map((opt) => `<option value="${escapeHtml(opt)}" ${chosen === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
+        .join('');
+      return `<select class="inline-select" data-fibdd-idx="${idx}" aria-label="Pilihan blank ${idx + 1}"><option value="">-- pilih --</option>${opts}</select>`;
+    });
+
+    bodyEl.innerHTML = `
+      <div class="exam-instruction">Pilih satu kata paling tepat dari setiap dropdown untuk melengkapi teks berikut.</div>
+      <div class="academic-passage">${renderedPassage}</div>
+    `;
+
+    bodyEl.querySelectorAll('[data-fibdd-idx]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const current = Array.isArray(uiState.draftAnswer)
+          ? uiState.draftAnswer
+          : new Array(question.blanks.length).fill('');
+        const next = [...current];
+        next[Number(sel.dataset.fibddIdx)] = sel.value;
+        uiState.draftAnswer = next;
+      });
+    });
+    return;
+  }
+
+  if (question.taskCode === 'FIB-DND') {
+    const placements = Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : [];
+    const usedCounts = {};
+    for (const w of placements) {
+      if (w) usedCounts[w] = (usedCounts[w] || 0) + 1;
+    }
+
+    const renderedPassage = escapeHtml(question.template).replace(/\{\{(\d+)\}\}/g, (_, idxStr) => {
+      const idx = Number(idxStr);
+      const placedWord = placements[idx] || '';
+      return `<button type="button" class="dnd-slot ${placedWord ? 'is-filled' : ''} ${
+        uiState.activeDndSlot === idx ? 'is-active-slot' : ''
+      }" data-dnd-slot="${idx}" aria-label="Blank ${idx + 1}: ${placedWord || 'kosong'}">${
+        placedWord ? escapeHtml(placedWord) : `Blank ${idx + 1}`
+      }</button>`;
+    });
+
+    bodyEl.innerHTML = `
+      <div class="exam-instruction">
+        Tarik kata dari kotak ke bagian kosong, atau klik kata di kotak lalu klik slot blank tujuan. Klik slot terisi untuk mengosongkannya.
+      </div>
+      <div class="academic-passage">${renderedPassage}</div>
+      <div>
+        <span class="field-label">Kotak Pilihan Kata (termasuk 3 kata pengecoh):</span>
+        <div class="word-bank">
+          ${question.wordBank
+            .map((word) => {
+              const isUsed = Boolean(usedCounts[word]);
+              const isSel = uiState.selectedBankWord === word;
+              return `<button type="button" draggable="${!isUsed}" class="bank-chip ${isSel ? 'is-selected' : ''} ${
+                isUsed ? 'is-used' : ''
+              }" data-bank-word="${escapeHtml(word)}" ${isUsed ? 'disabled' : ''}>${escapeHtml(word)}</button>`;
+            })
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    bodyEl.querySelectorAll('[data-bank-word]').forEach((chip) => {
+      chip.addEventListener('dragstart', (ev) => {
+        ev.dataTransfer.setData('text/plain', chip.dataset.bankWord);
+      });
+      chip.addEventListener('click', () => {
+        const w = chip.dataset.bankWord;
+        if (uiState.activeDndSlot !== null) {
+          const next = [...placements];
+          next[uiState.activeDndSlot] = w;
+          uiState.draftAnswer = next;
+          uiState.activeDndSlot = null;
+          uiState.selectedBankWord = null;
+          renderReadingTaskBody(bodyEl, mountEl, question);
+        } else {
+          uiState.selectedBankWord = uiState.selectedBankWord === w ? null : w;
+          renderReadingTaskBody(bodyEl, mountEl, question);
+        }
+      });
+    });
+
+    bodyEl.querySelectorAll('[data-dnd-slot]').forEach((slot) => {
+      const idx = Number(slot.dataset.dndSlot);
+      slot.addEventListener('dragover', (ev) => ev.preventDefault());
+      slot.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        const droppedWord = ev.dataTransfer.getData('text/plain');
+        if (!droppedWord) return;
+        const next = [...placements];
+        next[idx] = droppedWord;
+        uiState.draftAnswer = next;
+        uiState.selectedBankWord = null;
+        renderReadingTaskBody(bodyEl, mountEl, question);
+      });
+      slot.addEventListener('click', () => {
+        const next = [...placements];
+        if (uiState.selectedBankWord) {
+          next[idx] = uiState.selectedBankWord;
+          uiState.draftAnswer = next;
+          uiState.selectedBankWord = null;
+          uiState.activeDndSlot = null;
+        } else if (next[idx]) {
+          next[idx] = '';
+          uiState.draftAnswer = next;
+        } else {
+          uiState.activeDndSlot = uiState.activeDndSlot === idx ? null : idx;
+        }
+        renderReadingTaskBody(bodyEl, mountEl, question);
+      });
+    });
+    return;
+  }
+
+  if (question.taskCode === 'RO') {
+    const stateObj = uiState.draftAnswer || { sourceIds: [], targetIds: [] };
+    const sentenceMap = new Map(question.sentences.map((s) => [s.id, s]));
+
+    bodyEl.innerHTML = `
+      <div class="exam-instruction">
+        Susun kalimat menjadi paragraf utuh di panel kanan (Target). Pakai tombol panah atau drag ke kanan, lalu atur urutan Atas/Bawah.
+      </div>
+      <div class="ro-grid">
+        <div class="ro-panel" data-ro-drop="source">
+          <h3>Source (Acak)</h3>
+          ${
+            stateObj.sourceIds.length === 0
+              ? '<p class="muted-note">Semua kotak sudah dipindahkan ke Target.</p>'
+              : stateObj.sourceIds
+                  .map((id) => {
+                    const s = sentenceMap.get(id);
+                    return `
+                      <div class="ro-item" draggable="true" data-ro-drag="${id}">
+                        <span>${escapeHtml(s.text)}</span>
+                        <div class="ro-item-actions">
+                          <button type="button" class="btn btn-outline btn-sm" data-ro-to-target="${id}">Pindah ke Kanan</button>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')
+          }
+        </div>
+
+        <div class="ro-panel" data-ro-drop="target">
+          <h3>Target (Urutan Jawabanmu)</h3>
+          ${
+            stateObj.targetIds.length === 0
+              ? '<p class="muted-note">Belum ada kalimat dipilih. Klik "Pindah ke Kanan" atau tarik kotak ke sini.</p>'
+              : stateObj.targetIds
+                  .map((id, idx) => {
+                    const s = sentenceMap.get(id);
+                    return `
+                      <div class="ro-item" draggable="true" data-ro-drag="${id}">
+                        <span><strong>${idx + 1}.</strong> ${escapeHtml(s.text)}</span>
+                        <div class="ro-item-actions">
+                          <button type="button" class="btn btn-outline btn-sm" data-ro-up="${idx}" ${idx === 0 ? 'disabled' : ''}>Naik</button>
+                          <button type="button" class="btn btn-outline btn-sm" data-ro-down="${idx}" ${
+                            idx === stateObj.targetIds.length - 1 ? 'disabled' : ''
+                          }>Turun</button>
+                          <button type="button" class="btn btn-outline btn-sm" data-ro-to-source="${id}">Kembalikan</button>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')
+          }
+        </div>
+      </div>
+    `;
+
+    // Sync score answer array seamlessly whenever RO changes
+    const syncRoState = (sourceIds, targetIds) => {
+      uiState.draftAnswer = { sourceIds, targetIds };
+      renderReadingTaskBody(bodyEl, mountEl, question);
+    };
+
+    bodyEl.querySelectorAll('[data-ro-to-target]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.roToTarget;
+        syncRoState(
+          stateObj.sourceIds.filter((x) => x !== id),
+          [...stateObj.targetIds, id]
+        );
+      });
+    });
+
+    bodyEl.querySelectorAll('[data-ro-to-source]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.roToSource;
+        syncRoState(
+          [...stateObj.sourceIds, id],
+          stateObj.targetIds.filter((x) => x !== id)
+        );
+      });
+    });
+
+    bodyEl.querySelectorAll('[data-ro-up]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.roUp);
+        if (i <= 0) return;
+        const nextT = [...stateObj.targetIds];
+        [nextT[i - 1], nextT[i]] = [nextT[i], nextT[i - 1]];
+        syncRoState(stateObj.sourceIds, nextT);
+      });
+    });
+
+    bodyEl.querySelectorAll('[data-ro-down]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.roDown);
+        if (i >= stateObj.targetIds.length - 1) return;
+        const nextT = [...stateObj.targetIds];
+        [nextT[i], nextT[i + 1]] = [nextT[i + 1], nextT[i]];
+        syncRoState(stateObj.sourceIds, nextT);
+      });
+    });
+
+    bodyEl.querySelectorAll('[data-ro-drag]').forEach((el) => {
+      el.addEventListener('dragstart', (ev) => {
+        ev.dataTransfer.setData('text/plain', el.dataset.roDrag);
+      });
+    });
+
+    bodyEl.querySelectorAll('[data-ro-drop]').forEach((panel) => {
+      panel.addEventListener('dragover', (ev) => ev.preventDefault());
+      panel.addEventListener('drop', (ev) => {
+        ev.preventDefault();
+        const id = ev.dataTransfer.getData('text/plain');
+        if (!id || !sentenceMap.has(id)) return;
+        if (panel.dataset.roDrop === 'target' && !stateObj.targetIds.includes(id)) {
+          syncRoState(
+            stateObj.sourceIds.filter((x) => x !== id),
+            [...stateObj.targetIds, id]
+          );
+        } else if (panel.dataset.roDrop === 'source' && !stateObj.sourceIds.includes(id)) {
+          syncRoState(
+            [...stateObj.sourceIds, id],
+            stateObj.targetIds.filter((x) => x !== id)
+          );
+        }
+      });
+    });
+    return;
+  }
+
+  // MCMA-R or MCSA-R
+  const isMulti = question.taskCode === 'MCMA-R';
+  const selectedArr = Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : [];
+
+  bodyEl.innerHTML = `
+    <div class="exam-instruction">
+      ${
+        isMulti
+          ? 'Pilih LEBIH DARI SATU jawaban yang benar. Hati-hati: pilihan salah mengurangi poin pilihan benar (negative marking).'
+          : 'Pilih SATU jawaban yang paling tepat berdasarkan bacaan.'
+      }
+    </div>
+    <div class="academic-passage">${escapeHtml(question.passage).replace(/\n\n/g, '<br><br>')}</div>
+    <div>
+      <p style="font-weight:700;margin-bottom:10px;">${escapeHtml(question.question)}</p>
+      <div class="options-list">
+        ${question.options
+          .map((opt, idx) => {
+            const checked = isMulti ? selectedArr.includes(idx) : uiState.draftAnswer === idx;
+            return `
+              <label class="option-row">
+                <input type="${isMulti ? 'checkbox' : 'radio'}" name="mc-opt-${question.id}" value="${idx}" ${
+              checked ? 'checked' : ''
+            } />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+
+  bodyEl.querySelectorAll(`input[name="mc-opt-${question.id}"]`).forEach((inp) => {
+    inp.addEventListener('change', () => {
+      const idx = Number(inp.value);
+      if (isMulti) {
+        const cur = new Set(Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : []);
+        if (inp.checked) cur.add(idx);
+        else cur.delete(idx);
+        uiState.draftAnswer = [...cur];
+      } else {
+        uiState.draftAnswer = idx;
+      }
+    });
+  });
+}
+
+// Helper for evaluating objective items including Reorder Paragraph object state
+function evaluateObjectiveDraft(question, draftAnswer) {
+  if (question.taskCode === 'RO' && draftAnswer && !Array.isArray(draftAnswer)) {
+    return scoreObjectiveQuestion(question, draftAnswer.targetIds || []);
+  }
+  return scoreObjectiveQuestion(question, draftAnswer);
+}
+
+/* ---------------- LISTENING BODY ---------------- */
+function renderListeningTaskBody(bodyEl, mountEl, question, taskMeta, { strict }) {
+  const canReplay = !strict || uiState.audioPlayedCount === 0;
+  const audioBar = renderAudioPlayerBarHtml({
+    canReplay,
+    showBeepInfo: question.taskCode === 'SMW',
+    audioPlayed: uiState.audioPlayedCount
+  });
+
+  if (question.taskCode === 'FIB-L') {
+    const inputs = Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : [];
+    const rendered = escapeHtml(question.displayTemplate).replace(/\{\{(\d+)\}\}/g, (_, idxStr) => {
+      const idx = Number(idxStr);
+      const val = inputs[idx] || '';
+      return `<input type="text" class="inline-blank-input" data-fibl-idx="${idx}" value="${escapeHtml(val)}" placeholder="kata ${idx + 1}" aria-label="Ketik kata hilang ${idx + 1}" autocomplete="off" />`;
+    });
+
+    bodyEl.innerHTML = `
+      <div class="exam-instruction">Dengarkan rekaman lalu ketik kata yang hilang langsung pada kotak kosong. Cek ejaan dan akhiran -s/-ed!</div>
+      ${audioBar}
+      <div class="academic-passage">${rendered}</div>
+    `;
+
+    wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+    bodyEl.querySelectorAll('[data-fibl-idx]').forEach((inp) => {
+      inp.addEventListener('input', () => {
+        const next = [...(Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : [])];
+        next[Number(inp.dataset.fiblIdx)] = inp.value;
+        uiState.draftAnswer = next;
+      });
+    });
+    return;
+  }
+
+  if (question.taskCode === 'HIW') {
+    const clickedSet = new Set(Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : []);
+    const words = question.displayText.split(/\s+/);
+    const wordsHtml = words
+      .map((w, idx) => {
+        const active = clickedSet.has(idx);
+        return `<button type="button" class="hiw-word ${active ? 'is-highlighted' : ''}" data-hiw-idx="${idx}" aria-pressed="${active}">${escapeHtml(w)}</button>`;
+      })
+      .join(' ');
+
+    bodyEl.innerHTML = `
+      <div class="exam-instruction">
+        Klik kata tunggal yang bunyinya BERBEDA dari rekaman audio. Ada negative marking: jangan asal mengklik kata yang meragukan.
+      </div>
+      ${audioBar}
+      <div class="hiw-passage">${wordsHtml}</div>
+    `;
+
+    wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+    bodyEl.querySelectorAll('[data-hiw-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.hiwIdx);
+        const set = new Set(Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : []);
+        if (set.has(idx)) set.delete(idx);
+        else set.add(idx);
+        uiState.draftAnswer = [...set];
+        const pressed = set.has(idx);
+        btn.classList.toggle('is-highlighted', pressed);
+        btn.setAttribute('aria-pressed', String(pressed));
+      });
+    });
+    return;
+  }
+
+  if (question.taskCode === 'WFD') {
+    const typed = typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : '';
+    bodyEl.innerHTML = `
+      <div class="exam-instruction">Dengarkan satu kalimat singkat lalu ketik persis seperti yang kamu dengar. Awali huruf kapital dan akhiri titik.</div>
+      ${audioBar}
+      <div>
+        <label for="wfd-input" class="field-label">Kalimat Dikte (Word Count: <span id="wfd-wc">${countWordsInText(typed)}</span>)</label>
+        <textarea id="wfd-input" rows="3" class="textarea-field" spellcheck="false" placeholder="Ketik kalimat yang kamu dengar di sini...">${escapeHtml(typed)}</textarea>
+      </div>
+    `;
+
+    wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+    const inp = bodyEl.querySelector('#wfd-input');
+    const wcEl = bodyEl.querySelector('#wfd-wc');
+    inp.addEventListener('input', () => {
+      uiState.draftAnswer = inp.value;
+      wcEl.textContent = String(countWordsInText(inp.value));
+    });
+    return;
+  }
+
+  // MCMA-L, MCSA-L, HCS, SMW
+  const isMulti = question.taskCode === 'MCMA-L';
+  const selectedArr = Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : [];
+  const promptTitle =
+    question.taskCode === 'HCS'
+      ? 'Pilih satu paragraf ringkasan yang paling akurat menggambarkan rekaman:'
+      : question.taskCode === 'SMW'
+        ? `Topik: ${question.topic}. Pilih kata/frasa yang tepat untuk menggantikan bunyi BEEP di akhir audio:`
+        : question.question;
+
+  bodyEl.innerHTML = `
+    <div class="exam-instruction">
+      ${
+        isMulti
+          ? 'Dengarkan rekaman lalu pilih lebih dari satu jawaban benar (berlaku negative marking).'
+          : question.taskCode === 'SMW'
+            ? 'Dengarkan rekaman hingga bunyi BEEP di bagian akhir, lalu pilih pelengkap yang paling logis.'
+            : 'Dengarkan rekaman sekali dan pilih satu jawaban yang paling tepat.'
+      }
+    </div>
+    ${audioBar}
+    <div>
+      <p style="font-weight:700;margin-bottom:10px;">${escapeHtml(promptTitle)}</p>
+      <div class="options-list">
+        ${question.options
+          .map((opt, idx) => {
+            const checked = isMulti ? selectedArr.includes(idx) : uiState.draftAnswer === idx;
+            return `
+              <label class="option-row">
+                <input type="${isMulti ? 'checkbox' : 'radio'}" name="ls-opt-${question.id}" value="${idx}" ${
+              checked ? 'checked' : ''
+            } />
+                <span>${escapeHtml(opt)}</span>
+              </label>
+            `;
+          })
+          .join('')}
+      </div>
+    </div>
+    ${
+      !strict
+        ? `<details><summary class="text-btn" style="padding-left:0;">Lihat Transkrip Audio (Mode Latihan)</summary><div class="academic-passage" style="margin-top:8px;">${escapeHtml(
+            question.audioText || `${question.audioTextBeforeBeep} [BEEP: ${question.missingPhrase}]`
+          )}</div></details>`
+        : ''
+    }
+  `;
+
+  wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+  bodyEl.querySelectorAll(`input[name="ls-opt-${question.id}"]`).forEach((inp) => {
+    inp.addEventListener('change', () => {
+      const idx = Number(inp.value);
+      if (isMulti) {
+        const cur = new Set(Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : []);
+        if (inp.checked) cur.add(idx);
+        else cur.delete(idx);
+        uiState.draftAnswer = [...cur];
+      } else {
+        uiState.draftAnswer = idx;
+      }
+    });
+  });
+}
+
+function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
+  return `
+    <div class="audio-status-box">
+      <div class="audio-controls-row">
+        <div>
+          <strong>Pemutar Audio Soal</strong>
+          <div class="muted-note">
+            Kecepatan ${uiState.appData.audioRate}x | Aksen ${uiState.appData.audioAccent}${
+              showBeepInfo ? ' | Diakhiri bunyi BEEP' : ''
+            }${audioPlayed > 0 ? ` | Diputar ${audioPlayed}x` : ''}
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="btn-play-stimulus" class="btn btn-teal btn-sm" ${canReplay ? '' : 'disabled'}>
+            ${audioPlayed > 0 ? 'Putar Ulang Audio' : 'Putar Audio'}
+          </button>
+          <button type="button" id="btn-stop-stimulus" class="btn btn-outline btn-sm">Stop Audio</button>
+        </div>
+      </div>
+      <p id="audio-play-status" class="muted-note" aria-live="polite">
+        ${canReplay ? 'Klik Putar Audio untuk mendengarkan.' : 'Mode Ujian Ketat: audio hanya boleh diputar 1 kali.'}
+      </p>
+    </div>
+  `;
+}
+
+function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
+  const playBtn = bodyEl.querySelector('#btn-play-stimulus');
+  const stopBtn = bodyEl.querySelector('#btn-stop-stimulus');
+  const statusEl = bodyEl.querySelector('#audio-play-status');
+
+  playBtn?.addEventListener('click', () => {
+    if (strict && uiState.audioPlayedCount > 0) return;
+    uiState.audioPlayedCount += 1;
+    if (strict) playBtn.disabled = true;
+    if (statusEl) statusEl.textContent = 'Audio sedang diputar...';
+
+    const opts = {
+      rate: uiState.appData.audioRate,
+      accent: uiState.appData.audioAccent,
+      trailingBeep: question.taskCode === 'SMW' || Boolean(taskMeta.hasBeepBeforeRecord),
+      onEnd: () => {
+        if (statusEl) statusEl.textContent = 'Audio selesai diputar.';
+        bodyEl.querySelectorAll('.speaker-turn').forEach((el) => el.classList.remove('is-speaking'));
+      },
+      onError: (msg) => {
+        if (statusEl) statusEl.textContent = msg;
+      }
+    };
+
+    if (question.taskCode === 'SGD') {
+      audioEngine.speakDialogue(question.dialogue, {
+        ...opts,
+        onTurnStart: (turnIdx, turn) => {
+          if (statusEl) statusEl.textContent = `Berbicara: ${turn.speaker} (${turn.name})...`;
+          bodyEl.querySelectorAll('.speaker-turn').forEach((el, idx) => {
+            el.classList.toggle('is-speaking', idx === turnIdx);
+          });
+        }
+      });
+    } else if (question.taskCode === 'RTS') {
+      audioEngine.speakText(question.situationText, opts);
+    } else if (question.taskCode === 'SMW') {
+      audioEngine.speakText(question.audioTextBeforeBeep, opts);
+    } else if (question.taskCode === 'HIW') {
+      audioEngine.speakText(question.spokenText, opts);
+    } else {
+      audioEngine.speakText(question.audioText, opts);
+    }
+  });
+
+  stopBtn?.addEventListener('click', () => {
+    audioEngine.stopTts();
+    if (statusEl) statusEl.textContent = 'Audio dihentikan.';
+  });
+}
+
+/* ---------------- RESULT PANEL & OPTIONAL GEMINI REVIEW ---------------- */
+function renderResultPanelHtml(question, taskMeta, res) {
+  const target = Number(uiState.appData.targetScore) || 40;
+  const minWhv = Number(uiState.appData.whvMinScore) || 24;
+  const gse = typeof res.gseScore === 'number' ? res.gseScore : null;
+  const statusBadge =
+    gse === null
+      ? '<span class="tag tag-navy">Unscored</span>'
+      : gse >= target
+        ? `<span class="tag tag-ok">Mencapai Target (${target}+)</span>`
+        : gse >= minWhv
+          ? `<span class="tag tag-teal">Di Atas Min WHV (${minWhv}+)</span>`
+          : `<span class="tag tag-err">Perlu Ditingkatkan</span>`;
+
+  const traitsHtml = res.traits
+    ? `<div class="traits-grid">
+        ${Object.entries(res.traits)
+          .map(
+            ([k, v]) => `
+            <div class="trait-box">
+              <div class="muted-note" style="text-transform:uppercase;font-size:0.74rem;font-weight:700;">${escapeHtml(k)}</div>
+              <div style="font-size:1.15rem;font-weight:700;font-family:var(--font-mono);">${v}%</div>
+            </div>
+          `
+          )
+          .join('')}
+      </div>`
+    : '';
+
+  const warningsHtml =
+    Array.isArray(res.warnings) && res.warnings.length
+      ? `<div class="card" style="background:var(--err-soft);border-color:var(--err);padding:12px;">
+          <strong style="color:var(--err-text);">Catatan Penting / Jebakan Skor:</strong>
+          <ul style="margin:6px 0 0 18px;color:var(--err-text);">
+            ${res.warnings.map((w) => `<li>${escapeHtml(w)}</li>`).join('')}
+          </ul>
+        </div>`
+      : '';
+
+  const diffHtml =
+    res.diff && Array.isArray(res.diff.tokens) && res.diff.tokens.length
+      ? `<div>
+          <span class="field-label">Perbandingan Kata (Hijau = cocok, Merah = terlewat, Kuning = kata tambahan):</span>
+          <div class="diff-tokens">
+            ${res.diff.tokens
+              .map((t) => `<span class="diff-tok ${t.status}">${escapeHtml(t.word)}</span>`)
+              .join('')}
+          </div>
+        </div>`
+      : '';
+
+  let answerKeyHtml = '';
+  if (question.taskCode === 'FIB-DD' && Array.isArray(res.itemDetails)) {
+    answerKeyHtml = `<div><span class="field-label">Kunci &amp; Pembahasan per Blank:</span>
+      <ul style="margin:6px 0 0 18px;">
+        ${res.itemDetails
+          .map(
+            (d) =>
+              `<li>Blank ${d.index + 1}: jawabanmu <strong>${escapeHtml(d.chosen || '(kosong)')}</strong>, kunci <strong>${escapeHtml(d.expected)}</strong> (${
+                d.isCorrect ? 'Benar' : 'Salah'
+              }) - ${escapeHtml(d.explanationId)}</li>`
+          )
+          .join('')}
+      </ul></div>`;
+  } else if ((question.taskCode === 'FIB-DND' || question.taskCode === 'FIB-L') && Array.isArray(res.itemDetails)) {
+    answerKeyHtml = `<div><span class="field-label">Kunci Jawaban:</span>
+      <p class="helper-text">${res.itemDetails
+        .map(
+          (d) =>
+            `#${d.index + 1}: <strong>${escapeHtml(d.expected)}</strong> (kamu: ${escapeHtml(d.chosen || 'kosong')})`
+        )
+        .join(' | ')}</p>
+      <p class="helper-text" style="margin-top:6px;">${escapeHtml(question.explanationId || '')}</p></div>`;
+  } else if (question.taskCode === 'RO') {
+    const seq = (question.correctOrder || [])
+      .map((id, i) => {
+        const sent = question.sentences.find((s) => s.id === id);
+        return `<li><strong>${i + 1}.</strong> ${escapeHtml(sent ? sent.text : id)}</li>`;
+      })
+      .join('');
+    answerKeyHtml = `<div>
+      <span class="field-label">Urutan Paragraf Benar:</span>
+      <ol style="margin:6px 0 8px 18px;">${seq}</ol>
+      <ul style="margin:0 0 0 18px;color:var(--text-secondary);font-size:0.9rem;">
+        ${(question.pairExplanations || []).map((ex) => `<li>${escapeHtml(ex)}</li>`).join('')}
+      </ul>
+    </div>`;
+  } else if (question.taskCode === 'HIW') {
+    const list = (question.incorrectWordIndices || [])
+      .map((idx) => {
+        const w = question.displayText.split(/\s+/)[idx];
+        return `<li>Kata "<strong>${escapeHtml(w)}</strong>" seharusnya "<strong>${escapeHtml(question.corrections[idx])}</strong>"</li>`;
+      })
+      .join('');
+    answerKeyHtml = `<div><span class="field-label">Kata yang Diubah pada Audio:</span><ul style="margin:6px 0 0 18px;">${list}</ul></div>`;
+  } else if (question.modelAnswer) {
+    answerKeyHtml = `<div>
+      <span class="field-label">Model Answer (Contoh Jawaban Skor Tinggi):</span>
+      <div class="academic-passage" style="margin-top:4px;">${escapeHtml(question.modelAnswer).replace(/\n\n/g, '<br><br>')}</div>
+      ${question.explanationId ? `<p class="helper-text" style="margin-top:6px;">${escapeHtml(question.explanationId)}</p>` : ''}
+    </div>`;
+  } else if (question.explanationId) {
+    answerKeyHtml = `<p class="helper-text"><strong>Pembahasan:</strong> ${escapeHtml(question.explanationId)}</p>`;
+  }
+
+  const canGemini = ['speaking', 'writing'].includes(taskMeta.section) || taskMeta.code === 'SST';
+
+  return `
+    <div class="result-panel">
+      <div class="score-banner">
+        <div>
+          <span class="muted-note">Hasil Penilaian Instan (${escapeHtml(taskMeta.shortName)})</span>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:4px;">
+            <span class="gse-badge">${gse !== null ? `${gse} / 90 GSE` : 'Selesai'}</span>
+            ${statusBadge}
+          </div>
+          ${res.summaryId ? `<p class="helper-text" style="margin-top:4px;">${escapeHtml(res.summaryId)}</p>` : ''}
+        </div>
+        ${
+          canGemini
+            ? `<button type="button" id="btn-gemini-review" class="btn btn-outline btn-sm" ${uiState.geminiBusy ? 'disabled' : ''}>
+                ${uiState.geminiBusy ? 'Meminta Review...' : 'Minta Review Detail (Gemini Opsional)'}
+              </button>`
+            : ''
+        }
+      </div>
+
+      ${traitsHtml}
+      ${warningsHtml}
+      ${diffHtml}
+      ${answerKeyHtml}
+
+      ${
+        uiState.geminiStatusText
+          ? `<p class="muted-note">${escapeHtml(uiState.geminiStatusText)}</p>`
+          : ''
+      }
+      ${
+        uiState.geminiFeedback
+          ? `<div class="card" style="background:var(--bg-subtle);padding:14px;">
+              <strong>Ulasan Tambahan Gemini:</strong>
+              <p style="white-space:pre-wrap;margin-top:6px;font-size:0.92rem;">${escapeHtml(uiState.geminiFeedback)}</p>
+            </div>`
+          : ''
+      }
+    </div>
+  `;
+}
+
+function wireResultPanelHandlers(mountEl, question, taskMeta, res) {
+  mountEl.querySelector('#btn-gemini-review')?.addEventListener('click', async () => {
+    uiState.geminiBusy = true;
+    uiState.geminiStatusText = 'Menghubungi Gemini API...';
+    renderExamCard(mountEl, question, { isMock: false });
+
+    const userText =
+      typeof uiState.draftAnswer === 'string'
+        ? uiState.draftAnswer
+        : uiState.recordedPayload?.transcript || '';
+
+    const reply = await requestGeminiReview({
+      question,
+      taskMeta,
+      userResponse: userText,
+      localScore: res.gseScore || 0,
+      targetScore: uiState.appData.targetScore,
+      apiKey: uiState.appData.geminiApiKey,
+      model: uiState.appData.geminiModel,
+      serverProxyAvailable: uiState.serverGeminiAvailable
+    });
+
+    uiState.geminiBusy = false;
+    if (reply.ok) {
+      uiState.geminiStatusText = '';
+      uiState.geminiFeedback = reply.feedbackText;
+    } else {
+      uiState.geminiStatusText = reply.error;
+    }
+    renderExamCard(mountEl, question, { isMock: false });
+  });
+}
+
+/* ============================================================================
+ * VIEW 3: SIMULASI TES & PTE SCORE REPORT
+ * ============================================================================ */
+function buildMockQueue(mode) {
+  const pick = (code, n) => getQuestionsByTask(code, 'all').slice(0, n);
+  if (mode === 'part1') {
+    return [
+      ...pick('RA', 2),
+      ...pick('RS', 2),
+      ...pick('DI', 2),
+      ...pick('RL', 1),
+      ...pick('SGD', 1),
+      ...pick('RTS', 1),
+      ...pick('SWT', 1),
+      ...pick('WE', 1)
+    ];
+  }
+  if (mode === 'part2') {
+    return [
+      ...pick('FIB-DD', 2),
+      ...pick('MCMA-R', 1),
+      ...pick('RO', 2),
+      ...pick('FIB-DND', 2),
+      ...pick('MCSA-R', 1)
+    ];
+  }
+  if (mode === 'part3') {
+    return [
+      ...pick('SST', 1),
+      ...pick('MCMA-L', 1),
+      ...pick('FIB-L', 2),
+      ...pick('HCS', 1),
+      ...pick('SMW', 1),
+      ...pick('HIW', 2),
+      ...pick('WFD', 2)
+    ];
+  }
+  // Mini Mock (~25 mins cross-section)
+  return [
+    ...pick('RA', 1),
+    ...pick('RS', 1),
+    ...pick('DI', 1),
+    ...pick('SGD', 1),
+    ...pick('RTS', 1),
+    ...pick('SWT', 1),
+    ...pick('FIB-DD', 1),
+    ...pick('RO', 1),
+    ...pick('FIB-DND', 1),
+    ...pick('SST', 1),
+    ...pick('FIB-L', 1),
+    ...pick('HIW', 1),
+    ...pick('WFD', 2)
+  ];
+}
+
+function startMockSession(mode) {
+  const queue = buildMockQueue(mode);
+  uiState.mockSession = {
+    mode,
+    queue,
+    index: 0,
+    startedAt: new Date().toISOString(),
+    results: []
+  };
+  uiState.mockReport = null;
+  resetQuestionSession(queue[0]);
+  renderCurrentView();
+}
+
+function formatMockUserAnswerText(question, draftAnswer, recordedPayload) {
+  const code = question.taskCode;
+  if (code === 'FIB-DD' || code === 'FIB-DND' || code === 'FIB-L') {
+    const arr = Array.isArray(draftAnswer) ? draftAnswer : [];
+    const total = code === 'FIB-DD' ? question.blanks.length : question.answers.length;
+    const lines = [];
+    for (let i = 0; i < total; i++) {
+      lines.push(`#${i + 1}: ${arr[i] ? String(arr[i]).trim() : '(kosong)'}`);
+    }
+    return lines.join('\n');
+  }
+  if (code === 'RO') {
+    const order = Array.isArray(draftAnswer) ? draftAnswer : draftAnswer?.targetIds || [];
+    if (!order.length) return '(Tidak ada kalimat dipindahkan ke Target)';
+    const sentMap = new Map(question.sentences.map((s) => [s.id, s.text]));
+    return order.map((id, idx) => `${idx + 1}. [${id}] ${sentMap.get(id) || ''}`).join('\n');
+  }
+  if (code === 'MCMA-R' || code === 'MCMA-L') {
+    const sel = Array.isArray(draftAnswer) ? draftAnswer : [];
+    if (!sel.length) return '(Tidak ada opsi dipilih)';
+    return sel.map((idx) => `- ${question.options[idx] || `Opsi ${idx + 1}`}`).join('\n');
+  }
+  if (code === 'MCSA-R' || code === 'MCSA-L' || code === 'HCS' || code === 'SMW') {
+    if (typeof draftAnswer !== 'number' || draftAnswer < 0) return '(Tidak ada opsi dipilih)';
+    return question.options[draftAnswer] || '(Opsi tidak valid)';
+  }
+  if (code === 'HIW') {
+    const clicked = Array.isArray(draftAnswer) ? [...new Set(draftAnswer)].sort((a, b) => a - b) : [];
+    if (!clicked.length) return '(Tidak ada kata yang diklik)';
+    const words = question.displayText.split(/\s+/);
+    return clicked.map((idx) => `"${words[idx] || '?'}"`).join(', ');
+  }
+  if (code === 'WFD' || code === 'SWT' || code === 'WE' || code === 'SST') {
+    const txt = String(draftAnswer || '').trim();
+    return txt ? `${txt}\n(${countWordsInText(txt)} kata)` : '(Kosong)';
+  }
+  // Speaking tasks
+  const spoken = String(draftAnswer || recordedPayload?.transcript || '').trim();
+  if (spoken) return spoken;
+  if (recordedPayload?.durationSec) {
+    return `(Rekaman audio ${Math.round(recordedPayload.durationSec)} detik tanpa transkrip teks)`;
+  }
+  return '(Tidak ada rekaman / transkrip)';
+}
+
+function formatMockCorrectKeyText(question) {
+  const code = question.taskCode;
+  if (code === 'FIB-DD') {
+    return question.blanks.map((b, i) => `#${i + 1}: ${b.answer}`).join('\n');
+  }
+  if (code === 'FIB-DND' || code === 'FIB-L') {
+    return question.answers.map((ans, i) => `#${i + 1}: ${ans}`).join('\n');
+  }
+  if (code === 'RO') {
+    const sentMap = new Map(question.sentences.map((s) => [s.id, s.text]));
+    return question.correctOrder.map((id, idx) => `${idx + 1}. [${id}] ${sentMap.get(id) || ''}`).join('\n');
+  }
+  if (code === 'MCMA-R' || code === 'MCMA-L') {
+    return question.correctIndices.map((idx) => `- ${question.options[idx]}`).join('\n');
+  }
+  if (code === 'MCSA-R' || code === 'MCSA-L' || code === 'HCS' || code === 'SMW') {
+    return question.options[question.correctIndex] || '';
+  }
+  if (code === 'HIW') {
+    const words = question.displayText.split(/\s+/);
+    return question.incorrectWordIndices
+      .map((idx) => `"${words[idx]}" -> "${question.corrections[idx]}"`)
+      .join('\n');
+  }
+  if (code === 'WFD') return question.audioText;
+  if (code === 'ASQ') return (question.acceptedAnswers || []).join(' / ');
+  return question.modelAnswer || question.prompt || '';
+}
+
+function advanceMockQuestion(question, gseScore, resultObj) {
+  const sess = uiState.mockSession;
+  if (!sess) return;
+  const explanationText =
+    question.taskCode === 'RO' && Array.isArray(question.pairExplanations)
+      ? question.pairExplanations.join(' | ')
+      : question.taskCode === 'FIB-DD' && Array.isArray(question.blanks)
+        ? question.blanks.map((b, i) => `#${i + 1} (${b.answer}): ${b.explanationId}`).join(' | ')
+        : question.explanationId || '';
+
+  sess.results.push({
+    questionId: question.id,
+    taskCode: question.taskCode,
+    title: question.title,
+    gseScore: typeof gseScore === 'number' ? gseScore : 40,
+    summaryId: resultObj.summaryId || '',
+    warnings: Array.isArray(resultObj.warnings) ? resultObj.warnings : [],
+    userAnswerText: formatMockUserAnswerText(question, uiState.draftAnswer, uiState.recordedPayload),
+    correctAnswerText: formatMockCorrectKeyText(question),
+    explanationId: explanationText
+  });
+
+  sess.index += 1;
+  if (sess.index >= sess.queue.length) {
+    // Compute Mock Report from this session's results
+    const mockAttempts = {};
+    for (const item of sess.results) {
+      mockAttempts[item.questionId] = { lastScore: item.gseScore };
+    }
+    const report = computeIntegratedScoreReport(mockAttempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
+    const entry = {
+      id: `mock-${Date.now()}`,
+      mode: sess.mode,
+      finishedAt: new Date().toISOString(),
+      overall: report.overall,
+      cefr: report.cefr,
+      skills: report.skills,
+      skillsProfile: report.skillsProfile,
+      itemsCount: sess.results.length,
+      items: sess.results
+    };
+    const nextHistory = [entry, ...(uiState.appData.mockHistory || [])].slice(0, 15);
+    persistAppData({ ...uiState.appData, mockHistory: nextHistory });
+    uiState.mockSession = null;
+    uiState.mockReport = entry;
+    renderCurrentView();
+    return;
+  }
+
+  const nextQ = sess.queue[sess.index];
+  resetQuestionSession(nextQ);
+  renderCurrentView();
+}
+
+function renderSimulationView(container) {
+  if (uiState.mockSession) {
+    const sess = uiState.mockSession;
+    const currentQ = sess.queue[sess.index];
+    const pct = Math.round(((sess.index + 1) / sess.queue.length) * 100);
+
+    container.innerHTML = `
+      <div class="audio-controls-row">
+        <div>
+          <h1>Simulasi Berjalan (${escapeHtml(sess.mode.toUpperCase())})</h1>
+          <p class="helper-text">Soal ${sess.index + 1} dari ${sess.queue.length} | Mode Ujian Ketat aktif</p>
+        </div>
+        <button type="button" id="mock-abort-btn" class="btn btn-outline btn-sm">Batalkan Simulasi</button>
+      </div>
+      <div class="bar-track" aria-label="Progres simulasi">
+        <div class="bar-fill" style="width:${pct}%"></div>
+      </div>
+      <div id="mock-card-mount"></div>
+    `;
+
+    container.querySelector('#mock-abort-btn')?.addEventListener('click', () => {
+      clearActiveTimer();
+      audioEngine.stopAll();
+      uiState.mockSession = null;
+      renderSimulationView(container);
+    });
+
+    const mount = container.querySelector('#mock-card-mount');
+    renderExamCard(mount, currentQ, { isMock: true });
+    return;
+  }
+
+  const history = uiState.appData.mockHistory || [];
+  const activeReport =
+    (uiState.mockReport && history.find((h) => h.id === uiState.mockReport.id)) ||
+    uiState.mockReport ||
+    history[0] ||
+    null;
+
+  container.innerHTML = `
+    <div>
+      <h1>Simulasi Tes &amp; PTE Academic Score Report</h1>
+      <p class="helper-text">
+        Uji kesiapan dalam format terurut ala ruang tes komputer, lengkap dengan penilaian terintegrasi skala 10-90 GSE, 8 Skills Profile, serta rincian jawaban per soal.
+      </p>
+    </div>
+
+    <div class="mock-grid">
+      <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+        <div>
+          <span class="tag tag-amber">Rekomendasi Utama</span>
+          <h2 style="margin-top:8px;">Mini Mock Test Lintas 4 Skill</h2>
+          <p class="helper-text" style="margin-top:6px;">
+            14 soal pilihan dari seluruh tipe inti (RA, RS, DI, SGD, RTS, SWT, FIB-DD, RO, FIB-DND, SST, FIB-L, HIW, WFD). Estimasi 20-25 menit.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" data-start-mock="mini">Mulai Mini Mock</button>
+      </article>
+
+      <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+        <div>
+          <span class="tag tag-navy">Part 1</span>
+          <h2 style="margin-top:8px;">Sectional Mock: Speaking &amp; Writing</h2>
+          <p class="helper-text" style="margin-top:6px;">
+            11 soal gabungan Speaking (termasuk SGD &amp; RTS baru 2025) ditambah SWT dan Write Essay.
+          </p>
+        </div>
+        <button type="button" class="btn btn-navy" data-start-mock="part1">Mulai Part 1</button>
+      </article>
+
+      <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+        <div>
+          <span class="tag tag-teal">Part 2</span>
+          <h2 style="margin-top:8px;">Sectional Mock: Reading</h2>
+          <p class="helper-text" style="margin-top:6px;">
+            8 soal Reading (FIB Dropdown, MCMA, Reorder Paragraph, FIB Drag-Drop, MCSA).
+          </p>
+        </div>
+        <button type="button" class="btn btn-outline" data-start-mock="part2">Mulai Part 2</button>
+      </article>
+
+      <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+        <div>
+          <span class="tag tag-teal">Part 3</span>
+          <h2 style="margin-top:8px;">Sectional Mock: Listening</h2>
+          <p class="helper-text" style="margin-top:6px;">
+            10 soal Listening (SST, MCMA, FIB Type In, HCS, SMW, Highlight Incorrect Words, Write from Dictation).
+          </p>
+        </div>
+        <button type="button" class="btn btn-outline" data-start-mock="part3">Mulai Part 3</button>
+      </article>
+    </div>
+
+    ${
+      history.length > 0
+        ? `<div class="card">
+            <div class="mock-history-strip">
+              <span class="field-label" style="margin:0;">Riwayat Simulasi (${history.length}):</span>
+              ${history
+                .map((h, i) => {
+                  const isSel = activeReport && activeReport.id === h.id;
+                  const dt = new Date(h.finishedAt).toLocaleDateString('id-ID', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  });
+                  return `<button type="button" class="preset-btn ${isSel ? 'is-selected' : ''}" data-select-mock-report="${escapeHtml(
+                    h.id
+                  )}">#${i + 1} ${escapeHtml(h.mode.toUpperCase())} (${h.overall ?? '--'}) | ${escapeHtml(dt)}</button>`;
+                })
+                .join('')}
+            </div>
+          </div>`
+        : ''
+    }
+
+    ${
+      activeReport
+        ? renderScoreReportCardHtml(activeReport)
+        : `<div class="card">
+            <h2>Belum Ada Laporan Skor Simulasi</h2>
+            <p class="helper-text" style="margin-top:6px;">
+              Jalankan salah satu simulasi di atas hingga soal terakhir untuk melihat PTE Academic Score Report 10-90 GSE, 8 Skills Profile, dan rincian jawaban per soal.
+            </p>
+          </div>`
+    }
+  `;
+
+  container.querySelectorAll('[data-start-mock]').forEach((btn) => {
+    btn.addEventListener('click', () => startMockSession(btn.dataset.startMock));
+  });
+
+  container.querySelectorAll('[data-select-mock-report]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const found = history.find((h) => h.id === btn.dataset.selectMockReport);
+      if (found) {
+        uiState.mockReport = found;
+        renderSimulationView(container);
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-mock-retry-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = QUESTION_MAP.get(btn.dataset.mockRetryQ);
+      if (q) switchView('latihan', { taskCode: q.taskCode, questionId: q.id });
+    });
+  });
+}
+
+function renderScoreReportCardHtml(report) {
+  const target = Number(uiState.appData.targetScore) || 40;
+  const whvMin = Number(uiState.appData.whvMinScore) || 24;
+  const overall = report.overall || 10;
+  const cefr = report.cefr || getCefrForScore(overall);
+  const verdict =
+    overall >= target
+      ? `Selamat! Skor melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
+      : overall >= whvMin
+        ? `Sudah melewati batas minimal WHV (${whvMin}), tinggal sedikit lagi menuju target pribadi (${target}).`
+        : `Masih di bawah batas minimal WHV (${whvMin}). Fokuskan latihan di Read Aloud, Repeat Sentence, dan Write from Dictation.`;
+
+  const commSkills = [
+    { key: 'listening', label: 'Listening' },
+    { key: 'reading', label: 'Reading' },
+    { key: 'speaking', label: 'Speaking' },
+    { key: 'writing', label: 'Writing' }
+  ];
+
+  return `
+    <section class="card" style="display:flex;flex-direction:column;gap:20px;">
+      <div class="audio-controls-row">
+        <div>
+          <h2>PTE Academic | Score Report Simulasi</h2>
+          <p class="muted-note">Mode: ${escapeHtml(report.mode.toUpperCase())} | Selesai: ${new Date(
+            report.finishedAt
+          ).toLocaleString('id-ID')}</p>
+        </div>
+        <span class="tag tag-navy">${escapeHtml(cefr.label)}</span>
+      </div>
+
+      <div class="report-header-grid">
+        <div class="overall-score-box">
+          <span style="font-size:0.82rem;opacity:0.85;">Overall Score</span>
+          <span class="overall-big">${overall}</span>
+          <span style="font-size:0.88rem;">CEFR ${escapeHtml(cefr.code)}</span>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          <p class="helper-text"><strong>Evaluasi Target WHV (${whvMin}) &amp; Target Pribadi (${target}):</strong> ${escapeHtml(
+            verdict
+          )}</p>
+          <div class="skills-strip">
+            ${commSkills
+              .map(
+                (sk) => `
+                <div class="trait-box">
+                  <div class="muted-note">${sk.label}</div>
+                  <div style="font-size:1.35rem;font-weight:700;font-family:var(--font-mono);">
+                    ${report.skills[sk.key] !== null ? report.skills[sk.key] : '--'}
+                  </div>
+                </div>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3>Skills Profile (8 Area Resmi PTE)</h3>
+        <div class="profile-bars" style="margin-top:10px;">
+          ${(report.skillsProfile || SKILLS_PROFILE_AREAS)
+            .map((area) => {
+              const sc = area.score;
+              const pct = typeof sc === 'number' ? Math.round(((sc - 10) / 80) * 100) : 0;
+              return `
+                <div class="profile-row">
+                  <div>
+                    <strong style="font-size:0.9rem;">${escapeHtml(area.name)}</strong>
+                    <div class="muted-note" style="font-size:0.78rem;">${escapeHtml(area.descriptionId)}</div>
+                  </div>
+                  <div class="bar-track" aria-hidden="true">
+                    <div class="bar-fill" style="width:${pct}%"></div>
+                  </div>
+                  <span style="font-family:var(--font-mono);font-weight:700;text-align:right;">
+                    ${typeof sc === 'number' ? sc : '--'}
+                  </span>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      </div>
+
+      <div>
+        <h3>Rincian Jawaban &amp; Pembahasan per Soal</h3>
+        ${
+          Array.isArray(report.items) && report.items.length > 0
+            ? `<div class="mock-review-list" style="margin-top:10px;">
+                ${report.items
+                  .map((item, idx) => {
+                    const q = QUESTION_MAP.get(item.questionId);
+                    const meta = TASK_META_MAP.get(item.taskCode);
+                    const sc = Number(item.gseScore) || 10;
+                    const tagCls = sc >= target ? 'tag-ok' : sc >= whvMin ? 'tag-teal' : 'tag-err';
+                    const titleText = item.title || q?.title || item.questionId;
+                    const explainText =
+                      item.explanationId ||
+                      (q?.taskCode === 'RO' && Array.isArray(q.pairExplanations)
+                        ? q.pairExplanations.join(' | ')
+                        : q?.taskCode === 'FIB-DD' && Array.isArray(q.blanks)
+                          ? q.blanks.map((b, i) => `#${i + 1} (${b.answer}): ${b.explanationId}`).join(' | ')
+                          : q?.explanationId || '');
+                    return `
+                      <details class="mock-review-item" ${sc < target || idx === 0 ? 'open' : ''}>
+                        <summary class="mock-review-summary">
+                          <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span class="tag tag-navy">#${idx + 1} ${escapeHtml(meta ? meta.code : item.taskCode)}</span>
+                            <span>${escapeHtml(titleText)}</span>
+                          </span>
+                          <span class="tag ${tagCls}">${sc} / 90 GSE</span>
+                        </summary>
+                        <div class="mock-review-body">
+                          ${item.summaryId ? `<p class="helper-text"><strong>Ringkasan Skor:</strong> ${escapeHtml(item.summaryId)}</p>` : ''}
+                          ${
+                            Array.isArray(item.warnings) && item.warnings.length
+                              ? `<p class="helper-text" style="color:var(--err-text);"><strong>Catatan:</strong> ${escapeHtml(
+                                  item.warnings.join(' | ')
+                                )}</p>`
+                              : ''
+                          }
+                          <div class="mock-qa-grid">
+                            <div>
+                              <span class="field-label">Jawaban Kamu</span>
+                              <div class="mock-answer-box">${escapeHtml(item.userAnswerText || '(Tidak tercatat)')}</div>
+                            </div>
+                            <div>
+                              <span class="field-label">Kunci / Model Answer</span>
+                              <div class="mock-answer-box">${escapeHtml(
+                                item.correctAnswerText || (q ? formatMockCorrectKeyText(q) : '-')
+                              )}</div>
+                            </div>
+                          </div>
+                          ${explainText ? `<p class="helper-text"><strong>Pembahasan:</strong> ${escapeHtml(explainText)}</p>` : ''}
+                          <div>
+                            <button type="button" class="btn btn-outline btn-sm" data-mock-retry-q="${escapeHtml(item.questionId)}">
+                              Latih Ulang Soal Ini
+                            </button>
+                          </div>
+                        </div>
+                      </details>
+                    `;
+                  })
+                  .join('')}
+              </div>`
+            : `<p class="muted-note" style="margin-top:8px;">
+                Simulasi lama ini belum menyimpan rincian jawaban per soal. Jalankan simulasi baru untuk melihat perbandingan jawaban lengkap.
+              </p>`
+        }
+      </div>
+    </section>
+  `;
+}
+
+/* ============================================================================
+ * VIEW 4: PUSAT MATERI (GUIDES, FRAMEWORKS, COLLOCATIONS, GLOSSARY, CHECKLIST)
+ * ============================================================================ */
+function renderStudyCenterView(container) {
+  const tabs = [
+    { id: 'guides', label: 'Panduan 23 Tipe Soal' },
+    { id: 'frameworks', label: 'Kerangka Aman 2025' },
+    { id: 'collocations', label: 'Collocations & Flashcard' },
+    { id: 'glossary', label: 'Glossary PTE' },
+    { id: 'checklist', label: 'Checklist & Hari H' }
+  ];
+
+  let bodyHtml = '';
+  if (uiState.materiTab === 'guides') {
+    const g = TASK_META_MAP.get(uiState.materiGuideCode) || PTE_TASK_TYPES[0];
+    bodyHtml = `
+      <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label for="guide-task-select" class="field-label" style="margin:0;">Pilih Tipe Soal:</label>
+          <select id="guide-task-select" class="inline-select" style="margin:0;">
+            ${PTE_TASK_TYPES.map(
+              (t) => `<option value="${t.code}" ${t.code === g.code ? 'selected' : ''}>${escapeHtml(t.name)} (${t.code})</option>`
+            ).join('')}
+          </select>
+          <button type="button" id="guide-go-practice" class="btn btn-primary btn-sm">Latih Tipe Ini</button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span class="tag tag-navy">${escapeHtml(g.taskCountRange)}</span>
+          <span class="tag tag-teal">Penilaian: ${escapeHtml(g.scoringMode)}</span>
+          <span class="tag tag-amber">Persiapan ${g.prepSeconds}d / Jawab ${g.responseSeconds}d</span>
+          ${g.isNew2025 ? '<span class="tag tag-amber">Baru di Edisi 2025</span>' : ''}
+        </div>
+
+        <p>${escapeHtml(g.summaryId)}</p>
+        <p class="helper-text"><strong>Tips Target 40+ WHV:</strong> ${escapeHtml(g.whvTipId)}</p>
+
+        <div class="guide-detail-grid">
+          <div class="trait-box">
+            <h3>Strategi Sebelum Ujian</h3>
+            <ul style="margin:8px 0 0 18px;">
+              ${g.strategyBefore.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="trait-box">
+            <h3>Strategi Saat Ujian Berlangsung</h3>
+            <ul style="margin:8px 0 0 18px;">
+              ${g.strategyDuring.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+
+        <div class="trait-box">
+          <h3>Language Focus</h3>
+          <p class="helper-text" style="margin-top:6px;">${escapeHtml(g.languageFocus)}</p>
+        </div>
+
+        <div class="card" style="background:var(--err-soft);border-color:var(--err);padding:14px;">
+          <h3 style="color:var(--err-text);">Jebakan Skor Rendah / Nol (Look Out!)</h3>
+          <ul style="margin:8px 0 0 18px;color:var(--err-text);">
+            ${g.zeroScoreTraps.map((z) => `<li>${escapeHtml(z)}</li>`).join('')}
+          </ul>
+        </div>
+      </div>
+    `;
+  } else if (uiState.materiTab === 'frameworks') {
+    bodyHtml = `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card">
+          <h2>Pola Jawaban Aman Edisi 2025 (Anti Penalti Human Rater)</h2>
+          <p class="helper-text" style="margin-top:6px;">
+            Pada edisi terbaru, soal terbuka Speaking &amp; Writing diperiksa oleh kombinasi AI dan Human Rater. Gunakan kerangka berpikir berikut sambil tetap memasukkan detail spesifik dari soal.
+          </p>
+        </div>
+        ${SAFE_FRAMEWORKS_2025.map(
+          (fw) => `
+          <article class="card" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="audio-controls-row">
+              <h3>${escapeHtml(fw.title)}</h3>
+              <button type="button" class="btn btn-outline btn-sm" data-fw-practice="${fw.code}">Latih ${fw.code}</button>
+            </div>
+            <p class="muted-note" style="color:var(--amber-text);background:var(--amber-soft);padding:8px 12px;border-radius:6px;">
+              ${escapeHtml(fw.warning2025)}
+            </p>
+            <ol style="margin:0 0 0 18px;">
+              ${fw.steps.map((st) => `<li style="margin-bottom:4px;">${escapeHtml(st)}</li>`).join('')}
+            </ol>
+          </article>
+        `
+        ).join('')}
+      </div>
+    `;
+  } else if (uiState.materiTab === 'collocations') {
+    const cats = ['all', ...new Set(ACADEMIC_COLLOCATIONS.map((c) => c.category))];
+    const deck = ACADEMIC_COLLOCATIONS.filter(
+      (c) => uiState.collocationCat === 'all' || c.category === uiState.collocationCat
+    );
+    const safeIdx = deck.length ? uiState.flashcardIdx % deck.length : 0;
+    const card = deck[safeIdx];
+
+    bodyHtml = `
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label for="col-cat-select" class="field-label" style="margin:0;">Kategori:</label>
+          <select id="col-cat-select" class="inline-select" style="margin:0;">
+            ${cats
+              .map((c) => `<option value="${escapeHtml(c)}" ${c === uiState.collocationCat ? 'selected' : ''}>${c === 'all' ? 'Semua Kategori' : escapeHtml(c)}</option>`)
+              .join('')}
+          </select>
+          <span class="muted-note">${deck.length} frasa tersedia</span>
+        </div>
+
+        ${
+          card
+            ? `
+          <div class="flashcard-box">
+            <div class="audio-controls-row">
+              <span class="tag tag-teal">${escapeHtml(card.category)}</span>
+              <span class="muted-note">Kartu ${safeIdx + 1} / ${deck.length}</span>
+            </div>
+            <h2 style="font-size:1.4rem;">${escapeHtml(card.phrase)}</h2>
+            ${
+              uiState.flashcardFlipped
+                ? `
+              <div>
+                <p><strong>Arti:</strong> ${escapeHtml(card.meaningId)}</p>
+                <p class="academic-passage" style="margin-top:8px;padding:10px 12px;">${escapeHtml(card.exampleEn)}</p>
+                <p class="helper-text" style="margin-top:8px;"><strong>Tips PTE:</strong> ${escapeHtml(card.tipId)}</p>
+              </div>
+            `
+                : '<p class="helper-text">Klik tombol di bawah untuk membuka arti, contoh kalimat, dan tips pemakaian.</p>'
+            }
+            <div class="modal-controls-row">
+              <button type="button" id="fc-flip" class="btn btn-primary btn-sm">${
+                uiState.flashcardFlipped ? 'Tutup Jawaban' : 'Buka Arti &amp; Contoh'
+              }</button>
+              <button type="button" id="fc-speak" class="btn btn-outline btn-sm">Dengar Pengucapan</button>
+              <button type="button" id="fc-prev" class="btn btn-outline btn-sm">Sebelumnya</button>
+              <button type="button" id="fc-next" class="btn btn-navy btn-sm">Berikutnya</button>
+            </div>
+          </div>
+        `
+            : ''
+        }
+
+        <div class="card">
+          <h3>Daftar Lengkap (${deck.length} Entri)</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:12px;">
+            ${deck
+              .map(
+                (item) => `
+                <div class="trait-box">
+                  <strong>${escapeHtml(item.phrase)}</strong>
+                  <div class="helper-text">${escapeHtml(item.meaningId)}</div>
+                  <div class="muted-note" style="font-size:0.8rem;margin-top:4px;">${escapeHtml(item.exampleEn)}</div>
+                </div>
+              `
+              )
+              .join('')}
+          </div>
+        </div>
+      </div>
+    `;
+  } else if (uiState.materiTab === 'glossary') {
+    const q = uiState.glossaryQuery.trim().toLowerCase();
+    const list = PTE_GLOSSARY.filter(
+      (item) =>
+        !q ||
+        item.term.toLowerCase().includes(q) ||
+        item.meaningId.toLowerCase().includes(q) ||
+        item.definitionEn.toLowerCase().includes(q)
+    );
+
+    bodyHtml = `
+      <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label for="glossary-search" class="field-label">Cari Istilah Resmi PTE Academic (${list.length} istilah)</label>
+          <input id="glossary-search" type="search" class="input-field" value="${escapeHtml(uiState.glossaryQuery)}" placeholder="Ketik kata seperti cohesion, human rater, sense group, negative marking..." />
+        </div>
+        ${
+          list.length === 0
+            ? '<p class="helper-text">Tidak ditemukan istilah yang cocok. Coba kata kunci lain.</p>'
+            : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
+                ${list
+                  .map(
+                    (g) => `
+                    <div class="trait-box">
+                      <div class="audio-controls-row">
+                        <strong>${escapeHtml(g.term)}</strong>
+                        <span class="tag tag-navy">${escapeHtml(g.pos)}</span>
+                      </div>
+                      <p class="helper-text" style="margin-top:4px;">${escapeHtml(g.meaningId)}</p>
+                      <p class="muted-note" style="font-size:0.82rem;margin-top:4px;">${escapeHtml(g.definitionEn)}</p>
+                    </div>
+                  `
+                  )
+                  .join('')}
+              </div>`
+        }
+      </div>
+    `;
+  } else if (uiState.materiTab === 'checklist') {
+    const ratings = uiState.appData.checklistRatings || {};
+    bodyHtml = `
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="card">
+          <h2>Panduan Hari H &amp; Catatan WHV</h2>
+          <p class="helper-text" style="margin-top:6px;">${escapeHtml(TEST_DAY_GUIDE.whvNoteId)}</p>
+          <div class="guide-detail-grid" style="margin-top:14px;">
+            <div class="trait-box">
+              <h3>Alur Masuk Ruang Tes</h3>
+              <ol style="margin:8px 0 0 18px;">
+                ${TEST_DAY_GUIDE.processSteps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
+              </ol>
+            </div>
+            <div class="trait-box">
+              <h3>Lakukan (Dos) &amp; Hindari (Don'ts)</h3>
+              <p class="muted-note" style="margin-top:6px;font-weight:700;color:var(--ok-text);">Lakukan:</p>
+              <ul style="margin:4px 0 8px 18px;">
+                ${TEST_DAY_GUIDE.dos.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+              </ul>
+              <p class="muted-note" style="font-weight:700;color:var(--err-text);">Hindari:</p>
+              <ul style="margin:4px 0 0 18px;">
+                ${TEST_DAY_GUIDE.donts.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Effective Skills Checklist (Evaluasi Diri Resmi)</h2>
+          <p class="helper-text" style="margin-bottom:12px;">Tandai tingkat kepercayaan dirimu untuk setiap kompetensi inti.</p>
+          ${Object.entries(EFFECTIVE_SKILLS_CHECKLISTS)
+            .map(
+              ([sec, items]) => `
+              <div style="margin-bottom:16px;">
+                <h3 style="text-transform:capitalize;margin-bottom:8px;">${sec}</h3>
+                ${items
+                  .map((it) => {
+                    const cur = ratings[it.id] || '';
+                    return `
+                      <div class="checklist-item">
+                        <span style="flex:1;min-width:220px;font-size:0.92rem;">${escapeHtml(it.textId)}</span>
+                        <div class="rating-group" role="group" aria-label="Status kepercayaan diri">
+                          <button type="button" class="rating-btn ${cur === 'confident' ? 'is-active' : ''}" data-chk-id="${it.id}" data-chk-val="confident">Siap</button>
+                          <button type="button" class="rating-btn ${cur === 'practice' ? 'is-active' : ''}" data-chk-id="${it.id}" data-chk-val="practice">Perlu Latih</button>
+                          <button type="button" class="rating-btn ${cur === 'improve' ? 'is-active' : ''}" data-chk-id="${it.id}" data-chk-val="improve">Prioritas</button>
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <div>
+      <h1>Pusat Materi Lengkap PTE Academic 2025</h1>
+      <p class="helper-text">Semua ringkasan strategi, kerangka jawaban, collocations, glossary, dan checklist persiapan PTE Academic edisi 2025 dalam satu tempat.</p>
+    </div>
+
+    <div class="subtabs-row" role="tablist" aria-label="Submenu Pusat Materi">
+      ${tabs
+        .map(
+          (t) =>
+            `<button type="button" role="tab" aria-selected="${t.id === uiState.materiTab}" class="subtab-btn ${
+              t.id === uiState.materiTab ? 'is-active' : ''
+            }" data-materi-tab="${t.id}">${escapeHtml(t.label)}</button>`
+        )
+        .join('')}
+    </div>
+
+    ${bodyHtml}
+  `;
+
+  container.querySelectorAll('[data-materi-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.materiTab = btn.dataset.materiTab;
+      renderStudyCenterView(container);
+    });
+  });
+
+  wireTablistKeyboard(container, '[data-materi-tab]');
+
+  container.querySelector('#guide-task-select')?.addEventListener('change', (ev) => {
+    uiState.materiGuideCode = ev.target.value;
+    renderStudyCenterView(container);
+  });
+
+  container.querySelector('#guide-go-practice')?.addEventListener('click', () => {
+    switchView('latihan', { taskCode: uiState.materiGuideCode });
+  });
+
+  container.querySelectorAll('[data-fw-practice]').forEach((btn) => {
+    btn.addEventListener('click', () => switchView('latihan', { taskCode: btn.dataset.fwPractice }));
+  });
+
+  container.querySelector('#col-cat-select')?.addEventListener('change', (ev) => {
+    uiState.collocationCat = ev.target.value;
+    uiState.flashcardIdx = 0;
+    uiState.flashcardFlipped = false;
+    renderStudyCenterView(container);
+  });
+
+  container.querySelector('#fc-flip')?.addEventListener('click', () => {
+    uiState.flashcardFlipped = !uiState.flashcardFlipped;
+    renderStudyCenterView(container);
+  });
+  container.querySelector('#fc-prev')?.addEventListener('click', () => {
+    const deck = ACADEMIC_COLLOCATIONS.filter(
+      (c) => uiState.collocationCat === 'all' || c.category === uiState.collocationCat
+    );
+    uiState.flashcardIdx = (uiState.flashcardIdx - 1 + deck.length) % deck.length;
+    uiState.flashcardFlipped = false;
+    renderStudyCenterView(container);
+  });
+  container.querySelector('#fc-next')?.addEventListener('click', () => {
+    const deck = ACADEMIC_COLLOCATIONS.filter(
+      (c) => uiState.collocationCat === 'all' || c.category === uiState.collocationCat
+    );
+    uiState.flashcardIdx = (uiState.flashcardIdx + 1) % deck.length;
+    uiState.flashcardFlipped = false;
+    renderStudyCenterView(container);
+  });
+  container.querySelector('#fc-speak')?.addEventListener('click', () => {
+    const deck = ACADEMIC_COLLOCATIONS.filter(
+      (c) => uiState.collocationCat === 'all' || c.category === uiState.collocationCat
+    );
+    const card = deck[uiState.flashcardIdx % deck.length];
+    if (card) {
+      audioEngine.speakText(`${card.phrase}. ${card.exampleEn}`, {
+        rate: uiState.appData.audioRate,
+        accent: uiState.appData.audioAccent
+      });
+    }
+  });
+
+  const gSearch = container.querySelector('#glossary-search');
+  if (gSearch) {
+    gSearch.addEventListener('input', (ev) => {
+      uiState.glossaryQuery = ev.target.value;
+      renderStudyCenterView(container);
+      const nextInput = document.getElementById('glossary-search');
+      if (nextInput) {
+        nextInput.focus();
+        nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
+      }
+    });
+  }
+
+  container.querySelectorAll('[data-chk-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const next = { ...uiState.appData.checklistRatings, [btn.dataset.chkId]: btn.dataset.chkVal };
+      persistAppData({ ...uiState.appData, checklistRatings: next });
+      renderStudyCenterView(container);
+    });
+  });
+}
+
+/* ============================================================================
+ * VIEW 5: CATATAN SALAH & BOOKMARK
+ * ============================================================================ */
+function renderMistakeBookView(container) {
+  const target = Number(uiState.appData.targetScore) || 40;
+  const bookmarkSet = new Set(uiState.appData.bookmarks || []);
+  const ids = getMistakeQuestionIds().filter((id) => {
+    if (uiState.mistakeFilter === 'bookmark') return bookmarkSet.has(id);
+    if (uiState.mistakeFilter === 'below') {
+      const att = uiState.appData.attempts[id];
+      return att && typeof att.lastScore === 'number' && att.lastScore < target;
+    }
+    return true;
+  });
+
+  container.innerHTML = `
+    <div class="audio-controls-row">
+      <div>
+        <h1>Catatan Salah &amp; Bookmark</h1>
+        <p class="helper-text">
+          Kumpulan soal dengan skor di bawah targetmu (${target}) atau yang kamu tandai untuk diulang.
+        </p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm ${uiState.mistakeFilter === 'all' ? 'btn-navy' : 'btn-outline'}" data-mfilter="all">Semua</button>
+        <button type="button" class="btn btn-sm ${uiState.mistakeFilter === 'below' ? 'btn-navy' : 'btn-outline'}" data-mfilter="below">Skor &lt; ${target}</button>
+        <button type="button" class="btn btn-sm ${uiState.mistakeFilter === 'bookmark' ? 'btn-navy' : 'btn-outline'}" data-mfilter="bookmark">Bookmark</button>
+      </div>
+    </div>
+
+    ${
+      ids.length === 0
+        ? `<div class="card">
+            <h2>Belum Ada Soal di Catatan Salah</h2>
+            <p class="helper-text" style="margin-top:6px;">
+              Soal yang nilainya di bawah ${target} atau kamu simpan lewat tombol Bookmark akan otomatis muncul di sini.
+            </p>
+            <button type="button" id="mistake-go-practice" class="btn btn-primary" style="margin-top:12px;">Mulai Latihan Soal</button>
+          </div>`
+        : `<div class="priority-list">
+            ${ids
+              .map((id) => {
+                const q = QUESTION_MAP.get(id);
+                const meta = TASK_META_MAP.get(q.taskCode);
+                const att = uiState.appData.attempts[id];
+                const isBm = bookmarkSet.has(id);
+                return `
+                  <div class="card audio-controls-row">
+                    <div>
+                      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                        <span class="tag tag-navy">${escapeHtml(meta.code)}</span>
+                        <strong>${escapeHtml(q.title)}</strong>
+                        ${isBm ? '<span class="tag tag-amber">Bookmark</span>' : ''}
+                      </div>
+                      <p class="muted-note" style="margin-top:4px;">
+                        ${
+                          att
+                            ? `Skor terakhir: ${att.lastScore}/90 (Terbaik: ${att.bestScore}/90, ${att.attemptsCount}x coba)`
+                            : 'Disimpan di bookmark (belum dikerjakan)'
+                        }
+                      </p>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                      <button type="button" class="btn btn-primary btn-sm" data-retry-q="${q.id}">Latih Ulang</button>
+                      ${
+                        isBm
+                          ? `<button type="button" class="btn btn-outline btn-sm" data-unbm-q="${q.id}">Hapus Bookmark</button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>`
+    }
+  `;
+
+  container.querySelector('#mistake-go-practice')?.addEventListener('click', () => switchView('latihan'));
+
+  container.querySelectorAll('[data-mfilter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.mistakeFilter = btn.dataset.mfilter;
+      renderMistakeBookView(container);
+    });
+  });
+
+  container.querySelectorAll('[data-retry-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = QUESTION_MAP.get(btn.dataset.retryQ);
+      if (q) switchView('latihan', { taskCode: q.taskCode, questionId: q.id });
+    });
+  });
+
+  container.querySelectorAll('[data-unbm-q]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      persistAppData(toggleQuestionBookmark(uiState.appData, btn.dataset.unbmQ));
+      renderMistakeBookView(container);
+    });
+  });
+}
+
+/* ============================================================================
+ * MODALS, HEADER CONTROLS, & BOOTSTRAP
+ * ============================================================================ */
+function wireTablistKeyboard(container, selector) {
+  const tabs = [...container.querySelectorAll(selector)];
+  if (tabs.length < 2) return;
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('keydown', (ev) => {
+      let targetIdx = null;
+      if (ev.key === 'ArrowRight') targetIdx = (idx + 1) % tabs.length;
+      else if (ev.key === 'ArrowLeft') targetIdx = (idx - 1 + tabs.length) % tabs.length;
+      else if (ev.key === 'Home') targetIdx = 0;
+      else if (ev.key === 'End') targetIdx = tabs.length - 1;
+      if (targetIdx === null) return;
+      ev.preventDefault();
+      tabs[targetIdx].click();
+      const refreshed = [...container.querySelectorAll(selector)];
+      refreshed[targetIdx]?.focus();
+    });
+  });
+}
+
+function getActiveOpenModal() {
+  const openModals = [...document.querySelectorAll('.modal-backdrop')].filter((el) => !el.hidden);
+  return openModals[0] || null;
+}
+
+let lastModalTrigger = null;
+
+function openModalDialog(modalId, triggerEl = null) {
+  const modal = document.getElementById(modalId);
+  if (!modal) return;
+  lastModalTrigger = triggerEl || document.activeElement;
+  modal.hidden = false;
+  const closeBtn = modal.querySelector('.modal-close');
+  if (closeBtn) closeBtn.focus();
+}
+
+function closeModalDialog(modalId) {
+  const modal = document.getElementById(modalId);
+  if (!modal || modal.hidden) return;
+  modal.hidden = true;
+  if (modalId === 'mic-modal' && uiState.stopTestMicFn) {
+    uiState.stopTestMicFn().catch(() => {});
+    uiState.stopTestMicFn = null;
+  }
+  if (lastModalTrigger && typeof lastModalTrigger.focus === 'function') {
+    lastModalTrigger.focus();
+  }
+}
+
+function populateSettingsModal() {
+  const d = uiState.appData;
+  document.getElementById('set-target-score').value = d.targetScore;
+  document.getElementById('set-whv-min').value = d.whvMinScore;
+  document.getElementById('set-exam-date').value = d.examDate;
+  document.getElementById('set-audio-rate').value = String(d.audioRate);
+  document.getElementById('set-audio-accent').value = d.audioAccent;
+  document.getElementById('set-strict-mode').checked = Boolean(d.examStrictMode);
+  document.getElementById('set-gemini-key').value = d.geminiApiKey || '';
+  document.getElementById('settings-save-feedback').textContent = '';
+
+  const badge = document.getElementById('gemini-server-badge');
+  if (badge) {
+    badge.textContent = uiState.serverGeminiAvailable
+      ? 'Server lokal mendeteksi GEMINI_API_KEY di .env.local (otomatis aktif jika kolom ini kosong).'
+      : 'Opsional: seluruh fitur belajar & penilaian dasar berjalan 100% gratis tanpa API key.';
+  }
+}
+
+function triggerJsonBackupDownload() {
+  const jsonStr = exportAppStateJson(uiState.appData);
+  const blob = new Blob([jsonStr], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `pte-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function initApp() {
+  applyTheme(uiState.appData.theme);
+  updateMistakeCounterBadge();
+
+  document.querySelectorAll('.nav-tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  document.querySelector('.brand-link')?.addEventListener('click', (ev) => {
+    ev.preventDefault();
+    switchView('beranda');
+  });
+
+  const mobileBtn = document.getElementById('mobile-menu-btn');
+  const navEl = document.getElementById('primary-nav');
+  mobileBtn?.addEventListener('click', () => {
+    const open = navEl.classList.toggle('is-open');
+    mobileBtn.setAttribute('aria-expanded', String(open));
+  });
+
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+    const nextTheme = uiState.appData.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme);
+    persistAppData({ ...uiState.appData, theme: nextTheme });
+  });
+
+  document.getElementById('btn-open-settings')?.addEventListener('click', (ev) => {
+    populateSettingsModal();
+    openModalDialog('settings-modal', ev.currentTarget);
+  });
+
+  document.getElementById('btn-mic-check')?.addEventListener('click', (ev) => {
+    openModalDialog('mic-modal', ev.currentTarget);
+  });
+
+  document.getElementById('btn-footer-export')?.addEventListener('click', triggerJsonBackupDownload);
+  document.getElementById('btn-footer-materials')?.addEventListener('click', () => {
+    switchView('materi', { materiTab: 'checklist' });
+  });
+
+  document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => closeModalDialog(btn.dataset.closeModal));
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+    backdrop.addEventListener('click', (ev) => {
+      if (ev.target === backdrop) closeModalDialog(backdrop.id);
+    });
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    const activeModal = getActiveOpenModal();
+    if (ev.key === 'Tab' && activeModal) {
+      const focusable = [
+        ...activeModal.querySelectorAll(
+          'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+        )
+      ].filter((el) => el.offsetParent !== null);
+      if (focusable.length > 0) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (ev.shiftKey && (document.activeElement === first || !activeModal.contains(document.activeElement))) {
+          ev.preventDefault();
+          last.focus();
+        } else if (!ev.shiftKey && (document.activeElement === last || !activeModal.contains(document.activeElement))) {
+          ev.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+
+    if (ev.key === 'Escape') {
+      closeModalDialog('mic-modal');
+      closeModalDialog('settings-modal');
+      if (navEl && navEl.classList.contains('is-open')) {
+        navEl.classList.remove('is-open');
+        mobileBtn?.setAttribute('aria-expanded', 'false');
+        mobileBtn?.focus();
+      }
+    }
+  });
+
+  // Settings form save
+  document.getElementById('settings-form')?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    const tScore = Math.max(10, Math.min(90, Number(document.getElementById('set-target-score').value) || 40));
+    const wScore = Math.max(10, Math.min(90, Number(document.getElementById('set-whv-min').value) || 24));
+    const exDate = document.getElementById('set-exam-date').value || uiState.appData.examDate;
+    const rate = Number(document.getElementById('set-audio-rate').value) || 1.0;
+    const accent = document.getElementById('set-audio-accent').value || 'auto';
+    const strict = document.getElementById('set-strict-mode').checked;
+    const key = document.getElementById('set-gemini-key').value.trim();
+
+    persistAppData({
+      ...uiState.appData,
+      targetScore: tScore,
+      whvMinScore: wScore,
+      examDate: exDate,
+      audioRate: rate,
+      audioAccent: accent,
+      examStrictMode: strict,
+      geminiApiKey: key
+    });
+
+    document.getElementById('settings-save-feedback').textContent = 'Pengaturan tersimpan.';
+    renderCurrentView();
+  });
+
+  document.getElementById('btn-export-json')?.addEventListener('click', triggerJsonBackupDownload);
+
+  document.getElementById('input-import-json')?.addEventListener('change', async (ev) => {
+    const file = ev.target.files?.[0];
+    const fb = document.getElementById('import-feedback');
+    if (!file) return;
+    try {
+      const txt = await file.text();
+      const parsed = importAppStateJson(txt);
+      if (!parsed.ok) {
+        fb.textContent = parsed.error;
+        return;
+      }
+      persistAppData(parsed.state);
+      applyTheme(parsed.state.theme);
+      fb.textContent = 'Backup berhasil dipulihkan.';
+      renderCurrentView();
+    } catch {
+      fb.textContent = 'Gagal membaca file backup.';
+    }
+  });
+
+  // Mic test modal controls
+  const startMicBtn = document.getElementById('btn-mic-test-start');
+  const stopMicBtn = document.getElementById('btn-mic-test-stop');
+  const micStatus = document.getElementById('mic-test-status');
+  const micBar = document.getElementById('mic-test-bar');
+  const micPlaybackWrap = document.getElementById('mic-test-playback-wrap');
+  const micAudioEl = document.getElementById('mic-test-audio');
+  const micTransEl = document.getElementById('mic-test-transcript');
+
+  startMicBtn?.addEventListener('click', async () => {
+    micStatus.textContent = 'Meminta izin mikrofon...';
+    micPlaybackWrap.hidden = true;
+    try {
+      const stopFn = await audioEngine.startRecording({
+        onLevel: (pct) => {
+          micBar.style.width = `${pct}%`;
+        },
+        onTranscript: (txt) => {
+          micTransEl.textContent = txt ? `Transkrip terdeteksi: "${txt}"` : '';
+        },
+        onError: (msg) => {
+          micStatus.textContent = msg;
+        }
+      });
+      uiState.stopTestMicFn = stopFn;
+      startMicBtn.disabled = true;
+      stopMicBtn.disabled = false;
+      micStatus.textContent = 'Mikrofon aktif! Baca kalimat di atas, lalu klik Stop.';
+    } catch (err) {
+      micStatus.textContent = err.message || 'Gagal membuka mikrofon.';
+    }
+  });
+
+  stopMicBtn?.addEventListener('click', async () => {
+    if (!uiState.stopTestMicFn) return;
+    const stopFn = uiState.stopTestMicFn;
+    uiState.stopTestMicFn = null;
+    const res = await stopFn();
+    startMicBtn.disabled = false;
+    stopMicBtn.disabled = true;
+    micBar.style.width = '0%';
+    micStatus.textContent = `Tes selesai (${Math.round(res.durationSec)} detik). Putar ulang untuk mengecek kejernihan suara.`;
+    micAudioEl.src = res.blobUrl;
+    micTransEl.textContent = res.transcript
+      ? `Transkrip terdeteksi: "${res.transcript}"`
+      : 'Audio terekam (transkrip otomatis tidak tersedia di browser ini).';
+    micPlaybackWrap.hidden = false;
+  });
+
+  checkServerGeminiStatus().then((res) => {
+    uiState.serverGeminiAvailable = res.available;
+  });
+
+  renderCurrentView();
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+  });
+}

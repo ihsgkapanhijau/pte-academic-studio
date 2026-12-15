@@ -1,0 +1,31 @@
+{
+  "name": "pte-academic-studio",
+  "version": "1.0.0",
+  "description": "PTE Engine: Belajar PTE Academic. Free, open-source PTE Academic 2025 practice studio and full mock test trainer built with vanilla ES modules.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://ihsgkapanhijau.github.io/pte-academic-studio/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ihsgkapanhijau/pte-academic-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ihsgkapanhijau/pte-academic-studio/issues"
+  },
+  "keywords": [
+    "pte-academic",
+    "pte-2025",
+    "english-learning",
+    "mock-test",
+    "education",
+    "vanilla-js"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/core.test.js",
+    "build": "node build-standalone.js"
+  }
+}
