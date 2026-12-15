@@ -27,13 +27,68 @@ export const PTE_PARTS = [
   }
 ];
 
+export const SCORE_DISCLAIMER_EN =
+  'Scores in this app are practice estimates based on indicative Pearson task weightings. They are not official Pearson PTE scores and do not predict your test result.';
+
+export const SCORE_DISCLAIMER_ID =
+  'Skor di aplikasi ini adalah estimasi latihan berdasarkan bobot task indikatif Pearson. Skor ini bukan skor resmi Pearson PTE dan tidak memprediksi hasil tes kamu.';
+
+/*
+ * Indicative task type weightings (% contribution on a typical PTE Academic test),
+ * derived from Pearson Score Guide / Score Guide weight charts.
+ * NOTE: These are indicative average percentages, NOT Pearson's proprietary scoring algorithm.
+ * Notice individual skill totals may equal 101 due to Pearson rounding; always normalize by active denominator.
+ */
+export const TASK_WEIGHTS = {
+  DI: { overall: 15, listening: 0, reading: 0, speaking: 31, writing: 0 },
+  SGD: { overall: 9, listening: 20, reading: 0, speaking: 19, writing: 0 },
+  RS: { overall: 7, listening: 17, reading: 0, speaking: 16, writing: 0 },
+  SWT: { overall: 7, listening: 0, reading: 23, speaking: 0, writing: 28 },
+  WE: { overall: 7, listening: 0, reading: 0, speaking: 0, writing: 31 },
+  'FIB-DD': { overall: 7, listening: 0, reading: 25, speaking: 0, writing: 0 },
+  RL: { overall: 6, listening: 13, reading: 0, speaking: 13, writing: 0 },
+  RTS: { overall: 6, listening: 0, reading: 0, speaking: 13, writing: 0 },
+  'FIB-DND': { overall: 6, listening: 0, reading: 20, speaking: 0, writing: 0 },
+  WFD: { overall: 5, listening: 13, reading: 0, speaking: 0, writing: 23 },
+  RA: { overall: 4, listening: 0, reading: 0, speaking: 9, writing: 0 },
+  SST: { overall: 4, listening: 10, reading: 0, speaking: 0, writing: 18 },
+  HIW: { overall: 4, listening: 8, reading: 13, speaking: 0, writing: 0 },
+  RO: { overall: 3, listening: 0, reading: 9, speaking: 0, writing: 0 },
+  'FIB-L': { overall: 3, listening: 8, reading: 0, speaking: 0, writing: 0 },
+  ASQ: { overall: 2, listening: 4, reading: 0, speaking: 0, writing: 0 },
+  'MCMA-R': { overall: 1, listening: 0, reading: 5, speaking: 0, writing: 0 },
+  'MCMA-L': { overall: 1, listening: 3, reading: 0, speaking: 0, writing: 0 },
+  SMW: { overall: 1, listening: 1, reading: 0, speaking: 0, writing: 0 },
+  'MCSA-R': { overall: 0.5, listening: 0, reading: 3, speaking: 0, writing: 0 },
+  HCS: { overall: 0.5, listening: 2, reading: 3, speaking: 0, writing: 0 },
+  'MCSA-L': { overall: 0.5, listening: 2, reading: 0, speaking: 0, writing: 0 },
+  PI: { overall: 0, listening: 0, reading: 0, speaking: 0, writing: 0 }
+};
+
+/*
+ * Official Pearson PTE Academic trait maxima per task type.
+ * RA Content maximum depends on prompt word count; content: null denotes prompt-dependent
+ * word-diff ratio approximation in offline scoring.
+ */
+export const TRAIT_MAXIMA = {
+  RA: { content: null, pronunciation: 5, oralFluency: 5 },
+  RS: { content: 3, pronunciation: 5, oralFluency: 5 },
+  DI: { content: 6, pronunciation: 5, oralFluency: 5 },
+  RL: { content: 6, pronunciation: 5, oralFluency: 5 },
+  SGD: { content: 6, pronunciation: 5, oralFluency: 5 },
+  RTS: { content: 6, pronunciation: 5, oralFluency: 5 },
+  SWT: { content: 4, form: 1, grammar: 2, vocabulary: 2 },
+  WE: { content: 6, form: 2, dsc: 6, grammar: 2, glr: 6, vocabulary: 2, spelling: 2 },
+  SST: { content: 4, form: 2, grammar: 2, vocabulary: 2, spelling: 2 }
+};
+
 export const SCORE_PRESETS = [
-  { score: 24, label: 'Minimal WHV (24)' },
-  { score: 30, label: 'Aman Functional (30)' },
-  { score: 40, label: 'Target Utama (40)' },
-  { score: 50, label: 'Competent / B1+ (50)' },
-  { score: 65, label: 'Proficient / B2+ (65)' },
-  { score: 79, label: 'Superior / C1+ (79)' }
+  { score: 24, label: 'Minimal WHV (24)', visaTier: 'WHV Functional' },
+  { score: 30, label: 'Functional (30)', visaTier: 'Functional English' },
+  { score: 40, label: 'Target Utama (40)', visaTier: 'Target Pribadi' },
+  { score: 50, label: 'Competent (50)', visaTier: 'Competent English' },
+  { score: 65, label: 'Proficient (65)', visaTier: 'Proficient English' },
+  { score: 79, label: 'Superior (79)', visaTier: 'Superior English' }
 ];
 
 export const CEFR_BANDS = [
@@ -269,8 +324,8 @@ export const PTE_TASK_TYPES = [
     ],
     languageFocus: 'Frasa aman: "The bar chart illustrates...", "The highest figure is recorded in...", "In contrast, the lowest...", "Overall, it can be concluded that..."',
     zeroScoreTraps: [
-      'Memakai template hafalan tanpa menyebut elemen spesifik gambar akan diberi skor 0 oleh penilai.',
-      'Berhenti di bawah 12 detik atau mengulang kalimat yang sama berulang kali.'
+      'Di aplikasi ini, jika cakupan kata kunci di bawah batas minimal (content gate < 15%), skor item langsung menjadi 10 GSE.',
+      'Di ujian resmi, template hafalan tanpa data gambar dinilai 0; offline scorer hanya memeriksa cakupan kata kunci & kelancaran.'
     ],
     checklist: [
       'Saya menyebut judul/topik gambar dan satuannya.',
@@ -512,8 +567,8 @@ export const PTE_TASK_TYPES = [
     ],
     languageFocus: 'Gunakan kata penghubung akademik: "Furthermore", "Conversely", "For instance", "Consequently", "In conclusion". Hindari singkatan informal (don\'t, can\'t).',
     zeroScoreTraps: [
-      'Menulis di bawah 200 atau di atas 300 kata memotong skor Form secara signifikan (di bawah 120 atau di atas 380 bisa 0).',
-      'Menulis memakai bullet points/heading atau memaksa esai hafalan yang tidak nyambung dengan topik soal.'
+      'Menulis di bawah 200 atau di atas 300 kata memotong skor Form secara signifikan (di bawah 120 atau di atas 380 langsung skor Form 0 -> total 10 GSE).',
+      'Jika jawaban keluar dari topik hingga cakupan kata kunci di bawah 15% (content gate), seluruh item mendapat skor 10 GSE (aplikasi tidak mendeteksi template hafalan secara otomatis, hanya mengukur cakupan kata kunci).'
     ],
     checklist: [
       'Jumlah kata berada di antara 200-300 kata.',

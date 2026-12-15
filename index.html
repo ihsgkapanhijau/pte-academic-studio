@@ -51,6 +51,11 @@
             Catatan Salah
             <span id="nav-mistake-count" class="nav-count" hidden>0</span>
           </button>
+          <div class="mobile-drawer-actions">
+            <button type="button" id="mobile-mic-check" class="btn btn-outline btn-sm">Cek Mic</button>
+            <button type="button" id="mobile-theme-toggle" class="btn btn-outline btn-sm">Tema: Light/Dark</button>
+            <button type="button" id="mobile-open-settings" class="btn btn-outline btn-sm">Pengaturan</button>
+          </div>
         </nav>
 
         <div class="header-actions">
@@ -103,10 +108,19 @@
         <div class="modal-body">
           <p class="helper-text">
             Posisikan mikrofon sekitar dua jari dari sudut mulut, lalu klik mulai dan baca kalimat uji dengan suara normal.
+            Transkrip otomatis membutuhkan <strong>Chrome/Edge desktop + koneksi internet</strong>; Firefox, Safari, dan file standalone offline memakai playback + transkrip manual atau Self-Check.
           </p>
           <blockquote class="sample-read">
             "Hello, I am testing my microphone volume and speaking clarity for PTE Academic."
           </blockquote>
+          <div class="form-row">
+            <label for="mic-test-mode" class="field-label">Mode Mic</label>
+            <select id="mic-test-mode" class="input-field">
+              <option value="auto">Otomatis (HP: Transkrip Langsung | PC: Audio + Transkrip)</option>
+              <option value="stt-only">Transkrip Langsung (Rekomendasi HP / Anti Konflik Mic)</option>
+              <option value="both">Rekam Audio + Transkrip (PC)</option>
+            </select>
+          </div>
           <div class="meter-wrap" aria-label="Indikator level suara mikrofon">
             <div id="mic-test-bar" class="meter-fill"></div>
           </div>
@@ -167,6 +181,14 @@
                 <option value="en-AU">Australian English (en-AU)</option>
                 <option value="en-GB">British English (en-GB)</option>
                 <option value="en-US">American English (en-US)</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="set-mic-mode" class="field-label">Mode Rekaman &amp; Transkrip Mikrofon</label>
+              <select id="set-mic-mode" class="input-field">
+                <option value="auto">Otomatis (HP: Transkrip Langsung | PC: Audio + Transkrip)</option>
+                <option value="stt-only">Transkrip Langsung (Rekomendasi HP / Anti Konflik Mic)</option>
+                <option value="both">Rekam Audio + Transkrip (PC)</option>
               </select>
             </div>
             <div class="form-row checkbox-row">

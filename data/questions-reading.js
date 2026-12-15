@@ -1,7 +1,7 @@
-// 29 Reading questions: FIB-DD (6), MCMA-R (5), RO (6), FIB-DND (6), MCSA-R (6).
+// 52 Reading questions: FIB-DD (12), MCMA-R (8), RO (10), FIB-DND (12), MCSA-R (10).
 
 export const READING_QUESTIONS = [
-  // ================= FILL IN THE BLANKS DROPDOWN (6) =================
+  // ================= FILL IN THE BLANKS DROPDOWN (12) =================
   {
     id: 'fibdd-01',
     taskCode: 'FIB-DD',
@@ -203,8 +203,194 @@ export const READING_QUESTIONS = [
       }
     ]
   },
+  {
+    id: 'fibdd-07',
+    taskCode: 'FIB-DD',
+    title: 'Community Tool Libraries in Cities',
+    difficulty: 'dasar',
+    topic: 'Urban Sustainability',
+    template:
+      'Most household power drills are used for less than fifteen minutes during their entire lifespan before sitting idle in garages. To curb unnecessary consumer manufacturing, dozens of cities now run tool libraries where residents {{0}} heavy saws, ladders, and pressure washers for a modest annual fee. Sharing infrequently needed equipment {{1}} households significant storage space and money, while volunteer mechanics inspect every returned tool so blades stay sharp and {{2}} for the next neighbour. These lending workshops also host weekend repair clinics that build {{3}} confidence among first-time renters.',
+    blanks: [
+      {
+        options: ['borrow', 'manufacture', 'abandon', 'discard'],
+        answer: 'borrow',
+        explanationId: 'Di perpustakaan alat warga dapat meminjam ("borrow") perkakas.'
+      },
+      {
+        options: ['saves', 'wastes', 'charges', 'loses'],
+        answer: 'saves',
+        explanationId: 'Collocation: "saves households money and space" (menghemat ruang dan biaya).'
+      },
+      {
+        options: ['safe', 'broken', 'rusty', 'expensive'],
+        answer: 'safe',
+        explanationId: 'Pisau tetap tajam dan aman ("sharp and safe") bagi peminjam berikutnya.'
+      },
+      {
+        options: ['practical', 'theoretical', 'invisible', 'temporary'],
+        answer: 'practical',
+        explanationId: 'Klinik perbaikan membangun kepercayaan diri praktis ("practical confidence").'
+      }
+    ]
+  },
+  {
+    id: 'fibdd-08',
+    taskCode: 'FIB-DD',
+    title: 'Seaweed Farming Along Temperate Coasts',
+    difficulty: 'menengah',
+    topic: 'Aquaculture',
+    template:
+      'Unlike terrestrial wheat or corn fields, ocean kelp forests require zero freshwater irrigation, synthetic fertilizer, or arable land to grow rapidly. Commercial coastal farms suspend long seeded ropes just beneath sunlit waves, where cold currents continuously supply natural minerals. As kelp blades expand, they {{0}} excess dissolved nitrogen runoff from nearby rivers, {{1}} the risk of harmful algal blooms along beaches. Harvested seaweed is subsequently processed into nutritious soup stocks, natural soil conditioners, and biodegradable food {{2}}, offering fishing towns a steady off-season {{3}}.',
+    blanks: [
+      {
+        options: ['absorb', 'release', 'ignore', 'evaporate'],
+        answer: 'absorb',
+        explanationId: 'Rumput laut menyerap ("absorb") kelebihan nitrogen dari aliran sungai.'
+      },
+      {
+        options: ['reducing', 'doubling', 'inviting', 'triggering'],
+        answer: 'reducing',
+        explanationId: 'Dengan menyerap polutan, risiko ledakan alga berbahaya berkurang ("reducing").'
+      },
+      {
+        options: ['wrappers', 'vehicles', 'turbines', 'cables'],
+        answer: 'wrappers',
+        explanationId: 'Konteks menyebutkan pembungkus makanan ramah lingkungan ("biodegradable food wrappers").'
+      },
+      {
+        options: ['income', 'penalty', 'deficit', 'shortage'],
+        answer: 'income',
+        explanationId: 'Memberi kota nelayan sumber pendapatan ("steady off-season income").'
+      }
+    ]
+  },
+  {
+    id: 'fibdd-09',
+    taskCode: 'FIB-DD',
+    title: 'Adaptive Reuse of Old Railway Viaducts',
+    difficulty: 'menengah',
+    topic: 'Architecture',
+    template:
+      'Following industrial shifts in mid-twentieth-century logistics, elevated stone viaducts that once carried coal freight trains across dense neighbourhoods frequently fell into disrepair. Rather than spending millions demolishing sturdy masonry arches, several municipal councils {{0}} these forgotten corridors into elevated pedestrian parks. Removing rusted steel tracks made {{1}} for wildflower beds, timber benches, and continuous cycling paths suspended safely above noisy intersections. Urban economists note that these linear parks consistently {{2}} surrounding foot traffic and encourage independent bookshops and bakeries to open beneath the {{3}} arches.',
+    blanks: [
+      {
+        options: ['converted', 'demolished', 'flooded', 'divided'],
+        answer: 'converted',
+        explanationId: 'Pola: "converted [A] into [B]" (mengubah koridor rel tua menjadi taman jalan kaki).'
+      },
+      {
+        options: ['room', 'traffic', 'noise', 'delays'],
+        answer: 'room',
+        explanationId: 'Idiom baku: "made room for" (memberi ruang bagi tanaman bunga liar & jalur sepeda).'
+      },
+      {
+        options: ['stimulate', 'discourage', 'prevent', 'postpone'],
+        answer: 'stimulate',
+        explanationId: 'Taman linier mendorong/meningkatkan ("stimulate") arus pejalan kaki.'
+      },
+      {
+        options: ['restored', 'collapsed', 'buried', 'abandoned'],
+        answer: 'restored',
+        explanationId: 'Toko buku dan roti buka di bawah lengkungan batu yang telah dipugar ("restored arches").'
+      }
+    ]
+  },
+  {
+    id: 'fibdd-10',
+    taskCode: 'FIB-DD',
+    title: 'Memory Effects of Handwritten To-Do Lists',
+    difficulty: 'menengah',
+    topic: 'Cognitive Psychology',
+    template:
+      'Unfinished deadlines keep circling inside working memory until the brain receives a clear signal that the obligation will not be forgotten. Behavioral psychologists studying evening sleep delays asked one group of volunteers to spend five minutes writing out next-day tasks on paper before switching off bedroom lights, while another group typed summaries of completed errands. Participants who composed specific future plans fell asleep measurably faster than those {{0}} past chores. Putting clear action steps onto paper {{1}} intrusive bedtime worry by assuring the mind that pending responsibilities are safely {{2}}. The clearer and more specific the written list was, the more rapidly volunteers drifted {{3}} rest.',
+    blanks: [
+      {
+        options: ['reviewing', 'forgetting', 'inventing', 'ignoring'],
+        answer: 'reviewing',
+        explanationId: 'Kontras antara menulis rencana masa depan vs meninjau ulang ("reviewing") tugas yang sudah selesai.'
+      },
+      {
+        options: ['relieves', 'triggers', 'multiplies', 'prolongs'],
+        answer: 'relieves',
+        explanationId: 'Menuliskan langkah aksi meredakan ("relieves") kecemasan menjelang tidur.'
+      },
+      {
+        options: ['captured', 'deleted', 'delayed', 'questioned'],
+        answer: 'captured',
+        explanationId: 'Tanggung jawab sudah tercatat/tertangkap aman ("safely captured") di kertas.'
+      },
+      {
+        options: ['into', 'from', 'against', 'without'],
+        answer: 'into',
+        explanationId: 'Phrasal verb baku: "drifted into rest/sleep" (terlelap menuju istirahat).'
+      }
+    ]
+  },
+  {
+    id: 'fibdd-11',
+    taskCode: 'FIB-DD',
+    title: 'Cold-Chain Vaccines in Tropical Clinics',
+    difficulty: 'lanjut',
+    topic: 'Public Health',
+    template:
+      'Delivering sensitive immunizations to remote island health posts remains one of logistics engineering’s hardest tests. Most liquid vaccines lose potency within hours if exposed above eight degrees Celsius or accidentally frozen solid inside poorly calibrated iceboxes. To {{0}} spoilage along bumpy rural highways, medical supply agencies deploy solar direct-drive refrigerators equipped with phase-change thermal banks that hold steady interior temperatures even during week-long monsoon cloud cover. Real-time digital loggers continuously {{1}} nurse supervisors via mobile alerts whenever door seals loosen, ensuring health workers administer {{2}} doses rather than unknowingly injecting degraded {{3}}.',
+    blanks: [
+      {
+        options: ['minimize', 'accelerate', 'tolerate', 'expand'],
+        answer: 'minimize',
+        explanationId: 'Tujuan kulkas surya presisi adalah meminimalkan ("minimize") kerusakan vaksin.'
+      },
+      {
+        options: ['notify', 'confuse', 'penalize', 'isolate'],
+        answer: 'notify',
+        explanationId: 'Logger suhu memberi tahu ("notify") pengawas perawat lewat peringatan ponsel.'
+      },
+      {
+        options: ['potent', 'expired', 'frozen', 'diluted'],
+        answer: 'potent',
+        explanationId: 'Berlawanan dengan "degraded": perawat menyuntikkan dosis yang masih efektif ("potent doses").'
+      },
+      {
+        options: ['vials', 'vehicles', 'policies', 'buildings'],
+        answer: 'vials',
+        explanationId: 'Vaksin cair dikemas di dalam botol kecil ("vials").'
+      }
+    ]
+  },
+  {
+    id: 'fibdd-12',
+    taskCode: 'FIB-DD',
+    title: 'Citizen Weather Stations and Urban Microclimates',
+    difficulty: 'lanjut',
+    topic: 'Climatology',
+    template:
+      'Official airport weather stations often sit kilometres outside dense downtown districts, leaving local officials blind to sharp temperature differences across city blocks. High-density networks of affordable backyard digital sensors operated by amateur hobbyists now {{0}} atmospheric scientists to map heat islands at street resolution. Raw readings, {{1}}, must pass rigorous quality filtering because sensors mounted beside warm kitchen exhausts or unshaded concrete walls regularly overestimate air temperature. Once statisticians {{2}} distorted outliers against nearby reference gauges, crowdsourced observations meaningfully {{3}} local flood warnings and afternoon heat advisories.',
+    blanks: [
+      {
+        options: ['empower', 'forbid', 'prevent', 'distract'],
+        answer: 'empower',
+        explanationId: 'Pola kalimat: "empower [scientists] to map..." (memungkinkan/memberdayakan ilmuwan).'
+      },
+      {
+        options: ['however', 'therefore', 'likewise', 'meanwhile'],
+        answer: 'however',
+        explanationId: 'Menunjukkan kontras sebelum syarat penyaringan data mentah ("Raw readings, however, must pass...").'
+      },
+      {
+        options: ['calibrate', 'abandon', 'conceal', 'invent'],
+        answer: 'calibrate',
+        explanationId: 'Ahli statistik mengkalibrasi/menyesuaikan ("calibrate") data menyimpang terhadap alat acuan resmi.'
+      },
+      {
+        options: ['sharpen', 'weaken', 'replace', 'delay'],
+        answer: 'sharpen',
+        explanationId: 'Data warga yang sudah tersaring mempertajam ("sharpen") ketepatan peringatan banjir & panas.'
+      }
+    ]
+  },
 
-  // ================= MULTIPLE CHOICE MULTIPLE ANSWERS READING (5) =================
+  // ================= MULTIPLE CHOICE MULTIPLE ANSWERS READING (8) =================
   {
     id: 'mcmar-01',
     taskCode: 'MCMA-R',
@@ -305,8 +491,68 @@ export const READING_QUESTIONS = [
     explanationId:
       'Opsi 2 terbalik (suara manusia lebih mengganggu daripada mesin). Opsi 0, 2, dan 3 persis sesuai isi bacaan.'
   },
+  {
+    id: 'mcmar-06',
+    taskCode: 'MCMA-R',
+    title: 'Precision Irrigation with Soil Moisture Sensors',
+    difficulty: 'dasar',
+    topic: 'Agriculture',
+    passage:
+      'Traditional orchard farmers frequently switch on overhead sprinklers on a fixed calendar schedule regardless of recent rainfall or deep soil humidity. That habit wastes enormous pumping electricity while washing nitrogen fertilizers below crop roots into groundwater.\n\nBy burying wireless capacitance probes thirty centimetres beside tree trunks, growers monitor real-time root moisture directly on smartphones. Drip lines then deliver water slowly only when root zones approach mild dryness, cutting water bills by nearly a third while producing firmer, less waterlogged fruit.',
+    question: 'Which statements about sensor-guided drip irrigation are supported by the text?',
+    options: [
+      'Calendar-based sprinklers can accidentally leach nutrients below plant roots.',
+      'Wireless sensors are installed thirty centimetres below the soil near roots.',
+      'Smart irrigation forces farmers to replace smartphone apps with paper calendars.',
+      'Tailored drip watering significantly lowers water bills.',
+      'Applying moisture only when needed helps yield firmer fruit.'
+    ],
+    correctIndices: [0, 1, 3, 4],
+    explanationId:
+      'Opsi 2 salah (petani justru memantau via smartphone, bukan kembali ke kalender kertas). Opsi 0, 1, 3, dan 4 disebut langsung.'
+  },
+  {
+    id: 'mcmar-07',
+    taskCode: 'MCMA-R',
+    title: 'Public Libraries Beyond Book Lending',
+    difficulty: 'menengah',
+    topic: 'Social Infrastructure',
+    passage:
+      'While e-books and search engines led some commentators to predict the decline of neighbourhood libraries, urban sociologists document a striking shift in how residents use public reading halls. Modern branches operate as rare non-commercial civic living rooms where visitors do not need to buy a coffee simply to sit indoors, recharge a phone, or stay warm.\n\nBeyond print borrowing, regional libraries now run resume-writing clinics, free English conversation tables for new migrants, and quiet after-school study desks for teenagers lacking quiet rooms at home.',
+    question: 'According to the passage, what functions do modern public libraries fulfil?',
+    options: [
+      'They provide warm indoor spaces without requiring visitors to spend money.',
+      'They offer conversation tables and job-resume workshops for residents.',
+      'They have completely stopped lending physical printed books.',
+      'They give students from crowded households a quiet place to study.',
+      'They charge an entry fee to anyone wanting to charge a phone.'
+    ],
+    correctIndices: [0, 1, 3],
+    explanationId:
+      'Teks menegaskan perpustakaan gratis dikunjungi tanpa beli kopi, menyediakan kelas CV/percakapan Inggris, dan meja belajar tenang. Opsi 2 & 4 bertolak belakang.'
+  },
+  {
+    id: 'mcmar-08',
+    taskCode: 'MCMA-R',
+    title: 'Heat-Tolerant Street Trees in Warming Cities',
+    difficulty: 'lanjut',
+    topic: 'Urban Forestry',
+    passage:
+      'Selecting city street trees purely for rapid spring shade can backfire twenty years later if planners plant a single ornamental species across every avenue. When an unfamiliar beetle pest or prolonged summer drought arrives, monoculture boulevards risk losing their entire canopy simultaneously.\n\nArborists therefore recommend aiming for the "ten-twenty-thirty" diversity guideline: no single species should exceed ten percent of municipal trees, no single genus twenty percent, and no single family thirty percent. Mixing drought-hardy native oaks with deep-rooted elms ensures streets retain continuous shade even if one pest targets a particular tree variety.',
+    question: 'What conclusions can be drawn from the passage about urban tree planning?',
+    options: [
+      'Planting identical tree species along every road increases vulnerability to pests.',
+      'A single beetle outbreak can threaten an entire avenue if species lack variety.',
+      'The diversity rule caps any individual species at ten percent of city trees.',
+      'Drought-hardy species are banned under the ten-twenty-thirty guideline.',
+      'Blending native and deep-rooted tree families protects street shade continuity.'
+    ],
+    correctIndices: [0, 1, 2, 4],
+    explanationId:
+      'Opsi 3 keliru karena teks justru menganjurkan menanam spesies tahan kekeringan. Opsi 0, 1, 2, dan 4 sesuai teks.'
+  },
 
-  // ================= REORDER PARAGRAPH (6) =================
+  // ================= REORDER PARAGRAPH (10) =================
   {
     id: 'ro-01',
     taskCode: 'RO',
@@ -429,8 +675,88 @@ export const READING_QUESTIONS = [
       'A -> C: "Recognizing this mistake" di C merujuk pada kesalahan pembabatan bakau di A.'
     ]
   },
+  {
+    id: 'ro-07',
+    taskCode: 'RO',
+    title: 'How Coffee Beans Travel from Roast to Brew',
+    difficulty: 'dasar',
+    topic: 'Food Science',
+    sentences: [
+      { id: 'A', text: 'Once roasted, whole beans release trapped carbon dioxide gases over several days, allowing rich chocolate and caramel flavours to settle.' },
+      { id: 'B', text: 'Green coffee beans carry a grassy aroma and virtually none of the familiar richness found in a morning cup.' },
+      { id: 'C', text: 'Finally, grinding those rested beans moments before pouring hot water unlocks aromatic oils before air exposure can turn them stale.' },
+      { id: 'D', text: 'Heat inside a rotating drum transforms those raw green seeds by triggering chemical reactions that turn sugars brown.' }
+    ],
+    correctOrder: ['B', 'D', 'A', 'C'],
+    pairExplanations: [
+      'B membuka paragraf dengan kondisi biji kopi hijau mentah.',
+      'B -> D: "those raw green seeds" di D merujuk langsung ke "Green coffee beans" di B.',
+      'D -> A: Setelah dipanggang di D, "Once roasted" di A menjelaskan tahap istirahat pelepasan gas.',
+      'A -> C: "those rested beans" di C merujuk pada biji yang sudah didiamkan di A.'
+    ]
+  },
+  {
+    id: 'ro-08',
+    taskCode: 'RO',
+    title: 'Transitioning Offices to Paperless Invoicing',
+    difficulty: 'menengah',
+    topic: 'Business',
+    sentences: [
+      { id: 'A', text: 'Within six months of launch, accounting teams reported fewer billing disputes and cut postage expenses by more than half.' },
+      { id: 'B', text: 'For years, regional suppliers mailed thick paper invoices that frequently sat lost inside mailrooms for weeks.' },
+      { id: 'C', text: 'To resolve those costly payment delays, the finance director introduced a secure online portal for direct PDF uploads.' },
+      { id: 'D', text: 'Each invoice uploaded onto the system was automatically checked against purchase orders before queuing for weekly transfer.' }
+    ],
+    correctOrder: ['B', 'C', 'D', 'A'],
+    pairExplanations: [
+      'B memaparkan masalah faktur kertas di masa lalu.',
+      'B -> C: "those costly payment delays" merujuk ke masalah faktur kertas yang tertunda di B.',
+      'C -> D: "uploaded onto the system" di D merujuk langsung ke "online portal" yang diperkenalkan di C.',
+      'D -> A: Dampak hasil positif setelah portal beroperasi ("Within six months of launch").'
+    ]
+  },
+  {
+    id: 'ro-09',
+    taskCode: 'RO',
+    title: 'Why Honeybees Perform the Waggle Dance',
+    difficulty: 'menengah',
+    topic: 'Biology',
+    sentences: [
+      { id: 'A', text: 'Other worker bees crowd closely behind the dancer, feeling air vibrations and smelling faint flower nectar clinging to her body.' },
+      { id: 'B', text: 'By tilting the central straight run relative to vertical gravity, she signals the exact angle toward the sun where blossoms lie.' },
+      { id: 'C', text: 'When a scout honeybee discovers a rich patch of wildflowers, she returns to the dark hive to share directions with her sisters.' },
+      { id: 'D', text: 'Armed with both direction and distance clues, dozens of recruits fly straight to the nectar source within minutes.' }
+    ],
+    correctOrder: ['C', 'B', 'A', 'D'],
+    pairExplanations: [
+      'C memperkenalkan lebah pencari ("a scout honeybee") yang kembali ke sarang.',
+      'C -> B: Kata ganti "she" di B menjelaskan bagaimana lebah pencari memberi sudut arah lewat tarian.',
+      'B -> A: "behind the dancer" di A merujuk pada aktivitas tarian yang dijelaskan di B.',
+      'A -> D: "Armed with both direction and distance clues" merangkum B-A sehingga lebah lain terbang ke bunga.'
+    ]
+  },
+  {
+    id: 'ro-10',
+    taskCode: 'RO',
+    title: 'Standardizing Metric Units Across Aviation',
+    difficulty: 'lanjut',
+    topic: 'Aviation History',
+    sentences: [
+      { id: 'A', text: 'Such confusion reached public headlines in 1983 when a passenger jet ran completely out of fuel mid-flight due to a kilogram-versus-pound calculation error.' },
+      { id: 'B', text: 'Even today, international aviation still retains a careful hybrid convention where altitude stays in feet while cargo and fuel weights use strict digital cross-checks.' },
+      { id: 'C', text: 'During the early decades of commercial aviation, ground crews across neighbouring countries calculated aircraft fuel weights in conflicting measurement scales.' },
+      { id: 'D', text: 'Following emergency investigations into that near-disaster, airlines tightened refuelling checklists and introduced mandatory electronic unit conversion tools.' }
+    ],
+    correctOrder: ['C', 'A', 'D', 'B'],
+    pairExplanations: [
+      'C membuka konteks sejarah perbedaan satuan berat bahan bakar pesawat.',
+      'C -> A: "Such confusion" di A merujuk langsung pada "conflicting measurement scales" di C.',
+      'A -> D: "that near-disaster" di D merujuk pada insiden kehabisan bahan bakar tahun 1983 di A.',
+      'D -> B: "Even today" di B menutup kronologi dari masa lalu menuju praktik standar modern.'
+    ]
+  },
 
-  // ================= FILL IN THE BLANKS DRAG AND DROP (6) =================
+  // ================= FILL IN THE BLANKS DRAG AND DROP (12) =================
   {
     id: 'fibdnd-01',
     taskCode: 'FIB-DND',
@@ -509,8 +835,86 @@ export const READING_QUESTIONS = [
     explanationId:
       '(0) neutral alignment (posisi tulang netral), (1) brief breaks (jeda singkat), (2) blood circulation, (3) "prevents fatigue from building" (mencegah kelelahan menumpuk).'
   },
+  {
+    id: 'fibdnd-07',
+    taskCode: 'FIB-DND',
+    title: 'Freshwater Mussel Restoration in Rivers',
+    difficulty: 'dasar',
+    topic: 'Ecology',
+    template:
+      'Unlike noisy coastal waves, slow-moving inland rivers depend on quiet bottom-dwelling freshwater mussels to keep silt levels balanced. Each adult mussel filters litres of water daily, trapping microscopic particles so aquatic plants receive enough sunlight to {{0}}. Because clean gravel beds also harbour insects, fish populations soon {{1}} after healthy mussel colonies return. Conservation teams carefully tag transplanted shells to {{2}} survival rates over five consecutive springs without {{3}} the riverbed.',
+    answers: ['grow', 'rebound', 'monitor', 'disturbing'],
+    wordBank: ['grow', 'rebound', 'monitor', 'disturbing', 'collapse', 'hiding', 'freezing'],
+    explanationId:
+      '(0) receive sunlight to grow, (1) fish populations rebound (pulih kembali), (2) monitor survival rates, (3) without disturbing (tanpa mengganggu dasar sungai).'
+  },
+  {
+    id: 'fibdnd-08',
+    taskCode: 'FIB-DND',
+    title: 'Seasonal Fruit Picking Logistics',
+    difficulty: 'dasar',
+    topic: 'Workplace & WHV',
+    template:
+      'Orchard managers across regional Australia must recruit hundreds of seasonal pickers within tight two-week harvest windows. Ripe stone fruit spoils rapidly on branches once hot summer winds arrive, leaving growers little {{0}} for scheduling delays. Reliable transport buses and shaded water stations along orchard rows help crews maintain steady {{1}} throughout early shifts. Accurate sorting directly in the paddock also {{2}} bruising so packed cartons reach city markets in {{3}} condition.',
+    answers: ['margin', 'pace', 'reduces', 'prime'],
+    wordBank: ['margin', 'pace', 'reduces', 'prime', 'surplus', 'spoilage', 'broken'],
+    explanationId:
+      '(0) little margin for delays (sedikit ruang keterlambatan), (1) steady pace (ritme kerja stabil), (2) reduces bruising (mengurangi memar buah), (3) prime condition (kondisi prima).'
+  },
+  {
+    id: 'fibdnd-09',
+    taskCode: 'FIB-DND',
+    title: 'Clear Signage Inside Public Hospitals',
+    difficulty: 'menengah',
+    topic: 'Design',
+    template:
+      'First-time visitors entering large metropolitan hospitals often feel anxious while searching for diagnostic clinics along winding corridors. Wayfinding designers discover that colour-coded floor lines and concise plain-English icons outperform dense medical {{0}} mounted overhead. When radiology and pathology rooms use unmistakable symbols alongside clear arrows, stressed patients reach appointments {{1}} without repeatedly stopping busy nurses. Thoughtful hospital layout therefore lowers missed booking rates while preserving clinical {{2}} for urgent {{3}}.',
+    answers: ['terms', 'independently', 'focus', 'care'],
+    wordBank: ['terms', 'independently', 'focus', 'care', 'bills', 'noisily', 'accidents'],
+    explanationId:
+      '(0) dense medical terms (istilah medis rumit), (1) reach appointments independently, (2) clinical focus, (3) urgent care (penanganan darurat).'
+  },
+  {
+    id: 'fibdnd-10',
+    taskCode: 'FIB-DND',
+    title: 'Geothermal Heating Beneath University Campuses',
+    difficulty: 'menengah',
+    topic: 'Clean Energy',
+    template:
+      'Two metres below winter frost, underground soil maintains a remarkably steady temperature throughout the entire year. Universities replacing aging gas boilers increasingly drill vertical loops that {{0}} circulating water into cooler earth during summer and draw stored warmth upward in January. Although upfront borehole drilling requires significant {{1}}, closed-loop ground-source systems operate quietly for decades with minimal {{2}}, trimming campus heating fuel bills by nearly two-thirds once {{3}} is complete.',
+    answers: ['pump', 'capital', 'maintenance', 'installation'],
+    wordBank: ['pump', 'capital', 'maintenance', 'installation', 'freeze', 'debt', 'demolition'],
+    explanationId:
+      '(0) pump circulating water, (1) significant capital (modal awal besar), (2) minimal maintenance, (3) once installation is complete.'
+  },
+  {
+    id: 'fibdnd-11',
+    taskCode: 'FIB-DND',
+    title: 'Cognitive Offloading onto Digital Calendars',
+    difficulty: 'lanjut',
+    topic: 'Cognitive Science',
+    template:
+      'Modern smartphone reminders allow professionals to offload birthdays, bills, and flight times effortlessly into searchable cloud calendars. Neuroscientists point out that freeing biological working memory from routine dates leaves more mental {{0}} for creative synthesis and complex problem solving. Still, over-reliance on automated turn-by-turn navigation can gradually {{1}} spatial awareness if commuters never construct mental maps of local streets. Finding the right balance means delegating trivial schedules while actively {{2}} core analytical and spatial {{3}}.',
+    answers: ['capacity', 'dull', 'exercising', 'skills'],
+    wordBank: ['capacity', 'dull', 'exercising', 'skills', 'damage', 'erasing', 'habits'],
+    explanationId:
+      '(0) mental capacity (kapasitas berpikir), (1) dull spatial awareness (menumpulkan kesadaran ruang), (2) actively exercising, (3) spatial skills.'
+  },
+  {
+    id: 'fibdnd-12',
+    taskCode: 'FIB-DND',
+    title: 'Salt-Tolerant Crops in Coastal Deltas',
+    difficulty: 'lanjut',
+    topic: 'Agronomy',
+    template:
+      'As rising ocean tides push brackish seawater farther upstream into low-lying river deltas, conventional rice paddies struggle with stunted root growth. Agronomists screening heirloom wetland varieties identified natural wild genes that {{0}} excess sodium inside older outer leaves rather than young grain shoots. Cross-breeding these hardy traits into modern cultivars lets coastal farmers harvest viable yields even when monsoon storms temporarily {{1}} fields with salty water. Combined with raised mud embankments, salt-tolerant seeds {{2}} rural families to sustain livelihoods without abandoning ancestral {{3}}.',
+    answers: ['sequester', 'flood', 'enable', 'farmland'],
+    wordBank: ['sequester', 'flood', 'enable', 'farmland', 'dissolve', 'evaporate', 'factories'],
+    explanationId:
+      '(0) sequester excess sodium (mengisolasi garam berlebih), (1) flood fields, (2) enable families to sustain, (3) ancestral farmland.'
+  },
 
-  // ================= MULTIPLE CHOICE SINGLE ANSWER READING (6) =================
+  // ================= MULTIPLE CHOICE SINGLE ANSWER READING (10) =================
   {
     id: 'mcsar-01',
     taskCode: 'MCSA-R',
@@ -624,5 +1028,81 @@ export const READING_QUESTIONS = [
     correctIndex: 2,
     explanationId:
       'Tujuan bank benih adalah menjaga keragaman genetik agar pemulia tanaman bisa mengambil sifat tahan kekeringan/hama untuk masa depan.'
+  },
+  {
+    id: 'mcsar-07',
+    taskCode: 'MCSA-R',
+    title: 'Night-Shift Lighting and Circadian Health',
+    difficulty: 'dasar',
+    topic: 'Occupational Health',
+    passage:
+      'Hospital nurses and logistics warehouse staff working overnight shifts frequently struggle with chronic daytime insomnia. Installing bright blue-enriched ceiling lamps in overnight break rooms helps workers stay alert at three a.m., yet health researchers emphasize employees should wear amber-tinted glasses on the morning commute home. Blocking blue morning sunlight protects melatonin release so tired workers fall asleep smoothly once inside dark bedrooms.',
+    question: 'Why do researchers recommend amber-tinted glasses for night-shift workers heading home?',
+    options: [
+      'To improve visibility when walking through dark hospital hallways.',
+      'To block morning blue light so melatonin can trigger daytime sleep.',
+      'To replace the need for dark curtains in bedrooms.',
+      'To increase alertness inside overnight break rooms.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Kalimat penutup menjelaskan bahwa kacamata amber memblokir cahaya biru pagi agar pelepasan melatonin terjaga untuk tidur siang hari.'
+  },
+  {
+    id: 'mcsar-08',
+    taskCode: 'MCSA-R',
+    title: 'Why Electric Buses Cut Urban Maintenance Costs',
+    difficulty: 'menengah',
+    topic: 'Transit Engineering',
+    passage:
+      'Although municipal transit authorities still pay higher purchase prices for battery-electric buses than conventional diesel coaches, ten-year fleet budgets reveal an unexpected advantage. Electric motors use a fraction of the moving mechanical parts found inside diesel engines and transmissions, while regenerative braking slows vehicles smoothly without grinding metal brake pads every few months. Consequently, depot mechanics report substantially fewer unscheduled breakdown repairs per hundred thousand kilometres travelled.',
+    question: 'What is the main reason electric bus fleets require less mechanical maintenance over time?',
+    options: [
+      'Batteries are cheaper to purchase than diesel engines upfront.',
+      'Municipal drivers travel shorter daily routes on electric buses.',
+      'Electric motors have far fewer moving parts and regenerative braking preserves brake pads.',
+      'Diesel coaches never use mechanical transmissions.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Teks menyoroti dua faktor teknis: komponen bergerak lebih sedikit dan pengereman regeneratif mengurangi keausan kampas rem.'
+  },
+  {
+    id: 'mcsar-09',
+    taskCode: 'MCSA-R',
+    title: 'Limitations of Calorie Labels on Restaurant Menus',
+    difficulty: 'menengah',
+    topic: 'Public Health',
+    passage:
+      'Several national health policies require fast-food chains to print exact calorie counts beside every sandwich and beverage on menu boards. Field audits tracking tens of thousands of receipts suggest calorie labels nudge a modest share of diners toward lower-calorie drinks, yet total meal intake barely shifts for hungry evening commuters. Nutritionists caution that transparency alone rarely fixes diets when healthier whole-grain options cost twice as much as fried combo meals.',
+    question: 'What does the author imply about menu calorie labelling laws?',
+    options: [
+      'Calorie numbers confuse every commuter who buys beverages.',
+      'Menu labels alone have limited impact when healthier meals remain expensive.',
+      'Fast-food chains stopped selling fried combo meals after audits.',
+      'Whole-grain sandwiches always contain more calories than fried meals.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Penulis menyimpulkan transparansi angka kalori saja belum cukup mengubah pola makan selama menu sehat jauh lebih mahal.'
+  },
+  {
+    id: 'mcsar-10',
+    taskCode: 'MCSA-R',
+    title: 'Pigeon Navigation and Urban Landmarks',
+    difficulty: 'lanjut',
+    topic: 'Animal Behaviour',
+    passage:
+      'For decades, zoologists debated whether homing pigeons navigate purely by sensing Earth’s magnetic field or reading subtle odours carried on winds. GPS backpacks mounted on urban flocks across southern England revealed an intriguing compromise: while birds rely on magnetic compass cues over unfamiliar open countryside, experienced pigeons approaching home cities sharply drop altitude and follow highways, railway junctions, and river bends below, mirroring human drivers following familiar roads.',
+    question: 'What did the GPS tracking study reveal about how experienced pigeons navigate?',
+    options: [
+      'Pigeons rely exclusively on human road signs from start to finish.',
+      'Magnetic compass cues fail completely inside southern England.',
+      'Pigeons switch from magnetic cues in open areas to visual road and river landmarks near home.',
+      'Young pigeons refuse to wear lightweight GPS backpacks.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Teks menunjukkan burung dara memakai kompas magnetik di area asing lalu beralih mengikuti jalan tol, rel kereta, dan sungai saat mendekati kota asal.'
   }
 ];

@@ -1,4 +1,4 @@
-// 53 Speaking questions covering all 8 Speaking task types (including 2025 SGD & RTS).
+// 94 Speaking questions covering all 8 Speaking task types (including 2025 SGD & RTS).
 
 export const SPEAKING_QUESTIONS = [
   // ================= PERSONAL INTRODUCTION (2) =================
@@ -179,8 +179,160 @@ export const SPEAKING_QUESTIONS = [
     modelAnswer:
       'Improving bus frequency and integrating electronic ticketing across train lines significantly encourages commuters to leave private cars at home. When public transport feels predictable and affordable, cities experience lower congestion and cleaner air along major commercial avenues.'
   },
+  {
+    id: 'ra-09',
+    taskCode: 'RA',
+    title: 'Solar Desalination in Arid Coastlines',
+    difficulty: 'dasar',
+    topic: 'Clean Energy',
+    prompt:
+      'Coastal communities facing chronic freshwater shortages increasingly turn to solar-powered desalination plants to convert seawater safely. Using renewable electricity lowers operating expenses while producing reliable drinking water for farms and towns.',
+    senseGroups: [
+      'Coastal communities / facing chronic freshwater shortages',
+      'increasingly turn to solar-powered desalination plants / to convert seawater safely.',
+      'Using renewable electricity / lowers operating expenses',
+      'while producing reliable drinking water / for farms and towns.'
+    ],
+    explanationId:
+      'Perhatikan kejelasan pengucapan "-powered", "desalination", dan akhir jamak pada "shortages", "expenses", dan "towns".',
+    modelAnswer:
+      'Coastal communities facing chronic freshwater shortages increasingly turn to solar-powered desalination plants to convert seawater safely. Using renewable electricity lowers operating expenses while producing reliable drinking water for farms and towns.'
+  },
+  {
+    id: 'ra-10',
+    taskCode: 'RA',
+    title: 'Digital Archives in Local Museums',
+    difficulty: 'dasar',
+    topic: 'History',
+    prompt:
+      'Regional museums are scanning fragile handwritten letters and historic photographs into searchable online catalogues. This digital preservation protects delicate paper from bright display lights and lets students worldwide examine rare collections.',
+    senseGroups: [
+      'Regional museums are scanning / fragile handwritten letters and historic photographs',
+      'into searchable online catalogues.',
+      'This digital preservation protects delicate paper / from bright display lights',
+      'and lets students worldwide / examine rare collections.'
+    ],
+    explanationId:
+      'Tekankan intonasi pada "fragile", "searchable", serta linking antara "students worldwide".',
+    modelAnswer:
+      'Regional museums are scanning fragile handwritten letters and historic photographs into searchable online catalogues. This digital preservation protects delicate paper from bright display lights and lets students worldwide examine rare collections.'
+  },
+  {
+    id: 'ra-11',
+    taskCode: 'RA',
+    title: 'Vertical Hydroponic Farms in Warehouses',
+    difficulty: 'menengah',
+    topic: 'Agriculture',
+    prompt:
+      'Inside converted urban warehouses, vertical farms grow leafy greens without soil by circulating nutrient-rich water across stacked trays. Because climate sensors regulate humidity and lighting year-round, harvests arrive weeks faster using ninety percent less freshwater.',
+    senseGroups: [
+      'Inside converted urban warehouses,',
+      'vertical farms grow leafy greens without soil / by circulating nutrient-rich water across stacked trays.',
+      'Because climate sensors regulate humidity and lighting year-round,',
+      'harvests arrive weeks faster / using ninety percent less freshwater.'
+    ],
+    explanationId:
+      'Jaga tempo saat membaca angka "ninety percent" dan ucapkan akhiran "-s" pada "warehouses" dan "harvests".',
+    modelAnswer:
+      'Inside converted urban warehouses, vertical farms grow leafy greens without soil by circulating nutrient-rich water across stacked trays. Because climate sensors regulate humidity and lighting year-round, harvests arrive weeks faster using ninety percent less freshwater.'
+  },
+  {
+    id: 'ra-12',
+    taskCode: 'RA',
+    title: 'Early Reading Habits and Empathy',
+    difficulty: 'menengah',
+    topic: 'Psychology',
+    prompt:
+      'Child development researchers observe that reading fiction stories aloud encourages young children to recognize unfamiliar emotions in other people. Discussing a character’s difficult choices afterward nurtures vocabulary growth alongside everyday social empathy.',
+    senseGroups: [
+      'Child development researchers observe / that reading fiction stories aloud',
+      'encourages young children / to recognize unfamiliar emotions in other people.',
+      'Discussing a character’s difficult choices afterward',
+      'nurtures vocabulary growth / alongside everyday social empathy.'
+    ],
+    explanationId:
+      'Latih penekanan suku kata pada "development", "unfamiliar", "vocabulary", dan "empathy".',
+    modelAnswer:
+      'Child development researchers observe that reading fiction stories aloud encourages young children to recognize unfamiliar emotions in other people. Discussing a character’s difficult choices afterward nurtures vocabulary growth alongside everyday social empathy.'
+  },
+  {
+    id: 'ra-13',
+    taskCode: 'RA',
+    title: 'Soil Microbes and Carbon Storage',
+    difficulty: 'menengah',
+    topic: 'Ecology',
+    prompt:
+      'Healthy agricultural soil contains billions of microscopic fungi and bacteria that bind decaying plant roots into stable organic matter. Reducing heavy mechanical ploughing preserves this underground web, keeping more carbon safely stored beneath crops.',
+    senseGroups: [
+      'Healthy agricultural soil contains / billions of microscopic fungi and bacteria',
+      'that bind decaying plant roots / into stable organic matter.',
+      'Reducing heavy mechanical ploughing / preserves this underground web,',
+      'keeping more carbon / safely stored beneath crops.'
+    ],
+    explanationId:
+      'Ucapkan jelas gugus konsonan pada "microscopic", "bacteria", dan "mechanical ploughing".',
+    modelAnswer:
+      'Healthy agricultural soil contains billions of microscopic fungi and bacteria that bind decaying plant roots into stable organic matter. Reducing heavy mechanical ploughing preserves this underground web, keeping more carbon safely stored beneath crops.'
+  },
+  {
+    id: 'ra-14',
+    taskCode: 'RA',
+    title: 'Acoustic Warnings for Marine Wildlife',
+    difficulty: 'lanjut',
+    topic: 'Marine Biology',
+    prompt:
+      'Commercial cargo ships generate continuous underwater noise that interferes with the sonar calls whales use to locate food and calves. Rerouting busy shipping lanes away from seasonal breeding sanctuaries measurably lowers ocean noise without halting maritime trade.',
+    senseGroups: [
+      'Commercial cargo ships generate / continuous underwater noise',
+      'that interferes with the sonar calls / whales use to locate food and calves.',
+      'Rerouting busy shipping lanes / away from seasonal breeding sanctuaries',
+      'measurably lowers ocean noise / without halting maritime trade.'
+    ],
+    explanationId:
+      'Jaga kelancaran di kata "sanctuaries" dan "measurably"; hindari ragu sebelum "maritime trade".',
+    modelAnswer:
+      'Commercial cargo ships generate continuous underwater noise that interferes with the sonar calls whales use to locate food and calves. Rerouting busy shipping lanes away from seasonal breeding sanctuaries measurably lowers ocean noise without halting maritime trade.'
+  },
+  {
+    id: 'ra-15',
+    taskCode: 'RA',
+    title: 'Modular Timber in Multi-Storey Buildings',
+    difficulty: 'lanjut',
+    topic: 'Architecture',
+    prompt:
+      'Cross-laminated timber engineers glue kiln-dried softwood layers at perpendicular angles to fabricate structural beams matching steel’s strength-to-weight efficiency. Prefabricating wall panels indoors cuts noisy on-site construction timelines while sequestering atmospheric carbon throughout a building’s lifespan.',
+    senseGroups: [
+      'Cross-laminated timber engineers glue kiln-dried softwood layers / at perpendicular angles',
+      'to fabricate structural beams / matching steel’s strength-to-weight efficiency.',
+      'Prefabricating wall panels indoors / cuts noisy on-site construction timelines',
+      'while sequestering atmospheric carbon / throughout a building’s lifespan.'
+    ],
+    explanationId:
+      'Tandai jeda singkat setelah kata panjang seperti "perpendicular angles" dan "sequestering atmospheric carbon".',
+    modelAnswer:
+      'Cross-laminated timber engineers glue kiln-dried softwood layers at perpendicular angles to fabricate structural beams matching steel’s strength-to-weight efficiency. Prefabricating wall panels indoors cuts noisy on-site construction timelines while sequestering atmospheric carbon throughout a building’s lifespan.'
+  },
+  {
+    id: 'ra-16',
+    taskCode: 'RA',
+    title: 'Thermodynamic Limits of Battery Recycling',
+    difficulty: 'lanjut',
+    topic: 'Materials Engineering',
+    prompt:
+      'Recovering pure lithium and cobalt from retired electric vehicle batteries requires precise hydrometallurgical leaching rather than high-temperature smelting alone. Automating battery pack disassembly upstream reduces hazardous chemical waste and makes closed-loop mineral recovery economically viable at industrial scale.',
+    senseGroups: [
+      'Recovering pure lithium and cobalt / from retired electric vehicle batteries',
+      'requires precise hydrometallurgical leaching / rather than high-temperature smelting alone.',
+      'Automating battery pack disassembly upstream / reduces hazardous chemical waste',
+      'and makes closed-loop mineral recovery / economically viable at industrial scale.'
+    ],
+    explanationId:
+      'Untuk kata teknis seperti "hydrometallurgical", bagi perlahan per suku kata tetapi tetap jaga aliran kalimat.',
+    modelAnswer:
+      'Recovering pure lithium and cobalt from retired electric vehicle batteries requires precise hydrometallurgical leaching rather than high-temperature smelting alone. Automating battery pack disassembly upstream reduces hazardous chemical waste and makes closed-loop mineral recovery economically viable at industrial scale.'
+  },
 
-  // ================= REPEAT SENTENCE (10) =================
+  // ================= REPEAT SENTENCE (20) =================
   {
     id: 'rs-01',
     taskCode: 'RS',
@@ -281,8 +433,108 @@ export const SPEAKING_QUESTIONS = [
     explanationId: 'Fokus pada kata kunci utama: clear communication, departments, prevents mistakes, project launches.',
     modelAnswer: 'Clear communication between departments prevents costly mistakes during busy project launches.'
   },
+  {
+    id: 'rs-11',
+    taskCode: 'RS',
+    title: 'Laboratory Coat Requirement',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'All chemistry students must wear protective safety glasses inside the science laboratory.',
+    explanationId: 'Kalimat aktif 12 kata: "All chemistry students must wear..."',
+    modelAnswer: 'All chemistry students must wear protective safety glasses inside the science laboratory.'
+  },
+  {
+    id: 'rs-12',
+    taskCode: 'RS',
+    title: 'Library Printer Balance',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'Please check your student card balance before printing large documents upstairs.',
+    explanationId: 'Tangkap urutan kata: check your student card balance -> before printing -> upstairs.',
+    modelAnswer: 'Please check your student card balance before printing large documents upstairs.'
+  },
+  {
+    id: 'rs-13',
+    taskCode: 'RS',
+    title: 'Workshop Seat Reservation',
+    difficulty: 'dasar',
+    topic: 'Administration',
+    audioText: 'Students wishing to attend the resume clinic must book a seat before Friday.',
+    explanationId: 'Perhatikan klausa "Students wishing to attend..." dan tenggat waktu "before Friday".',
+    modelAnswer: 'Students wishing to attend the resume clinic must book a seat before Friday.'
+  },
+  {
+    id: 'rs-14',
+    taskCode: 'RS',
+    title: 'Morning Ferry Schedule',
+    difficulty: 'menengah',
+    topic: 'Transport',
+    audioText: 'Harbour ferry departures are delayed twenty minutes because of dense morning fog.',
+    explanationId: 'Jangan hilangkan jamak "departures" dan "minutes".',
+    modelAnswer: 'Harbour ferry departures are delayed twenty minutes because of dense morning fog.'
+  },
+  {
+    id: 'rs-15',
+    taskCode: 'RS',
+    title: 'Internship Progress Meeting',
+    difficulty: 'menengah',
+    topic: 'Workplace',
+    audioText: 'Our regional supervisor scheduled brief individual reviews for every trainee tomorrow afternoon.',
+    explanationId: 'Ingat dua bagian utama: "Our regional supervisor scheduled..." + "...every trainee tomorrow afternoon".',
+    modelAnswer: 'Our regional supervisor scheduled brief individual reviews for every trainee tomorrow afternoon.'
+  },
+  {
+    id: 'rs-16',
+    taskCode: 'RS',
+    title: 'Solar Battery Storage',
+    difficulty: 'menengah',
+    topic: 'Energy',
+    audioText: 'Modern solar inverters balance rooftop electricity supply throughout cloudy winter afternoons.',
+    explanationId: 'Fokus makna: solar inverters -> balance rooftop electricity supply -> winter afternoons.',
+    modelAnswer: 'Modern solar inverters balance rooftop electricity supply throughout cloudy winter afternoons.'
+  },
+  {
+    id: 'rs-17',
+    taskCode: 'RS',
+    title: 'Peer Editing Guidelines',
+    difficulty: 'menengah',
+    topic: 'Writing',
+    audioText: 'Constructive peer comments help young researchers clarify weak arguments before journal submission.',
+    explanationId: 'Chunk menjadi: "Constructive peer comments" / "help young researchers clarify" / "weak arguments before journal submission".',
+    modelAnswer: 'Constructive peer comments help young researchers clarify weak arguments before journal submission.'
+  },
+  {
+    id: 'rs-18',
+    taskCode: 'RS',
+    title: 'Museum Entry Policy',
+    difficulty: 'lanjut',
+    topic: 'Culture',
+    audioText: 'Visitors carrying oversized backpacks are kindly asked to use free storage lockers downstairs.',
+    explanationId: 'Perhatikan pasif "are kindly asked to use" dan kata majemuk "oversized backpacks".',
+    modelAnswer: 'Visitors carrying oversized backpacks are kindly asked to use free storage lockers downstairs.'
+  },
+  {
+    id: 'rs-19',
+    taskCode: 'RS',
+    title: 'Municipal Budget Review',
+    difficulty: 'lanjut',
+    topic: 'Economics',
+    audioText: 'Council members postponed road expansion funding until updated passenger surveys are reviewed.',
+    explanationId: 'Latih urutan peristiwa: postponed -> funding -> until updated passenger surveys are reviewed.',
+    modelAnswer: 'Council members postponed road expansion funding until updated passenger surveys are reviewed.'
+  },
+  {
+    id: 'rs-20',
+    taskCode: 'RS',
+    title: 'Medical Clinic Registration',
+    difficulty: 'lanjut',
+    topic: 'Health',
+    audioText: 'First-time patients should bring valid photo identification and recent referral letters to reception.',
+    explanationId: 'Jaga artikulasi "identification", "referral letters", dan "reception".',
+    modelAnswer: 'First-time patients should bring valid photo identification and recent referral letters to reception.'
+  },
 
-  // ================= DESCRIBE IMAGE (6) =================
+  // ================= DESCRIBE IMAGE (10) =================
   {
     id: 'di-01',
     taskCode: 'DI',
@@ -424,8 +676,98 @@ export const SPEAKING_QUESTIONS = [
     modelAnswer:
       'This table summarizes four regional job sectors by hourly pay, peak season, and accommodation options. Warehousing offers the highest average pay at 34 dollars per hour with year-round demand, whereas fruit picking records the lowest at 29 dollars during December to March. Hospitality and tourism guide roles sit in the middle at 31 and 32 dollars per hour respectively. Overall, pay rates and peak seasons vary noticeably across industries.'
   },
+  {
+    id: 'di-07',
+    taskCode: 'DI',
+    title: 'First-Year Commute Modes (Pie Chart)',
+    difficulty: 'dasar',
+    topic: 'Campus Transport',
+    chartSpec: {
+      type: 'pieChart',
+      title: 'University Student Daily Commute Share (%)',
+      items: [
+        { label: 'Public Bus & Train', value: 48 },
+        { label: 'Bicycle & Walking', value: 27 },
+        { label: 'Shared Carpool', value: 15 },
+        { label: 'Solo Car', value: 10 }
+      ]
+    },
+    keyPoints: ['commute', 'bus', 'train', '48', 'bicycle', '27', 'carpool', '10'],
+    explanationId:
+      'Untuk pie chart, sebutkan bagian terbesar (Public Bus & Train 48%) dan terkecil (Solo Car 10%) serta selisihnya.',
+    modelAnswer:
+      'This pie chart illustrates daily commute shares among university students across four transport modes. Public bus and train represent the largest share at 48 percent, followed by bicycle and walking at 27 percent. Shared carpooling accounts for 15 percent, whereas driving solo takes the smallest portion at just 10 percent. Overall, most students rely on public or active transit.'
+  },
+  {
+    id: 'di-08',
+    taskCode: 'DI',
+    title: 'Electricity Output by Source Trend (Line Chart)',
+    difficulty: 'menengah',
+    topic: 'Energy',
+    chartSpec: {
+      type: 'lineChart',
+      title: 'Regional Power Generation Mix (2018-2024)',
+      xLabels: ['2018', '2020', '2022', '2024'],
+      unit: '%',
+      series: [
+        { name: 'Renewables (%)', values: [22, 34, 48, 62] },
+        { name: 'Gas (%)', values: [40, 38, 32, 26] },
+        { name: 'Coal (%)', values: [38, 28, 20, 12] }
+      ]
+    },
+    keyPoints: ['power', '2018', '2024', 'renewables', '62', 'coal', '12', 'gas'],
+    explanationId:
+      'Laporkan tren naik/turun dari tahun awal (2018) ke tahun akhir (2024): Renewables naik 22% -> 62%, Coal turun 38% -> 12%.',
+    modelAnswer:
+      'This line chart compares regional electricity generation from 2018 to 2024 across three sources. Renewable energy increased steadily from 22 percent in 2018 to become the leading source at 62 percent in 2024. Over the same period, coal dropped sharply from 38 percent to 12 percent, while natural gas declined gradually from 40 to 26 percent. Overall, power supply shifted strongly toward renewables.'
+  },
+  {
+    id: 'di-09',
+    taskCode: 'DI',
+    title: 'Coffee Bean Processing Workflow (Process Flow)',
+    difficulty: 'menengah',
+    topic: 'Food Production',
+    chartSpec: {
+      type: 'processFlow',
+      title: 'Washed Coffee Post-Harvest Process',
+      steps: [
+        '1. Pick ripe red cherries & sort floating defects',
+        '2. Remove outer skin in mechanical pulper',
+        '3. Ferment beans in clean water tanks (18-24 hrs)',
+        '4. Sun-dry parchment beans on raised beds to 11% moisture'
+      ]
+    },
+    keyPoints: ['coffee', 'cherries', 'pulper', 'ferment', 'sun-dry', '11%', 'process'],
+    explanationId:
+      'Sebutkan urutan awal sampai akhir dengan penanda transisi: First, Next, After that, Finally.',
+    modelAnswer:
+      'This diagram illustrates the four steps of washed coffee processing after harvest. First, workers pick ripe red cherries and remove floating defects. Next, a mechanical pulper strips away the outer fruit skin. After that, the beans ferment in clean water tanks for 18 to 24 hours. Finally, parchment beans are sun-dried on raised beds until moisture falls to 11 percent.'
+  },
+  {
+    id: 'di-10',
+    taskCode: 'DI',
+    title: 'Monthly Co-Working Expenses Breakdown (Horizontal Bar)',
+    difficulty: 'lanjut',
+    topic: 'Business Finance',
+    chartSpec: {
+      type: 'horizontalBar',
+      title: 'Small Startup Monthly Overhead ($ AUD)',
+      items: [
+        { label: 'Staff Wages', value: 6400, display: '$6,400' },
+        { label: 'Office Lease', value: 2800, display: '$2,800' },
+        { label: 'Cloud Software', value: 1150, display: '$1,150' },
+        { label: 'Utilities & Internet', value: 620, display: '$620' },
+        { label: 'Stationery & Supplies', value: 230, display: '$230' }
+      ]
+    },
+    keyPoints: ['monthly', 'overhead', 'wages', '6400', 'lease', '2800', 'supplies', '230'],
+    explanationId:
+      'Bandingkan pos terbesar (Staff Wages $6,400) dengan pos kedua (Office Lease $2,800) dan biaya terkecil ($230).',
+    modelAnswer:
+      'This horizontal bar chart compares five categories of monthly startup overhead in Australian dollars. Staff wages represent by far the largest cost at 6,400 dollars, more than double the office lease at 2,800 dollars. Cloud software and utilities cost 1,150 and 620 dollars respectively, while stationery and supplies rank lowest at 230 dollars. Overall, payroll dominates monthly operating expenses.'
+  },
 
-  // ================= RETELL LECTURE (5) =================
+  // ================= RETELL LECTURE (8) =================
   {
     id: 'rl-01',
     taskCode: 'RL',
@@ -501,8 +843,53 @@ export const SPEAKING_QUESTIONS = [
     modelAnswer:
       'The talk highlights why daily micro-habits outperform long weekend study marathons in language learning. Research shows that distributed practice, like twenty minutes each day, creates stronger long-term memory than intense cramming. Combining brief listening with speaking practice keeps skills active without causing burnout. Ultimately, steady daily consistency leads to confident fluency.'
   },
+  {
+    id: 'rl-06',
+    taskCode: 'RL',
+    title: 'Artificial Reefs from Retired Ferry Hulls',
+    difficulty: 'dasar',
+    topic: 'Marine Ecology',
+    topicCue: 'Listen to a short marine biology talk on artificial reefs.',
+    audioText:
+      'Natural coral reefs protect shorelines and nurture juvenile fish, yet warming oceans have damaged vast coastal stretches. To speed ecosystem recovery, marine engineers sometimes sink cleaned, stripped steel ferry hulls along sandy ocean floors where fish lack shelter. Within months, algae and soft corals colonize the metal walls, attracting small crustaceans and reef fish. Before sinking any vessel, teams carefully remove all fuel, paint, and wiring so underwater habitats grow safely without chemical leaks.',
+    keyPoints: ['coral reefs', 'artificial', 'ferry hulls', 'shelter', 'fish', 'clean', 'chemical'],
+    explanationId:
+      'Tangkap alur: masalah kerusakan terumbu -> solusi menenggelamkan kapal bekas bersih -> syarat keamanan membuang bahan bakar/cat.',
+    modelAnswer:
+      'The speaker explains how marine engineers create artificial reefs by sinking cleaned ferry hulls on sandy seabeds. First, natural coral reefs face heat damage, leaving young fish without shelter. Once algae and soft corals attach to submerged steel structures, fish populations quickly recover. However, crews must strip fuel and toxic paint beforehand to prevent ocean pollution.'
+  },
+  {
+    id: 'rl-07',
+    taskCode: 'RL',
+    title: 'Dynamic Pricing in Public Electricity Grids',
+    difficulty: 'menengah',
+    topic: 'Energy Policy',
+    topicCue: 'Listen to an energy economics lecture on peak grid demand.',
+    audioText:
+      'Most household electricity meters charge the exact same rate per kilowatt-hour whether you run a dishwasher at two in the afternoon or six in the evening. Yet utilities must maintain expensive backup gas turbines simply to survive the two-hour evening dinner rush when demand spikes. Smart grid pilots introduce time-of-use pricing, offering cheap midday solar rates while charging higher tariffs between five and eight p.m. Households respond quickly by scheduling electric vehicle charging overnight, flattening peak strain and lowering long-term bills.',
+    keyPoints: ['meters', 'evening', 'spike', 'time-of-use', 'solar', 'vehicle charging', 'flattening'],
+    explanationId:
+      'Jelaskan masalah puncak listrik sore hari dan solusi tarif dinamis (time-of-use) agar warga menggeser pemakaian alat berat.',
+    modelAnswer:
+      'This lecture examines how dynamic electricity pricing reduces evening strain on public power grids. Flat electricity tariffs encourage heavy appliance use around dinner time, forcing utilities to keep costly backup generators running. By offering cheaper midday solar tariffs and higher evening rates, smart pricing encourages households to charge vehicles overnight and lowers system expenses.'
+  },
+  {
+    id: 'rl-08',
+    taskCode: 'RL',
+    title: 'Urban Heat Mitigation via Cool Pavements',
+    difficulty: 'lanjut',
+    topic: 'Urban Engineering',
+    topicCue: 'Listen to a civil engineering seminar on reflective road coatings.',
+    audioText:
+      'Dark asphalt roads cover roughly one-third of many city centres, absorbing up to ninety percent of incoming solar radiation throughout long summer afternoons. That stored heat radiates back after sunset, keeping nearby apartment blocks uncomfortably warm until midnight. Civil engineers have tested light-tinted mineral sealants that reflect substantially more sunlight while maintaining safe tyre traction. Measured street trials recorded pavement surface temperatures dropping by six degrees Celsius, though planners caution light surfaces must be balanced with shade trees to avoid uncomfortable pedestrian glare.',
+    keyPoints: ['asphalt', 'solar radiation', 'heat', 'sealants', 'traction', 'six degrees', 'glare'],
+    explanationId:
+      'Sebutkan masalah aspal gelap menyerap panas, solusi pelapis reflektif (-6 C), dan peringatan soal silau jika tanpa pohon peneduh.',
+    modelAnswer:
+      'The seminar discusses cool pavement coatings designed to reduce urban summer heat. Conventional dark asphalt absorbs intense sunlight and releases warmth throughout the night. Applying reflective mineral sealants cuts road surface temperatures by around six degrees without reducing grip. Nevertheless, engineers warn cities must combine reflective roads with shade trees to prevent pedestrian glare.'
+  },
 
-  // ================= ANSWER SHORT QUESTION (12) =================
+  // ================= ANSWER SHORT QUESTION (20) =================
   {
     id: 'asq-01',
     taskCode: 'ASQ',
@@ -623,8 +1010,88 @@ export const SPEAKING_QUESTIONS = [
     acceptedAnswers: ['drought', 'a drought'],
     explanationId: 'Musim kering panjang tanpa hujan disebut drought.'
   },
+  {
+    id: 'asq-13',
+    taskCode: 'ASQ',
+    title: 'Annual Document Expiry Period',
+    difficulty: 'dasar',
+    topic: 'General Knowledge',
+    audioText: 'How many months are there in one and a half years?',
+    acceptedAnswers: ['eighteen', '18', 'eighteen months', '18 months'],
+    explanationId: '1,5 tahun = 12 + 6 = eighteen (18) months.'
+  },
+  {
+    id: 'asq-14',
+    taskCode: 'ASQ',
+    title: 'Plant Food Production Process',
+    difficulty: 'dasar',
+    topic: 'Biology',
+    audioText: 'What is the process by which green plants convert sunlight into chemical energy?',
+    acceptedAnswers: ['photosynthesis'],
+    explanationId: 'Proses tumbuhan mengubah cahaya matahari menjadi energi disebut photosynthesis.'
+  },
+  {
+    id: 'asq-15',
+    taskCode: 'ASQ',
+    title: 'Person Who Designs Buildings',
+    difficulty: 'dasar',
+    topic: 'Professions',
+    audioText: 'What do we call a qualified professional who designs buildings and supervises their construction?',
+    acceptedAnswers: ['architect', 'an architect'],
+    explanationId: 'Perancang bangunan disebut architect.'
+  },
+  {
+    id: 'asq-16',
+    taskCode: 'ASQ',
+    title: 'Freezing Point in Celsius',
+    difficulty: 'dasar',
+    topic: 'Science',
+    audioText: 'At what temperature in degrees Celsius does pure water freeze at standard atmospheric pressure?',
+    acceptedAnswers: ['zero', '0', 'zero degrees', '0 degrees', 'zero degrees celsius'],
+    explanationId: 'Titik beku air murni pada tekanan standar adalah 0 (zero) derajat Celsius.'
+  },
+  {
+    id: 'asq-17',
+    taskCode: 'ASQ',
+    title: 'Opposite of Temporary',
+    difficulty: 'menengah',
+    topic: 'Vocabulary',
+    audioText: 'What adjective means the exact opposite of temporary?',
+    acceptedAnswers: ['permanent'],
+    explanationId: 'Lawan kata temporary adalah permanent.'
+  },
+  {
+    id: 'asq-18',
+    taskCode: 'ASQ',
+    title: 'Book of Word Meanings',
+    difficulty: 'menengah',
+    topic: 'Education',
+    audioText: 'What reference book lists words alphabetically along with their meanings and pronunciation?',
+    acceptedAnswers: ['dictionary', 'a dictionary'],
+    explanationId: 'Buku daftar arti kata dan pelafalan disebut dictionary.'
+  },
+  {
+    id: 'asq-19',
+    taskCode: 'ASQ',
+    title: 'Instrument Measuring Air Pressure',
+    difficulty: 'lanjut',
+    topic: 'Meteorology',
+    audioText: 'Which scientific instrument is used by meteorologists to measure atmospheric pressure?',
+    acceptedAnswers: ['barometer', 'a barometer'],
+    explanationId: 'Alat pengukur tekanan udara disebut barometer.'
+  },
+  {
+    id: 'asq-20',
+    taskCode: 'ASQ',
+    title: 'Medical Doctor for Eyes',
+    difficulty: 'lanjut',
+    topic: 'Health',
+    audioText: 'If someone needs an examination specifically for eye vision and glasses, do they visit an optometrist or a cardiologist?',
+    acceptedAnswers: ['optometrist', 'an optometrist'],
+    explanationId: 'Pertanyaan pilihan dua opsi: dokter/ahli pemeriksaan mata adalah optometrist (cardiologist untuk jantung).'
+  },
 
-  // ================= SUMMARIZE GROUP DISCUSSION (4 - NEW 2025) =================
+  // ================= SUMMARIZE GROUP DISCUSSION (8 - NEW 2025) =================
   {
     id: 'sgd-01',
     taskCode: 'SGD',
@@ -765,8 +1232,136 @@ export const SPEAKING_QUESTIONS = [
     modelAnswer:
       'The speakers evaluated a proposed four-day workweek trial at their agency. Nina noted that staff strongly favoured the idea because it could boost focus without cutting pay. However, Marcus worried that closing every Friday would leave urgent client requests unanswered. To resolve this, Tariq suggested staggering days off across Monday and Friday teams and running a three-month trial to monitor client response times.'
   },
+  {
+    id: 'sgd-05',
+    taskCode: 'SGD',
+    title: 'Campus Reusable Cup Deposit Scheme',
+    difficulty: 'dasar',
+    topic: 'Sustainability',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Claire',
+        role: 'Cafe Coordinator',
+        text: 'Disposable coffee cups fill nearly forty percent of our courtyard bins every day. We are considering a two-dollar deposit on reusable cups returned at campus kiosks.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Ben',
+        role: 'Student Treasurer',
+        text: 'Students might resist paying extra upfront unless refunds are instant at every cafe counter, not just one building.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Rina',
+        role: 'Sustainability Officer',
+        text: 'If we integrate the deposit refund into student ID tap readers and offer a fifty-cent drink discount for bringing your own mug, adoption should rise quickly.'
+      }
+    ],
+    keyPoints: ['disposable cups', 'deposit', 'refunds', 'cafe counter', 'student id', 'discount'],
+    explanationId:
+      'Gabungkan masalah sampah gelas (Claire), syarat refund mudah (Ben), dan solusi tap ID + diskon 50 sen (Rina).',
+    modelAnswer:
+      'Three campus organizers discussed replacing disposable coffee cups with a reusable deposit system. Claire proposed a two-dollar cup deposit because single-use cups make up forty percent of courtyard waste. Ben cautioned that students would only participate if refunds were instant at all cafes. Rina suggested linking refunds to student ID tap readers alongside a fifty-cent discount for personal mugs.'
+  },
+  {
+    id: 'sgd-06',
+    taskCode: 'SGD',
+    title: 'Peer Mentorship for First-Year Students',
+    difficulty: 'menengah',
+    topic: 'Education',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Hannah',
+        role: 'Academic Advisor',
+        text: 'Many first-year engineering students feel overwhelmed during week three when lab reports begin piling up, and some drop courses too early.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Omar',
+        role: 'Senior Volunteer',
+        text: 'Pairing each newcomer with a trained third-year mentor helps, though senior students often cancel informal sessions right before their own midterms.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Mei',
+        role: 'Faculty Dean',
+        text: 'Let us assign small groups of five freshmen per mentor, pay mentors an hourly stipend, and schedule sessions inside set tutorial slots.'
+      }
+    ],
+    keyPoints: ['first-year', 'overwhelmed', 'mentor', 'cancel', 'midterms', 'stipend', 'tutorial'],
+    explanationId:
+      'Tangkap masalah mahasiswa baru (Hannah), kendala konsistensi mentor senior (Omar), dan solusi insentif serta jadwal resmi (Mei).',
+    modelAnswer:
+      'The speakers addressed early drop rates among first-year engineering students. Hannah noted newcomers often feel overwhelmed by week-three lab workloads. Omar explained that peer mentoring helps, yet unpaid senior volunteers often cancel meetings before their own midterms. Consequently, Mei proposed paying mentors an hourly stipend to host structured small-group sessions within regular tutorial slots.'
+  },
+  {
+    id: 'sgd-07',
+    taskCode: 'SGD',
+    title: 'Hybrid Attendance Rules for Seminar Courses',
+    difficulty: 'menengah',
+    topic: 'Academic Policy',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Prof. Grant',
+        role: 'Course Chair',
+        text: 'Since we began livestreaming seminars, physical room attendance dropped by half, making live debates much quieter.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Nadia',
+        role: 'Graduate Rep',
+        text: 'Keep in mind many part-time students work day shifts or live far from campus, so removing recorded streams would unfairly exclude them.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Sam',
+        role: 'Learning Designer',
+        text: 'We can require on-campus attendance during debate workshops every second week while keeping lectures recorded and graded via short online discussion threads.'
+      }
+    ],
+    keyPoints: ['livestreaming', 'attendance dropped', 'part-time', 'exclude', 'workshops', 'recorded'],
+    explanationId:
+      'Soroti turunnya kehadiran kelas (Prof. Grant), kebutuhan mahasiswa pekerja (Nadia), dan format campuran tiap dua minggu (Sam).',
+    modelAnswer:
+      'The group debated hybrid attendance rules for university seminars. Professor Grant worried that livestreaming halved classroom turnout and weakened live debate. Nadia countered that banning recordings would disadvantage commuting and part-time working students. To balance both needs, Sam recommended compulsory in-person workshops every fortnight alongside recorded lectures and online discussion threads.'
+  },
+  {
+    id: 'sgd-08',
+    taskCode: 'SGD',
+    title: 'Weekend Farmers Market Parking Congestion',
+    difficulty: 'lanjut',
+    topic: 'Local Community',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Paula',
+        role: 'Market Coordinator',
+        text: 'Saturday visitors have doubled since spring, and narrow residential streets beside the square are completely blocked by eight a.m.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Greg',
+        role: 'Growers Rep',
+        text: 'If council bans visitor cars without an alternative drop-off plan, older shoppers carrying heavy produce crates will simply shop at suburban supermarkets instead.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Aisha',
+        role: 'City Planner',
+        text: 'The technical college two blocks away sits empty on Saturdays. We can run a free electric shuttle loop every ten minutes and keep curb bays strictly for ten-minute produce loading.'
+      }
+    ],
+    keyPoints: ['saturday', 'streets blocked', 'alternative', 'heavy produce', 'shuttle loop', 'loading'],
+    explanationId:
+      'Ringkas masalah macet pasar (Paula), kekhawatiran belanja berat lansia (Greg), dan solusi parkir kampus + shuttle gratis (Aisha).',
+    modelAnswer:
+      'Three organizers discussed easing Saturday parking congestion around the local farmers market. Paula reported that rising visitor numbers blocked nearby residential streets early each morning. Greg warned banning cars outright would push shoppers carrying heavy groceries toward supermarkets. Aisha resolved this by proposing a free ten-minute shuttle from the nearby empty college car park plus short curb loading zones.'
+  },
 
-  // ================= RESPOND TO A SITUATION (6 - NEW 2025) =================
+  // ================= RESPOND TO A SITUATION (10 - NEW 2025) =================
   {
     id: 'rts-01',
     taskCode: 'RTS',
@@ -856,5 +1451,65 @@ export const SPEAKING_QUESTIONS = [
       'Register profesional: apresiasi kepercayaannya, tolak dengan alasan jelas (tidak ada internet), dan tawarkan solusi konkret Senin pagi lebih awal.',
     modelAnswer:
       'Thank you for asking me to handle the inventory spreadsheet, David. Unfortunately, I am travelling out of town for a family event this weekend and will not have reliable internet access to complete it properly. However, I can come in an hour early on Monday morning to finalize the sheet before our nine a.m. meeting. Would that timeline work for the team?'
+  },
+  {
+    id: 'rts-07',
+    taskCode: 'RTS',
+    title: 'Noisy Shared Kitchen After Quiet Hours',
+    difficulty: 'dasar',
+    topic: 'Accommodation',
+    register: 'informal',
+    situationText:
+      'You live in a shared hostel while working a morning shift that starts at 6 a.m. Two new housemates are playing loud music and cooking together in the kitchen at 11:30 p.m., which is past the hostel quiet hours. Ask them politely to lower the volume without creating tension.',
+    keyPoints: ['morning shift', '6 a.m.', 'quiet hours', 'music', 'lower', 'polite'],
+    explanationId:
+      'Register informal sopan: sapa ramah, jelaskan jadwal kerja pagi jam 6, ingatkan jam tenang, dan minta pelankan suara.',
+    modelAnswer:
+      'Hey guys, sorry to interrupt your dinner. I actually have an early shift starting at six tomorrow morning, and sound carries right through to my bedroom door. Since quiet hours started at eleven, would you mind turning the music down a bit and keeping voices low? Thanks so much, I really appreciate it.'
+  },
+  {
+    id: 'rts-08',
+    taskCode: 'RTS',
+    title: 'Requesting Extension After Laptop Failure',
+    difficulty: 'menengah',
+    topic: 'University',
+    register: 'formal',
+    situationText:
+      'Two days before your final data analysis report deadline, your laptop hard drive failed unexpectedly. Fortunately, you backed up your spreadsheets on cloud storage last week, but you need 48 extra hours at a university computer lab to finish formatting charts. Speak to your lecturer after class to request a short extension.',
+    keyPoints: ['laptop', 'backup', '48 hours', 'university lab', 'extension', 'charts'],
+    explanationId:
+      'Register formal ke dosen: sampaikan masalah hardware dengan tenang, yakinkan data aman di backup, dan minta perpanjangan spesifik 48 jam.',
+    modelAnswer:
+      'Excuse me, Professor Carter. May I speak with you briefly about Friday’s data analysis deadline? My laptop drive stopped working last night, although my spreadsheets are safely backed up in cloud storage. Because I need to finish formatting the charts on university lab computers, would it be possible to have a 48-hour extension until Sunday evening? I can email you my draft tables today as proof of progress.'
+  },
+  {
+    id: 'rts-09',
+    taskCode: 'RTS',
+    title: 'Incorrect Pay Hours on Casual Payslip',
+    difficulty: 'menengah',
+    topic: 'Workplace',
+    register: 'formal',
+    situationText:
+      'When checking your fortnightly payslip for a casual warehouse job, you notice that four overtime hours you worked on Tuesday evening were missed. You already photographed your signed timesheet from that shift. Speak politely to the payroll coordinator to ask how to get the pay corrected.',
+    keyPoints: ['payslip', 'four hours', 'tuesday', 'signed timesheet', 'corrected', 'payroll'],
+    explanationId:
+      'Register profesional: sebutkan rincian hari & jumlah jam yang kurang (4 jam Selasa), tawarkan bukti timesheet bertanda tangan.',
+    modelAnswer:
+      'Hi Sarah, do you have a quick minute to check a small detail on my fortnightly payslip? It looks like four overtime hours from my Tuesday evening shift were left off this cycle. I have a photo of the supervisor-signed timesheet right here if you need it. Could you let me know whether we should process a correction now or add it to next cycle?'
+  },
+  {
+    id: 'rts-10',
+    taskCode: 'RTS',
+    title: 'Warning Friend About Phishing Rental Listing',
+    difficulty: 'lanjut',
+    topic: 'Daily Life',
+    register: 'informal',
+    situationText:
+      'Your friend wants to transfer a $900 bond tonight for an apartment advertised online at an unusually cheap price. The advertiser refuses in-person inspections and demands gift card codes before handing over keys. Warn your friend clearly and suggest safer housing checks.',
+    keyPoints: ['scam', 'transfer', '900', 'inspection', 'gift card', 'safer'],
+    explanationId:
+      'Register akrab tapi tegas: soroti 3 tanda bahaya (tanpa survei lokasi, harga tidak masuk akal, minta gift card) lalu sarankan cek situs resmi.',
+    modelAnswer:
+      'Hold on before sending that 900-dollar transfer tonight. Refusing an in-person inspection and asking for gift card codes are classic rental scam red flags, especially when the rent is far below normal market rates. Please do not pay anything yet. Let us inspect verified listings through legitimate real estate agencies tomorrow instead.'
   }
 ];

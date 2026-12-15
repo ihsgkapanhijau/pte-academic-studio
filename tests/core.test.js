@@ -4,7 +4,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PTE_TASK_TYPES } from '../data/exam-blueprint.js';
+import {
+  CEFR_BANDS,
+  PTE_TASK_TYPES,
+  SCORE_PRESETS,
+  TASK_WEIGHTS,
+  TRAIT_MAXIMA
+} from '../data/exam-blueprint.js';
 import { SPEAKING_QUESTIONS } from '../data/questions-speaking.js';
 import { WRITING_QUESTIONS } from '../data/questions-writing.js';
 import { READING_QUESTIONS } from '../data/questions-reading.js';
@@ -21,6 +27,13 @@ import {
 } from '../lib/scoring.js';
 import { renderDescribeImageSvg } from '../lib/chart-renderer.js';
 import { createInitialAppState, exportAppStateJson, importAppStateJson } from '../lib/storage.js';
+import {
+  describeSpeechError,
+  getSpeechSupportInfo,
+  isMobileDevice,
+  mergeTranscriptSegments,
+  PteAudioEngine
+} from '../lib/audio-engine.js';
 import { buildStandaloneHtml } from '../build-standalone.js';
 
 const APP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,11 +46,11 @@ const ALL_QUESTIONS = [
 
 test('blueprint covers all 23 tasks and every task has valid unique questions', () => {
   assert.equal(PTE_TASK_TYPES.length, 23);
-  assert.equal(SPEAKING_QUESTIONS.length, 53);
-  assert.equal(WRITING_QUESTIONS.length, 12);
-  assert.equal(READING_QUESTIONS.length, 29);
-  assert.equal(LISTENING_QUESTIONS.length, 49);
-  assert.equal(ALL_QUESTIONS.length, 143);
+  assert.equal(SPEAKING_QUESTIONS.length, 94);
+  assert.equal(WRITING_QUESTIONS.length, 24);
+  assert.equal(READING_QUESTIONS.length, 52);
+  assert.equal(LISTENING_QUESTIONS.length, 88);
+  assert.equal(ALL_QUESTIONS.length, 258);
 
   const ids = new Set(ALL_QUESTIONS.map((q) => q.id));
   assert.equal(ids.size, ALL_QUESTIONS.length, 'Every question ID must be globally unique');
@@ -159,12 +172,10 @@ test('writing & speaking scoring enforce PTE zero-score traps and word diff', ()
   assert.equal(swtTwoSentences.gseScore, 10);
   assert.ok(swtTwoSentences.warnings.some((w) => w.includes('SATU kalimat')));
 
-  const swtGood = scoreWritingQuestion(swtQ, swtQ.modelAnswer);
-  assert.ok(swtGood.gseScore >= 65, `Expected high score for model SWT, got ${swtGood.gseScore}`);
-
-  const weQ = WRITING_QUESTIONS.find((q) => q.id === 'we-01');
-  const weGood = scoreWritingQuestion(weQ, weQ.modelAnswer);
-  assert.ok(weGood.gseScore >= 65, `Expected high score for model WE, got ${weGood.gseScore}`);
+  for (const wq of WRITING_QUESTIONS) {
+    const modelRes = scoreWritingQuestion(wq, wq.modelAnswer);
+    assert.ok(modelRes.gseScore >= 60, `Expected >=60 GSE for model ${wq.id}, got ${modelRes.gseScore} (warnings: ${modelRes.warnings?.join('; ')})`);
+  }
 
   const raQ = SPEAKING_QUESTIONS.find((q) => q.id === 'ra-01');
   const raGood = scoreSpeakingQuestion(raQ, {
@@ -176,6 +187,29 @@ test('writing & speaking scoring enforce PTE zero-score traps and word diff', ()
     avgConfidence: 0.92
   });
   assert.ok(raGood.gseScore >= 75, `Expected high RA score, got ${raGood.gseScore}`);
+
+  const raAudioWithoutStt = scoreSpeakingQuestion(raQ, {
+    transcript: '',
+    durationSec: 16,
+    pauseCount: 0,
+    longestPauseMs: 0,
+    activeSpeechMs: 12000
+  });
+  assert.equal(raAudioWithoutStt.sttMissing, true);
+  assert.equal(raAudioWithoutStt.traits.content, null);
+  assert.equal(raAudioWithoutStt.traits.pronunciation, null);
+  assert.ok(raAudioWithoutStt.traits.oralFluency >= 50);
+  assert.ok(raAudioWithoutStt.gseScore >= 40);
+  assert.ok(Array.isArray(raAudioWithoutStt.warnings) && raAudioWithoutStt.warnings.length >= 1);
+
+  const raSilent = scoreSpeakingQuestion(raQ, {
+    transcript: '',
+    durationSec: 5,
+    pauseCount: 0,
+    longestPauseMs: 0,
+    activeSpeechMs: 0
+  });
+  assert.equal(raSilent.gseScore, 10);
 
   const diff = computeWordDiff('all students must renew library cards', 'all students renew library cards');
   assert.equal(diff.matchedCount, 5);
@@ -197,11 +231,210 @@ test('integrated score report and storage backup round-trip work', () => {
   const init = createInitialAppState();
   assert.equal(init.targetScore, 40);
   assert.equal(init.whvMinScore, 24);
-  const exported = exportAppStateJson(init);
+  assert.equal(init.micCaptureMode, 'auto');
+  const modified = { ...init, micCaptureMode: 'stt-only' };
+  const exported = exportAppStateJson(modified);
   const imported = importAppStateJson(exported);
   assert.equal(imported.ok, true);
   assert.equal(imported.state.targetScore, 40);
+  assert.equal(imported.state.micCaptureMode, 'stt-only');
   assert.equal(importAppStateJson('{bad json').ok, false);
+});
+
+test('PteAudioEngine flushes delayed SpeechRecognition transcript on stop and handles premature onend restart', async () => {
+  const prevWindow = globalThis.window;
+  const prevNavDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const prevMediaRecorder = globalThis.MediaRecorder;
+
+  let startCount = 0;
+  class MockSpeechRecognition {
+    start() {
+      startCount += 1;
+      if (startCount === 1) {
+        // Simulate Chrome firing no-speech/onend mid-recording before user stops
+        setTimeout(() => {
+          this.onend?.();
+        }, 40);
+      }
+    }
+    stop() {
+      // Simulate Chrome emitting final onresult 180ms AFTER stop() is called, followed by onend
+      setTimeout(() => {
+        this.onresult?.({
+          results: [
+            {
+              isFinal: true,
+              0: {
+                transcript: 'Effective supply chain coordination connects manufacturers',
+                confidence: 0.93
+              }
+            }
+          ]
+        });
+        setTimeout(() => {
+          this.onend?.();
+        }, 30);
+      }, 180);
+    }
+  }
+
+  class MockMediaRecorder {
+    constructor() {
+      this.state = 'inactive';
+      this.mimeType = 'audio/webm';
+    }
+    start() {
+      this.state = 'recording';
+    }
+    stop() {
+      this.state = 'inactive';
+      this.ondataavailable?.({ data: new Blob(['audio-bytes']) });
+      this.onstop?.();
+    }
+  }
+
+  try {
+    globalThis.window = {
+      SpeechRecognition: MockSpeechRecognition,
+      webkitSpeechRecognition: MockSpeechRecognition
+    };
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        mediaDevices: {
+          getUserMedia: async () => ({
+            getTracks: () => [{ stop: () => {} }]
+          })
+        }
+      }
+    });
+    globalThis.MediaRecorder = MockMediaRecorder;
+
+    const engine = new PteAudioEngine();
+    const liveUpdates = [];
+    const stopFn = await engine.startRecording({
+      lang: 'en-US',
+      onTranscript: (txt) => liveUpdates.push(txt)
+    });
+
+    // Wait long enough for premature onend + 120ms auto-restart to happen
+    await new Promise((r) => setTimeout(r, 220));
+    const res = await stopFn();
+
+    assert.ok(startCount >= 2, `Expected SpeechRecognition to auto-restart after premature onend, got ${startCount}`);
+    assert.equal(res.transcript, 'Effective supply chain coordination connects manufacturers');
+    assert.ok(liveUpdates.some((t) => t.includes('Effective supply chain')));
+    assert.equal(res.sttSupported, true);
+    assert.equal(res.sttError, null);
+    if (res.blobUrl) URL.revokeObjectURL(res.blobUrl);
+  } finally {
+    globalThis.window = prevWindow;
+    if (prevNavDescriptor) {
+      Object.defineProperty(globalThis, 'navigator', prevNavDescriptor);
+    } else {
+      delete globalThis.navigator;
+    }
+    globalThis.MediaRecorder = prevMediaRecorder;
+  }
+});
+
+test('PteAudioEngine stt-only mode skips getUserMedia mic lock, deduplicates overlaps, and scores RA high', async () => {
+  const prevWindow = globalThis.window;
+  const prevNavDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const prevMediaRecorder = globalThis.MediaRecorder;
+
+  assert.equal(
+    mergeTranscriptSegments('Effective supply chain coordination', 'chain coordination connects manufacturers'),
+    'Effective supply chain coordination connects manufacturers'
+  );
+
+  const raQ = SPEAKING_QUESTIONS.find((q) => q.id === 'ra-01');
+  const raWords = raQ.prompt.split(/\s+/);
+  const half1 = raWords.slice(0, 14).join(' ');
+  const half2 = raWords.slice(11).join(' ');
+
+  let getUserMediaCalls = 0;
+  let recStarts = 0;
+
+  class MockMobileSR {
+    start() {
+      recStarts += 1;
+      this.onstart?.();
+      if (recStarts === 1) {
+        setTimeout(() => {
+          this.onspeechstart?.();
+          this.onresult?.({
+            results: [{ isFinal: true, 0: { transcript: half1, confidence: 0.92 } }]
+          });
+          this.onspeechend?.();
+          this.onend?.();
+        }, 25);
+      } else {
+        setTimeout(() => {
+          this.onspeechstart?.();
+          this.onresult?.({
+            results: [{ isFinal: true, 0: { transcript: half2, confidence: 0.94 } }]
+          });
+        }, 25);
+      }
+    }
+    stop() {
+      setTimeout(() => {
+        this.onspeechend?.();
+        this.onend?.();
+      }, 25);
+    }
+  }
+
+  try {
+    globalThis.window = {
+      SpeechRecognition: MockMobileSR,
+      webkitSpeechRecognition: MockMobileSR
+    };
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: {
+        userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/126.0 Mobile Safari/537.36',
+        mediaDevices: {
+          getUserMedia: async () => {
+            getUserMediaCalls += 1;
+            throw new Error('Should not open getUserMedia in stt-only mode');
+          }
+        }
+      }
+    });
+    assert.equal(isMobileDevice(), true);
+    globalThis.MediaRecorder = class {};
+
+    const engine = new PteAudioEngine();
+    const stopFn = await engine.startRecording({ mode: 'stt-only', lang: 'en-US' });
+    // Verify SpeechRecognition starts synchronously without opening MediaRecorder / getUserMedia
+    assert.equal(recStarts, 1);
+    assert.equal(getUserMediaCalls, 0);
+
+    await new Promise((r) => setTimeout(r, 250));
+    const res = await stopFn();
+
+    assert.equal(getUserMediaCalls, 0);
+    assert.equal(res.captureMode, 'stt-only');
+    assert.equal(res.blobUrl, null);
+    assert.ok(res.activeSpeechMs >= 800, `Expected activeSpeechMs >= 800, got ${res.activeSpeechMs}`);
+    assert.equal(res.transcript, raQ.prompt);
+
+    const raScore = scoreSpeakingQuestion(raQ, {
+      ...res,
+      durationSec: 16
+    });
+    assert.ok(raScore.gseScore >= 65, `Expected mobile stt-only RA score >= 65, got ${raScore.gseScore}`);
+  } finally {
+    globalThis.window = prevWindow;
+    if (prevNavDescriptor) {
+      Object.defineProperty(globalThis, 'navigator', prevNavDescriptor);
+    } else {
+      delete globalThis.navigator;
+    }
+    globalThis.MediaRecorder = prevMediaRecorder;
+  }
 });
 
 test('standalone HTML bundle builds cleanly with zero JS syntax errors', async () => {
@@ -217,4 +450,374 @@ test('standalone HTML bundle builds cleanly with zero JS syntax errors', async (
   assert.doesNotThrow(() => new Function(match[1]));
   const hasAppDir = await fs.stat(path.join(APP_ROOT, 'index.html'));
   assert.ok(hasAppDir.isFile());
+});
+
+test('task-weighted overall differs from 4-skill arithmetic mean and enforces DI+MCSA-R math', () => {
+  const diQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'DI');
+  const mcsarQ = READING_QUESTIONS.find((q) => q.taskCode === 'MCSA-R');
+  const exactReport = computeIntegratedScoreReport(
+    {
+      [diQ.id]: { lastRatio: 1, lastScore: 90 },
+      [mcsarQ.id]: { lastRatio: 0, lastScore: 10 }
+    },
+    ALL_QUESTIONS,
+    PTE_TASK_TYPES
+  );
+  // DI overall=15 (ratio 1.0), MCSA-R overall=0.5 (ratio 0.0) => 15/15.5 => round(10 + (15/15.5)*80) = 87
+  assert.equal(exactReport.overall, 87);
+  assert.equal(exactReport.coveragePercent, 15.5);
+  assert.equal(exactReport.isPartialEstimate, true);
+  assert.equal(exactReport.skills.speaking, 90);
+  assert.equal(exactReport.skills.reading, 10);
+
+  // Set across 4 skills where task-weighted overall diverges from arithmetic average of 4 skills
+  const swtQ = WRITING_QUESTIONS.find((q) => q.taskCode === 'SWT');
+  const wfdQ = LISTENING_QUESTIONS.find((q) => q.taskCode === 'WFD');
+  const fibddQ = READING_QUESTIONS.find((q) => q.taskCode === 'FIB-DD');
+  const mcsalQ = LISTENING_QUESTIONS.find((q) => q.taskCode === 'MCSA-L');
+  const multiReport = computeIntegratedScoreReport(
+    {
+      [diQ.id]: { lastRatio: 1.0 },     // Speaking 31, Overall 15
+      [swtQ.id]: { lastRatio: 0.2 },    // Reading 23, Writing 28, Overall 7
+      [fibddQ.id]: { lastRatio: 0.2 },  // Reading 25, Overall 7
+      [wfdQ.id]: { lastRatio: 0.4 },    // Listening 13, Writing 23, Overall 5
+      [mcsalQ.id]: { lastRatio: 1.0 }   // Listening 2, Overall 0.5
+    },
+    ALL_QUESTIONS,
+    PTE_TASK_TYPES
+  );
+  const fourSkillMean = Math.round(
+    (multiReport.skills.speaking + multiReport.skills.writing + multiReport.skills.reading + multiReport.skills.listening) / 4
+  );
+  assert.notEqual(multiReport.overall, fourSkillMean);
+  // Multiple RS items should still be averaged into one RS task ratio, not over-weighted by count
+  const rsItems = SPEAKING_QUESTIONS.filter((q) => q.taskCode === 'RS').slice(0, 6);
+  const groupedAttempts = { [diQ.id]: { lastRatio: 1.0 } };
+  for (const rs of rsItems) groupedAttempts[rs.id] = { lastRatio: 0.0 };
+  const groupedReport = computeIntegratedScoreReport(groupedAttempts, ALL_QUESTIONS, PTE_TASK_TYPES);
+  // DI (15)*1 + RS (7)*0 over (15+7)=22 => round(10 + 80 * 15 / 22) = 65
+  assert.equal(groupedReport.overall, 65);
+});
+
+test('content gate and missing keyPoints rules prevent unearned credit across speaking & writing', () => {
+  // Off-topic fluent Write Essay (220+ words, <15% content coverage) -> GSE 10
+  const weQ = WRITING_QUESTIONS.find((q) => q.taskCode === 'WE');
+  const fillerSentence = 'Fresh bananas and tropical mangoes grow in sunny coastal orchards throughout warm summer months every year.';
+  const offTopicEssay = `${Array.from({ length: 5 }, () => fillerSentence).join(' ')}\n\n${Array.from({ length: 5 }, () => fillerSentence).join(' ')}\n\n${Array.from({ length: 4 }, () => fillerSentence).join(' ')}`;
+  const weGated = scoreWritingQuestion(weQ, offTopicEssay);
+  assert.equal(weGated.ratio, 0);
+  assert.equal(weGated.gseScore, 10);
+  assert.equal(weGated.contentGateTriggered, true);
+  assert.ok(weGated.traitScores.find((t) => t.key === 'grammar').counted === false);
+
+  // Off-topic Describe Image -> GSE 10
+  const diQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'DI');
+  const diGated = scoreSpeakingQuestion(diQ, {
+    transcript: fillerSentence,
+    durationSec: 18,
+    activeSpeechMs: 12000,
+    avgConfidence: 0.95
+  });
+  assert.equal(diGated.gseScore, 10);
+  assert.equal(diGated.contentGateTriggered, true);
+
+  // Off-topic RA & RS (<10% word accuracy) -> GSE 10
+  const raQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'RA');
+  const raGated = scoreSpeakingQuestion(raQ, {
+    transcript: fillerSentence,
+    durationSec: 15,
+    activeSpeechMs: 11000,
+    avgConfidence: 0.95
+  });
+  assert.equal(raGated.gseScore, 10);
+  assert.equal(raGated.contentGateTriggered, true);
+
+  const rsQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'RS');
+  const rsGated = scoreSpeakingQuestion(rsQ, {
+    transcript: 'bananas mangoes pineapple coconut papaya',
+    durationSec: 6,
+    activeSpeechMs: 4000,
+    avgConfidence: 0.92
+  });
+  assert.equal(rsGated.gseScore, 10);
+  assert.equal(rsGated.contentGateTriggered, true);
+
+  // Question with empty keyPoints -> content is notEvaluated and lowConfidence is true (no free 0.7 credit)
+  const weNoKeys = { ...weQ, keyPoints: [] };
+  const weNoKeysRes = scoreWritingQuestion(weNoKeys, weQ.modelAnswer);
+  assert.equal(weNoKeysRes.lowConfidence, true);
+  const contentTrait = weNoKeysRes.traitScores.find((t) => t.key === 'content');
+  assert.equal(contentTrait.notEvaluated, true);
+  assert.equal(contentTrait.ratio, null);
+
+  const diNoKeys = { ...diQ, keyPoints: [] };
+  const diNoKeysRes = scoreSpeakingQuestion(diNoKeys, {
+    transcript: 'The chart illustrates clear trends across categories.',
+    durationSec: 16,
+    activeSpeechMs: 10000,
+    avgConfidence: 0.9
+  });
+  assert.equal(diNoKeysRes.lowConfidence, true);
+  assert.equal(diNoKeysRes.traitScores.find((t) => t.key === 'content').notEvaluated, true);
+});
+
+test('official trait maxima weights, WE 7 traits (GLR + Spelling), and SST Spelling heuristic', () => {
+  const rsQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'RS');
+  const rsRes = scoreSpeakingQuestion(rsQ, {
+    transcript: rsQ.audioText,
+    durationSec: 1,
+    pauseCount: 5,
+    longestPauseMs: 3000,
+    activeSpeechMs: 0,
+    avgConfidence: 0
+  });
+  // RS Content 3, Pronunciation 5, Fluency 5 => 3/13
+  assert.ok(Math.abs(rsRes.ratio - 3 / 13) < 1e-6, `Expected 3/13 (~0.2307), got ${rsRes.ratio}`);
+  assert.equal(rsRes.gseScore, Math.round(10 + (3 / 13) * 80));
+
+  const raQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'RA');
+  const raRes = scoreSpeakingQuestion(raQ, {
+    transcript: raQ.prompt,
+    durationSec: 18,
+    activeSpeechMs: 14000,
+    avgConfidence: 0.9
+  });
+  assert.equal(raRes.traitScores.find((t) => t.key === 'content').max, null);
+  assert.equal(raRes.traitScores.find((t) => t.key === 'pronunciation').max, TRAIT_MAXIMA.RA.pronunciation);
+  assert.equal(raRes.traitScores.find((t) => t.key === 'oralFluency').max, TRAIT_MAXIMA.RA.oralFluency);
+
+  const weQ = WRITING_QUESTIONS.find((q) => q.taskCode === 'WE');
+  const weRes = scoreWritingQuestion(weQ, weQ.modelAnswer);
+  assert.deepEqual(
+    weRes.traitScores.map((t) => [t.key, t.max]),
+    [
+      ['content', 6],
+      ['form', 2],
+      ['dsc', 6],
+      ['grammar', 2],
+      ['glr', 6],
+      ['vocabulary', 2],
+      ['spelling', 2]
+    ]
+  );
+
+  // SST Spelling catches common misspellings / unnatural repeated letters
+  const sstQ = LISTENING_QUESTIONS.find((q) => q.taskCode === 'SST');
+  const cleanSst = scoreWritingQuestion(sstQ, sstQ.modelAnswer);
+  const typoSst = scoreWritingQuestion(
+    sstQ,
+    `${sstQ.modelAnswer.replace(/\bthe\b/gi, 'teh').replace(/\band\b/gi, 'nad')} recieve accomodate boooook`
+  );
+  const cleanSp = cleanSst.traitScores.find((t) => t.key === 'spelling');
+  const typoSp = typoSst.traitScores.find((t) => t.key === 'spelling');
+  assert.equal(typoSp.max, 2);
+  assert.ok(typoSp.ratio < cleanSp.ratio);
+});
+
+test('form band boundaries for WE, SST, and SWT match Pearson limits', () => {
+  const mkWords = (n) =>
+    Array.from({ length: n }, (_, i) => (i === 0 ? 'Although' : `word${i}`)).join(' ') + '.';
+
+  const weQ = { ...WRITING_QUESTIONS.find((q) => q.taskCode === 'WE'), keyPoints: [] };
+  assert.equal(scoreWritingQuestion(weQ, mkWords(119)).traitScores.find((t) => t.key === 'form').ratio, 0);
+  assert.equal(scoreWritingQuestion(weQ, mkWords(120)).traitScores.find((t) => t.key === 'form').ratio, 0.5);
+  assert.equal(scoreWritingQuestion(weQ, mkWords(200)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(weQ, mkWords(300)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(weQ, mkWords(380)).traitScores.find((t) => t.key === 'form').ratio, 0.5);
+  assert.equal(scoreWritingQuestion(weQ, mkWords(381)).traitScores.find((t) => t.key === 'form').ratio, 0);
+
+  const sstQ = { ...LISTENING_QUESTIONS.find((q) => q.taskCode === 'SST'), keyPoints: [] };
+  assert.equal(scoreWritingQuestion(sstQ, mkWords(39)).traitScores.find((t) => t.key === 'form').ratio, 0);
+  assert.equal(scoreWritingQuestion(sstQ, mkWords(40)).traitScores.find((t) => t.key === 'form').ratio, 0.5);
+  assert.equal(scoreWritingQuestion(sstQ, mkWords(50)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(sstQ, mkWords(70)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(sstQ, mkWords(100)).traitScores.find((t) => t.key === 'form').ratio, 0.5);
+  assert.equal(scoreWritingQuestion(sstQ, mkWords(101)).traitScores.find((t) => t.key === 'form').ratio, 0);
+
+  const swtQ = { ...WRITING_QUESTIONS.find((q) => q.taskCode === 'SWT'), keyPoints: [] };
+  assert.equal(scoreWritingQuestion(swtQ, mkWords(4)).traitScores.find((t) => t.key === 'form').ratio, 0);
+  assert.equal(scoreWritingQuestion(swtQ, mkWords(5)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(swtQ, mkWords(75)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(swtQ, mkWords(76)).traitScores.find((t) => t.key === 'form').ratio, 0);
+  assert.equal(
+    scoreWritingQuestion(swtQ, 'First complete sentence here. Second complete sentence here.')
+      .traitScores.find((t) => t.key === 'form').ratio,
+    0
+  );
+});
+
+test('objective refinements: MCMA-L/HIW negative floor, RO dedup, WFD raw match, ASQ boundaries, FIB UK/US, CEFR presets', () => {
+  // MCMA-L floor at 0
+  const mcmalQ = LISTENING_QUESTIONS.find((q) => q.taskCode === 'MCMA-L');
+  const wrongIdx = mcmalQ.options.findIndex((_, i) => !mcmalQ.correctIndices.includes(i));
+  const mcmalZero = scoreObjectiveQuestion(mcmalQ, [mcmalQ.correctIndices[0], wrongIdx]);
+  assert.equal(mcmalZero.rawScore, 0);
+
+  // HIW floor at 0
+  const hiwQ = LISTENING_QUESTIONS.find((q) => q.taskCode === 'HIW');
+  const displayLen = hiwQ.displayText.trim().split(/\s+/).length;
+  const wrongHiwIndices = [];
+  for (let i = 0; i < displayLen && wrongHiwIndices.length < 3; i++) {
+    if (!hiwQ.incorrectWordIndices.includes(i)) wrongHiwIndices.push(i);
+  }
+  const hiwFloored = scoreObjectiveQuestion(hiwQ, [hiwQ.incorrectWordIndices[0], ...wrongHiwIndices]);
+  assert.equal(hiwFloored.rawScore, 0);
+
+  // RO duplicate adjacent pairs cannot exceed maxScore (n - 1)
+  const roQ = READING_QUESTIONS.find((q) => q.id === 'ro-01'); // correctOrder: ['D','A','C','B'] -> max 3
+  const roDup = scoreObjectiveQuestion(roQ, ['D', 'A', 'D', 'A', 'C', 'B']);
+  assert.ok(roDup.rawScore <= roDup.maxScore);
+  assert.equal(roDup.rawScore, 3);
+
+  // WFD extra words lower displayed rawScore in sync with ratio
+  const wfdQ = LISTENING_QUESTIONS.find((q) => q.id === 'wfd-01');
+  const wfdExtra = scoreObjectiveQuestion(wfdQ, `${wfdQ.audioText} extra bogus trailing words`);
+  assert.ok(wfdExtra.rawScore < wfdExtra.maxScore);
+  assert.equal(wfdExtra.ratio, wfdExtra.rawScore / wfdExtra.maxScore);
+
+  // ASQ whole-word/phrase boundary (rejects substring trap) & UK/US spelling
+  const asqBoundaryQ = { id: 'asq-test-1', taskCode: 'ASQ', acceptedAnswers: ['cat'] };
+  assert.equal(scoreObjectiveQuestion(asqBoundaryQ, 'scatter catalog').rawScore, 0);
+  assert.equal(scoreObjectiveQuestion(asqBoundaryQ, 'A small cat').rawScore, 1);
+
+  const asqSpellingQ = { id: 'asq-test-2', taskCode: 'ASQ', acceptedAnswers: ['colour'] };
+  assert.equal(scoreObjectiveQuestion(asqSpellingQ, 'color').rawScore, 1);
+
+  // FIB-DD and FIB-DND accept case difference & UK/US spelling
+  const synthFibDd = {
+    id: 'fibdd-ukus',
+    taskCode: 'FIB-DD',
+    blanks: [{ answer: 'colour', explanationId: '' }]
+  };
+  assert.equal(scoreObjectiveQuestion(synthFibDd, ['Color']).rawScore, 1);
+  const synthFibDnd = {
+    id: 'fibdnd-ukus',
+    taskCode: 'FIB-DND',
+    answers: ['analyse', 'Centre']
+  };
+  assert.equal(scoreObjectiveQuestion(synthFibDnd, ['Analyze', 'center']).rawScore, 2);
+
+  // SCORE_PRESETS aligned cleanly with CEFR_BANDS (50 -> B2, 79 -> C1, visaTier separated)
+  assert.equal(getCefrForScore(50).code, 'B2');
+  assert.equal(getCefrForScore(79).code, 'C1');
+  for (const preset of SCORE_PRESETS) {
+    const band = CEFR_BANDS.find((b) => preset.score >= b.min && preset.score <= b.max);
+    assert.ok(band, `Preset ${preset.score} must map to a CEFR band`);
+    assert.ok(typeof preset.visaTier === 'string' && preset.visaTier.length > 0);
+  }
+});
+
+test('PI and unknown IDs are excluded from scoring/coverage and legacy v1 storage loads safely', () => {
+  const piQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'PI');
+  const piRes = scoreSpeakingQuestion(piQ, { durationSec: 20, activeSpeechMs: 12000 });
+  assert.equal(piRes.isScored, false);
+  assert.equal(piRes.gseScore, null);
+
+  const reportPiOnly = computeIntegratedScoreReport(
+    {
+      [piQ.id]: { lastScore: 90, lastRatio: 1 },
+      'unknown-legacy-q-99': { lastScore: 85 }
+    },
+    ALL_QUESTIONS,
+    PTE_TASK_TYPES
+  );
+  assert.equal(reportPiOnly.overall, null);
+  assert.equal(reportPiOnly.totalAttemptedScored, 0);
+  assert.equal(reportPiOnly.coveragePercent, 0);
+
+  // Legacy v1 state without version: 2 or lastRatio or mockHistory coverage must import & report without crashing
+  const legacyV1Json = JSON.stringify({
+    targetScore: 50,
+    attempts: {
+      'fibdd-01': { taskCode: 'FIB-DD', lastScore: 74, count: 1 }
+    },
+    mockHistory: [
+      { id: 'mock-old', mode: 'mini', finishedAt: '2025-01-01T00:00:00Z', overall: 62, skills: { speaking: 60 } }
+    ]
+  });
+  const importedV1 = importAppStateJson(legacyV1Json);
+  assert.equal(importedV1.ok, true);
+  assert.equal(importedV1.state.version, 2);
+  const v1Report = computeIntegratedScoreReport(importedV1.state.attempts, ALL_QUESTIONS, PTE_TASK_TYPES);
+  assert.equal(v1Report.overall, 74);
+  assert.equal(v1Report.isPartialEstimate, true);
+});
+
+test('audio-engine error mapping, secure-context support checks, and stop timeout preserve interim transcript', async () => {
+  for (const code of [
+    'unsupported',
+    'insecure-context',
+    'not-allowed',
+    'service-not-allowed',
+    'no-speech',
+    'network',
+    'audio-capture',
+    'language-not-supported',
+    'aborted'
+  ]) {
+    const msg = describeSpeechError(code);
+    assert.ok(msg.includes(`kode: ${code}`), `Missing explicit error code suffix for ${code}`);
+  }
+
+  const prevWin = globalThis.window;
+  const prevNav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const prevMR = globalThis.MediaRecorder;
+  try {
+    globalThis.window = {
+      location: { protocol: 'file:' },
+      isSecureContext: true,
+      SpeechRecognition: class {}
+    };
+    const fileSupport = getSpeechSupportInfo();
+    assert.equal(fileSupport.isFileProtocol, true);
+    assert.equal(fileSupport.supported, false);
+
+    globalThis.window = {
+      location: { protocol: 'http:' },
+      isSecureContext: false,
+      SpeechRecognition: class {}
+    };
+    const insecureSupport = getSpeechSupportInfo();
+    assert.equal(insecureSupport.supported, false);
+
+    // Finalize timeout test when onend hangs after stop(), preserving interim transcript
+    class HangingSpeechRec {
+      start() {
+        setTimeout(() => {
+          this.onresult?.({
+            results: [{ isFinal: false, 0: { transcript: 'interim preserved sentence', confidence: 0.85 } }]
+          });
+        }, 15);
+      }
+      stop() {
+        // Deliberately never call onend so finalizeTimeoutMs triggers
+      }
+    }
+    globalThis.window = {
+      location: { protocol: 'https:' },
+      isSecureContext: true,
+      SpeechRecognition: HangingSpeechRec,
+      webkitSpeechRecognition: HangingSpeechRec
+    };
+    Object.defineProperty(globalThis, 'navigator', {
+      configurable: true,
+      value: { userAgent: 'ChromeDesktop', mediaDevices: { getUserMedia: async () => ({ getTracks: () => [{ stop() {} }] }) } }
+    });
+    globalThis.MediaRecorder = class {
+      constructor() { this.state = 'inactive'; }
+      start() { this.state = 'recording'; }
+      stop() { this.state = 'inactive'; this.onstop?.(); }
+    };
+
+    const engine = new PteAudioEngine();
+    const stopFn = await engine.startRecording({ finalizeTimeoutMs: 120 });
+    await new Promise((r) => setTimeout(r, 40));
+    const stopped = await stopFn();
+    assert.equal(stopped.transcript, 'interim preserved sentence');
+  } finally {
+    globalThis.window = prevWin;
+    if (prevNav) Object.defineProperty(globalThis, 'navigator', prevNav);
+    else delete globalThis.navigator;
+    globalThis.MediaRecorder = prevMR;
+  }
 });

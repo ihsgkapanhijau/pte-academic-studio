@@ -1,7 +1,7 @@
-// 12 Writing questions: 6 Summarize Written Text (SWT) + 6 Write Essay (WE).
+// 24 Writing questions: 12 Summarize Written Text (SWT) + 12 Write Essay (WE).
 
 export const WRITING_QUESTIONS = [
-  // ================= SUMMARIZE WRITTEN TEXT (6) =================
+  // ================= SUMMARIZE WRITTEN TEXT (12) =================
   {
     id: 'swt-01',
     taskCode: 'SWT',
@@ -86,8 +86,92 @@ export const WRITING_QUESTIONS = [
     modelAnswer:
       'Although typing on laptops allows students to record lectures verbatim, handwriting notes forces learners to process and summarize concepts in their own words, resulting in stronger long-term conceptual understanding than passive digital transcription.'
   },
+  {
+    id: 'swt-07',
+    taskCode: 'SWT',
+    title: 'Urban Night Markets and Local Micro-Businesses',
+    difficulty: 'dasar',
+    topic: 'Local Economy',
+    prompt:
+      'Across many rapidly growing Asian and Australian cities, weekend night markets have evolved from temporary street stalls into vital launchpads for independent food vendors and craft designers. Unlike traditional shopping centre leases that lock tenants into multi-year contracts and steep renovation costs, open-air market pitches allow aspiring entrepreneurs to rent a modest space for a single evening at minimal financial risk.\n\nBecause foot traffic is naturally concentrated along lit pedestrian lanes, new business owners gain instant customer reactions to recipes, pricing, and packaging without buying expensive digital ads. Several popular neighbourhood restaurants actually began as modest two-burner carts testing weekly variations before securing permanent storefronts.\n\nUrban planners emphasize that modest infrastructure support, such as shared wash stations and clean public seating, multiplies these economic gains while transforming empty evening car parks into lively community gathering spaces.',
+    keyPoints: ['night markets', 'entrepreneurs', 'minimal risk', 'feedback', 'storefronts', 'community'],
+    explanationId:
+      'Gabungkan biaya awal rendah di pasar malam, uji pasar langsung dengan pembeli, dan efek sosial saat parkir kosong diaktifkan malam hari.',
+    modelAnswer:
+      'By offering low-cost stalls without long-term retail leases, urban night markets help aspiring entrepreneurs test products with live crowds and build sustainable storefronts while turning quiet city car parks into lively community spaces.'
+  },
+  {
+    id: 'swt-08',
+    taskCode: 'SWT',
+    title: 'Rebuilding Oyster Reefs for Coastal Water Clarity',
+    difficulty: 'dasar',
+    topic: 'Marine Ecology',
+    prompt:
+      'Long before modern water treatment plants existed, vast natural oyster beds filtered bays and river estuaries along temperate coastlines around the world. A single mature oyster can pump up to fifty litres of cloudy water through its gills in a day, trapping excess algae and suspended silt particles so underwater seagrass beds receive enough sunlight to thrive.\n\nDecades of intensive dredging and coastal runoff wiped out over eighty percent of wild oyster reefs in several major harbours. Without living shellfish reefs, storm runoff lingered longer, leaving coastal waters murkier and deprived of oxygen for juvenile fish.\n\nMarine restoration groups are now partnering with restaurants to recycle discarded oyster shells back into coastal bays, giving young oyster larvae hard limestone surfaces to anchor upon and gradually restoring clearer water.',
+    keyPoints: ['oyster reefs', 'filter', 'seagrass', 'dredging', 'recycle shells', 'water clarity'],
+    explanationId:
+      'Tiga inti utama: peran tiram menyaring air untuk lamun, penyusutan akibat pengerukan, dan daur ulang cangkang untuk pemulihan.',
+    modelAnswer:
+      'Natural oyster reefs keep bays clear and nourish seagrass by filtering algae and silt, so conservationists are recycling restaurant shells back onto depleted seabeds to rebuild wild colonies and restore marine water quality.'
+  },
+  {
+    id: 'swt-09',
+    taskCode: 'SWT',
+    title: 'Quiet Coaches on Regional Commuter Trains',
+    difficulty: 'menengah',
+    topic: 'Public Transport',
+    prompt:
+      'As rail agencies modernize commuter fleets to compete with highway driving, passenger comfort has shifted beyond seat width to acoustic design. Surveys of daily thirty-minute rail riders frequently reveal that unexpected speakerphone calls and unmuted video clips cause more irritation than crowded aisles during peak hours.\n\nIn response, several metropolitan transit networks designated specific train carriages as quiet zones, marked by soft window decals and brief station announcements requesting headphones and silent device modes. Unlike punitive policing, social norms do most of the enforcement once riders notice passengers reading or resting calmly inside those designated carriages.\n\nTransit evaluations show that preserving quiet carriages costs virtually nothing to implement yet measurably boosts overall rider satisfaction, especially among shift workers catching early morning rest.',
+    keyPoints: ['quiet zones', 'speakerphone', 'commuters', 'social norms', 'low cost', 'satisfaction'],
+    explanationId:
+      'Soroti keluhan suara gawai di kereta, solusi gerbong tenang berbasis norma sosial, dan tingginya kepuasan penumpang tanpa biaya besar.',
+    modelAnswer:
+      'Designating specific commuter train carriages as quiet zones offers rail operators a nearly cost-free way to reduce noise irritation from phone calls and boost daily passenger satisfaction through gentle social norms.'
+  },
+  {
+    id: 'swt-10',
+    taskCode: 'SWT',
+    title: 'Right-to-Repair Standards for Consumer Electronics',
+    difficulty: 'menengah',
+    topic: 'Technology Policy',
+    prompt:
+      'Over the past two decades, smartphones and slim laptops grew lighter and faster, yet many designs simultaneously abandoned removable battery latches and standard metal screws in favour of industrial adhesives. Consequently, a minor battery wear issue after three years of normal use often costs nearly as much to repair as purchasing an entirely new device.\n\nEnvironmental agencies warn that premature electronics replacement drives one of the fastest-growing hazardous waste streams worldwide, leaching lead and rare metals when discarded carelessly. Consumer advocacy coalitions across Europe and Australia have therefore championed right-to-repair regulations requiring manufacturers to supply spare parts, diagnostic guides, and modular batteries for up to seven years.\n\nEarly industry adopters demonstrate that modular designs extend product lifespans dramatically without preventing slim hardware performance or waterproof sealing.',
+    keyPoints: ['adhesives', 'electronic waste', 'right-to-repair', 'spare parts', 'modular', 'lifespans'],
+    explanationId:
+      'Rangkum penyebab limbah elektronik (lem permanen & baterai sulit diganti) serta solusi regulasi hak perbaikan (spare parts & desain modular).',
+    modelAnswer:
+      'Because glued electronics force consumers to discard otherwise functional devices over minor battery wear, right-to-repair rules requiring spare parts and modular designs significantly cut global e-waste while keeping modern hardware competitive.'
+  },
+  {
+    id: 'swt-11',
+    taskCode: 'SWT',
+    title: 'Cool Roof Coatings in Low-Income Neighbourhoods',
+    difficulty: 'lanjut',
+    topic: 'Climate Adaptation',
+    prompt:
+      'During severe summer heatwaves, ambient outdoor air inside dense neighbourhoods lacking mature park trees can measure four to six degrees hotter than leafy suburbs only kilometres away. Older rental apartments built with dark gravel roofs absorb solar radiation relentlessly from morning until dusk, driving indoor bedroom temperatures to unsafe levels for elderly residents who cannot afford continuous air conditioning.\n\nPublic health departments in several warm cities launched targeted cool-roof rebates, applying bright elastomeric white coatings that reflect up to eighty percent of incoming sunlight back into the sky. Thermal monitoring inside retrofitted buildings confirmed midday ceiling temperatures falling sharply and overnight indoor cooling occurring hours earlier.\n\nPlanners stress that cool roofs work fastest as an immediate heat shield while slower street tree-planting initiatives take decades to grow tall shade canopies.',
+    keyPoints: ['heatwaves', 'dark roofs', 'white coatings', 'reflect sunlight', 'indoor temperatures', 'trees'],
+    explanationId:
+      'Hubungkan kerentanan apartemen beratap gelap saat gelombang panas, efektivitas cat atap reflektif putih, dan perannya sembari menunggu pohon tumbuh.',
+    modelAnswer:
+      'Applying reflective white coatings to dark roofs provides vulnerable neighbourhoods an immediate way to lower dangerous indoor heatwave temperatures while longer-term urban tree planting initiatives mature.'
+  },
+  {
+    id: 'swt-12',
+    taskCode: 'SWT',
+    title: 'Microplastics Shedding from Synthetic Sportswear',
+    difficulty: 'lanjut',
+    topic: 'Environmental Science',
+    prompt:
+      'Synthetic textiles such as polyester and nylon revolutionized athletic apparel by wicking sweat rapidly and drying within minutes. However, laboratory wash-cycle testing reveals that a single fleece jacket or pair of running leggings sheds hundreds of thousands of microscopic plastic fibres every time a household washing machine agitates warm water.\n\nBecause municipal sewage screens cannot capture particles thinner than a human hair, vast quantities of synthetic fibres flow into rivers and coastal waters, where tiny crustaceans accidentally ingest them alongside plankton. While clothing brands explore tighter yarn weaves that shed fewer strands, engineering trials show installing external microfibre catch filters on washing machines traps nearly ninety percent of loose fibres before drain water exits home laundry rooms.',
+    keyPoints: ['synthetic textiles', 'washing', 'microplastic fibres', 'sewage', 'marine food chain', 'filters'],
+    explanationId:
+      'Rangkum sumber serat mikroplastik dari pencucian pakaian sintetis, lolosnya ke perairan laut, serta efektivitas filter mesin cuci menangkap 90% serat.',
+    modelAnswer:
+      'Laundry washing releases huge volumes of microscopic plastic fibres from synthetic clothing into marine ecosystems that sewage plants miss, making dedicated washing machine filters essential to trap ninety percent of shedding strands at home.'
+  },
 
-  // ================= WRITE ESSAY (6) =================
+  // ================= WRITE ESSAY (12) =================
   {
     id: 'we-01',
     taskCode: 'WE',
@@ -177,5 +261,95 @@ export const WRITING_QUESTIONS = [
       'Pertahankan posisi yang terukur (partially agree): bagus di jalan pusat kota yang padat, tetapi perlu disesuaikan dengan iklim, lebar jalan, dan jalur bus.',
     modelAnswer:
       'Urban traffic congestion and vehicle emissions remain pressing issues for growing cities worldwide. While expanding protected cycling infrastructure is a proven way to encourage cleaner travel, I partially disagree with applying a rigid rule to convert a lane on every major road regardless of local conditions.\n\nOn busy inner-city corridors, protected bike lanes clearly deliver strong benefits. Many commuters avoid cycling solely due to safety fears alongside fast-moving cars. When physical barriers separate cyclists from motor traffic, short trips of three to five kilometres shift rapidly from cars to bicycles, freeing road space and lowering air pollution.\n\nNevertheless, a blanket rule for every major road overlooks practical urban constraints. On narrow arterial streets that already carry essential express buses and delivery trucks, removing a vehicle lane without offering reliable public transit alternatives can worsen gridlock and delay freight. Moreover, extreme tropical rain or steep hills in certain cities limit year-round cycling adoption among older residents.\n\nIn conclusion, protected bicycle lanes should be prioritized along flat, high-density corridors connected to train and bus hubs rather than imposed uniformly on every road. Combining targeted cycling networks with reliable public transport offers a fairer, more realistic solution to urban congestion.'
+  },
+  {
+    id: 'we-07',
+    taskCode: 'WE',
+    title: 'Cashless Payments vs Cash Accessibility',
+    difficulty: 'dasar',
+    essayType: 'Agree or Disagree',
+    topic: 'Society & Finance',
+    prompt:
+      'Many shops and cafes now refuse physical cash in favour of card or smartphone payments. Do you agree or disagree that cashless-only retail brings more benefits than drawbacks?',
+    keyPoints: ['cashless', 'speed', 'security', 'elderly', 'outages', 'choice'],
+    explanationId:
+      'Posisi seimbang atau tidak setuju penuh: pembayaran digital cepat & aman, tapi melarang uang tunai sama sekali merugikan lansia dan berisiko saat jaringan mati.',
+    modelAnswer:
+      'Digital tap-and-go payments have transformed retail checkout counters around the world. While cashless transactions clearly offer convenience and bookkeeping advantages for modern shops, I disagree with banning physical cash entirely because strict cashless-only policies exclude vulnerable groups and create needless operational risk.\n\nAdmittedly, accepting cards and mobile wallets benefits both busy cafés and everyday customers. Staff spend far less time counting coins or making trips to bank vaults, which reduces human error and lowers the risk of workplace theft. For travellers and commuters, paying cleanly with a phone speeds up queues during morning rush hours.\n\nHowever, eliminating cash altogether causes unfair hardship for several sections of society. Older citizens, recent migrants without local bank cards, and low-income workers often rely on cash to budget weekly groceries carefully without triggering bank fees. Furthermore, whenever power failures or telecommunication outages interrupt payment terminals, cashless-only stores cannot process essential food purchases at all.\n\nIn conclusion, digital payments should be encouraged as a fast default option, not enforced as the sole legal method at checkout counters. Allowing customers to choose between cards and physical cash preserves both efficiency and fair community access.'
+  },
+  {
+    id: 'we-08',
+    taskCode: 'WE',
+    title: 'Financial Literacy Courses in Secondary Schools',
+    difficulty: 'dasar',
+    essayType: 'Opinion',
+    topic: 'Education',
+    prompt:
+      'High schools spend extensive time teaching advanced algebra and geometry while students graduate without understanding taxes, interest rates, or personal budgets. Should financial literacy be a mandatory school subject? Give reasons for your view.',
+    keyPoints: ['financial literacy', 'budgeting', 'interest', 'schools', 'decisions', 'curriculum'],
+    explanationId:
+      'Dukung mata pelajaran literasi keuangan wajib tanpa mengorbankan matematika dasar: fokus ke bunga pinjaman, pajak, dan anggaran harian.',
+    modelAnswer:
+      'Every year, millions of teenagers leave secondary school and immediately face credit cards, rental contracts, and part-time tax forms with minimal practical preparation. I strongly agree that personal financial literacy should become a mandatory part of the high school curriculum alongside core mathematics.\n\nFirst, teaching everyday money management prevents costly mistakes early in adulthood. Young adults frequently misunderstand how compound interest works on car loans or credit balances, trapping themselves in debt before their careers stabilize. Classroom lessons covering household budgeting, bank fees, and payslip deductions equip graduates to compare contracts critically rather than guessing.\n\nSecond, financial education fits naturally alongside existing subjects without replacing academic maths. Mathematics teachers can frame percentage lessons around tax brackets, inflation, and savings growth rather than purely abstract exercises. Practical workshops led by community accountants also keep teenagers engaged because every student recognizes the direct link to their first paycheque.\n\nIn conclusion, making financial literacy compulsory in high schools yields clear lifelong benefits. When young citizens understand interest rates, taxes, and disciplined saving before leaving school, both households and wider local economies become significantly more resilient.'
+  },
+  {
+    id: 'we-09',
+    taskCode: 'WE',
+    title: 'Working While Studying at University',
+    difficulty: 'menengah',
+    essayType: 'Advantages & Disadvantages',
+    topic: 'Education & Work',
+    prompt:
+      'Increasingly, university students work part-time jobs alongside full-time study commitments. Discuss the advantages and disadvantages of balancing paid work and academic coursework.',
+    keyPoints: ['part-time', 'income', 'skills', 'fatigue', 'grades', 'balance'],
+    explanationId:
+      'Esai balance: bahas manfaat (uang saku, soft skills, CV) di paragraf 2 dan risiko (kurang tidur, tugas keteteran jika >20 jam) di paragraf 3.',
+    modelAnswer:
+      'Rising living costs have made part-time employment a routine part of modern university life. While working alongside a degree offers genuine financial and career rewards, excessive weekly hours can strain academic performance unless students set strict boundaries.\n\nOn the positive side, modest part-time work builds independence and workplace maturity that classrooms rarely teach. Earning steady wages helps students cover rent and groceries without relying heavily on high-interest loans. Moreover, managing customer inquiries in hospitality or retail develops time management, teamwork, and clear communication skills that graduate employers value highly on a resume.\n\nNevertheless, significant disadvantages appear when paid shifts exceed roughly twenty hours per week. Exhausted students arriving at morning lectures straight after late evening shifts struggle to retain complex concepts or attend group meetings. Missing study deadlines because of inflexible employer rosters can trigger unnecessary stress and lower overall grades.\n\nIn conclusion, working part-time during university brings valuable life experience and financial relief when kept to a manageable schedule. Limiting shifts around exam weeks allows students to enjoy income and workplace skills without sacrificing their academic goals.'
+  },
+  {
+    id: 'we-10',
+    taskCode: 'WE',
+    title: 'Single-Use Plastic Packaging Bans in Supermarkets',
+    difficulty: 'menengah',
+    essayType: 'Problem & Solution',
+    topic: 'Environment',
+    prompt:
+      'Supermarket aisles generate enormous quantities of disposable plastic trays and produce wrappers every week. What problems does excess retail plastic create, and what practical steps can both stores and shoppers take to reduce it?',
+    keyPoints: ['plastic', 'landfill', 'microplastics', 'refill', 'loose produce', 'policy'],
+    explanationId:
+      'Paragraf 2 jelaskan masalah lingkungan (TPA, laut, mikroplastik); Paragraf 3 jelaskan solusi konkret toko (produk curah, isi ulang) & pembeli.',
+    modelAnswer:
+      'Walk into any modern supermarket and nearly every fruit, vegetable, and bakery item sits sealed inside disposable plastic film. This heavy reliance on single-use packaging creates persistent waste problems that require coordinated solutions from both retail chains and consumers.\n\nThe primary problem is long-term environmental persistence. Lightweight food wrappers are rarely profitable to sort and recycle, so vast quantities end up buried in overflowing landfills or swept into coastal rivers. Over decades, sunlight breaks discarded packaging into tiny microplastic fragments that enter fish populations and farmland soils.\n\nFortunately, practical steps can cut packaging waste dramatically without spoiling fresh food. Supermarkets should stop wrapping thick-skinned produce like bananas or oranges in foam trays, expand bulk grain refill dispensers, and offer small discounts when shoppers bring clean reusable containers for deli items. Simultaneously, national governments can standardize simple compostable labels so consumers are never confused at sorting bins.\n\nIn conclusion, excess supermarket packaging burdens waste systems and marine habitats needlessly. By adopting loose produce displays, refill stations, and reusable bags as everyday habits, retailers and customers can eliminate substantial plastic waste together.'
+  },
+  {
+    id: 'we-11',
+    taskCode: 'WE',
+    title: 'Automated Hiring Filters vs Human Resume Review',
+    difficulty: 'lanjut',
+    essayType: 'Discuss Both Views',
+    topic: 'Technology & Work',
+    prompt:
+      'Large employers increasingly use automated software to screen hundreds of job applications before a human recruiter sees a resume. Discuss the arguments for and against automated hiring filters and give your opinion.',
+    keyPoints: ['screening', 'speed', 'keywords', 'fairness', 'bias', 'human review'],
+    explanationId:
+      'Bahas efisiensi penyaringan ratusan CV (pro), risiko menyaring kandidat unik hanya karena kata kunci (kontra), lalu simpulkan hybrid review.',
+    modelAnswer:
+      'Global job boards now allow applicants to submit resumes with one click, leaving busy human resources teams flooded with thousands of files per vacancy. While some praise automated screening software for speeding up hiring, critics warn these tools filter out talented candidates unfairly. In my view, algorithms should organize applications gently rather than reject candidates automatically.\n\nSupporters argue automated tools solve a severe administrative bottleneck. No human manager can read five hundred detailed cover letters carefully within two days while managing daily operations. Software checks basic eligibility criteria like valid work permits or engineering licences within seconds, allowing recruiters to respond to qualified applicants much faster.\n\nConversely, relying strictly on automated keyword matching introduces serious drawbacks. Capable career changers or applicants using unconventional job titles may be rejected instantly simply because their wording differs from rigid template terms. Worse still, historical hiring patterns encoded into algorithms can unintentionally preserve past demographic biases.\n\nIn conclusion, automated software plays a useful clerical role for confirming mandatory licences and scheduling interviews. However, trained human recruiters must conduct the genuine review of candidate experience so fair judgment is never replaced by rigid keyword rules.'
+  },
+  {
+    id: 'we-12',
+    taskCode: 'WE',
+    title: 'Preserving Historic Neighbourhoods vs High-Rise Housing',
+    difficulty: 'lanjut',
+    essayType: 'Discuss Both Views',
+    topic: 'Urban Planning',
+    prompt:
+      'Growing cities often face tension between preserving low-rise historic neighbourhoods and building dense apartment towers near train stations. Discuss both perspectives and suggest a balanced approach.',
+    keyPoints: ['heritage', 'housing', 'density', 'train stations', 'culture', 'zoning'],
+    explanationId:
+      'Seimbangkan pelestarian karakter sejarah & ruang budaya vs kebutuhan hunian terjangkau dekat stasiun lewat medium-density zoning.',
+    modelAnswer:
+      'As metropolitan populations swell, city councils repeatedly clash over whether to protect historic low-rise cottages or permit tall apartment blocks near inner-city train lines. Both conservationists and housing advocates present compelling points, suggesting a selective medium-density approach works far better than either extreme.\n\nAdvocates of heritage preservation emphasize cultural continuity and walkable street character. Century-old brick facades, quiet tree-lined lanes, and local corner shops foster deep civic identity and support neighbourhood tourism. Once unique historic precincts are demolished for uniform glass towers, that architectural craft cannot easily be rebuilt.\n\nOn the other hand, strict height freezes near major rail stations worsen housing affordability and urban sprawl. Blocking new apartments beside reliable trains forces nurses, teachers, and young families into distant outer suburbs, lengthening highway commutes and pushing rents higher across every remaining home.\n\nIn conclusion, growing cities do not have to choose between erasing heritage or starving families of homes. Councils should protect landmark heritage streets strictly while permitting tasteful four-to-six-storey apartments directly around transport hubs, balancing cultural identity with accessible modern housing.'
   }
 ];

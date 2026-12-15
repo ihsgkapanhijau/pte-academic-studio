@@ -1,7 +1,7 @@
-// 49 Listening questions: SST (5), MCMA-L (5), FIB-L (6), HCS (5), MCSA-L (5), SMW (5), HIW (6), WFD (12).
+// 88 Listening questions: SST (10), MCMA-L (8), FIB-L (12), HCS (8), MCSA-L (8), SMW (8), HIW (10), WFD (24).
 
 export const LISTENING_QUESTIONS = [
-  // ================= SUMMARIZE SPOKEN TEXT (5) =================
+  // ================= SUMMARIZE SPOKEN TEXT (10) =================
   {
     id: 'sst-01',
     taskCode: 'SST',
@@ -72,8 +72,78 @@ export const LISTENING_QUESTIONS = [
     modelAnswer:
       'The lecture warns about the risks of monoculture in commercial banana farming. Because exported Cavendish bananas are genetically identical, plantations share the same susceptibility to fungal outbreaks, much like the Gros Michel variety wiped out in the 1950s. With Panama disease threatening crops again, scientists are developing diverse disease-resistant banana hybrids to prevent future shortages.'
   },
+  {
+    id: 'sst-06',
+    taskCode: 'SST',
+    title: 'Why Old Roman Concrete Survived Centuries in Seawater',
+    difficulty: 'dasar',
+    topic: 'Materials History',
+    audioText:
+      'Modern reinforced concrete bridges exposed to salty ocean spray often begin cracking within fifty years as seawater rusts internal steel bars. Yet ancient Roman harbour piers poured two millennia ago still stand remarkably solid beneath Mediterranean waves. Archaeologists and materials chemists discovered Roman builders mixed quicklime with volcanic ash and hot water, creating tiny trapped lime crystals inside mortar. Whenever small cracks let seawater seep in, those reactive crystals dissolved and crystallized anew, effectively sealing fractures automatically without steel reinforcement.',
+    keyPoints: ['roman concrete', 'seawater', 'volcanic ash', 'lime crystals', 'cracks', 'sealing'],
+    explanationId:
+      'Tangkap perbedaan beton modern berkarat vs beton Romawi dengan abu vulkanik dan kristal kapur aktif yang otomatis menyumbat retakan saat terkena air laut.',
+    modelAnswer:
+      'The talk explains why ancient Roman seawalls endure centuries in salty oceans while modern steel-reinforced concrete cracks quickly. Roman engineers mixed volcanic ash with quicklime, trapping reactive lime crystals inside mortar. Whenever seawater enters minor fractures, these minerals dissolve and form new crystals that self-seal cracks automatically, protecting ancient harbours for two thousand years.'
+  },
+  {
+    id: 'sst-07',
+    taskCode: 'SST',
+    title: 'Soundscape Design Inside Quiet Electric Vehicles',
+    difficulty: 'menengah',
+    topic: 'Acoustic Engineering',
+    audioText:
+      'Because electric motors run virtually silently below thirty kilometres per hour, urban safety regulators grew concerned that blind pedestrians and cyclists might not hear approaching electric cars at neighbourhood crossings. Automotive acoustic engineers therefore designed synthetic low-speed warning chimes projected smoothly toward the pavement. Rather than annoying loud engine rumbles, modern regulations test balanced harmonic tones that raise pedestrian reaction speed safely while keeping suburban residential streets remarkably peaceful during early morning commutes.',
+    keyPoints: ['electric motors', 'silent', 'pedestrians', 'warning chimes', 'harmonic', 'streets'],
+    explanationId:
+      'Ringkas bahaya mobil listrik terlalu senyap di kecepatan rendah (<30 km/j), solusi suara sintetis harmonis mengarah ke jalan, serta terjaganya ketenangan lingkungan.',
+    modelAnswer:
+      'The speaker discusses how acoustic engineers balance street safety with quiet electric driving. Since electric motors are nearly silent at low speeds, pedestrians struggle to hear approaching cars at crossings. Engineers therefore added balanced synthetic warning chimes directed toward the pavement, helping people detect nearby vehicles quickly without disturbing quiet residential streets.'
+  },
+  {
+    id: 'sst-08',
+    taskCode: 'SST',
+    title: 'How Urban Night Lighting Confuses Migrating Songbirds',
+    difficulty: 'menengah',
+    topic: 'Wildlife Ecology',
+    audioText:
+      'Hundreds of species of small songbirds migrate thousands of kilometres every autumn under cover of darkness to avoid daytime hawks and cooler night air helps prevent dehydration. Unfortunately, brightly lit glass office skyscrapers confuse celestial navigation instincts, drawing exhausted flocks to circle towers until dawn or collide with reflective windows. Wildlife coalitions partnering with city landlords demonstrated that simply turning off decorative exterior floodlights after eleven p.m. during peak migration months slashes deadly building collisions by eighty percent without hurting workplace productivity.',
+    keyPoints: ['songbirds', 'night', 'skyscrapers', 'navigation', 'lights out', 'collisions'],
+    explanationId:
+      'Soroti alasan burung bermigrasi malam, gangguan lampu gedung tinggi, dan solusi mematikan lampu hias setelah jam 11 malam yang memangkas tabrakan 80%.',
+    modelAnswer:
+      'This lecture highlights how bright skyscraper lights threaten nocturnal migrating songbirds. Birds navigate safely at night using stars, yet glowing office towers confuse their instincts and cause fatal window collisions. Fortunately, simple seasonal "lights out" programs switching off decorative exterior lights after eleven p.m. cut bird deaths by eighty percent without disrupting business operations.'
+  },
+  {
+    id: 'sst-09',
+    taskCode: 'SST',
+    title: 'Decentralized Composting in High-Rise Apartments',
+    difficulty: 'lanjut',
+    topic: 'Waste Systems',
+    audioText:
+      'Kitchen food scraps make up nearly a third of residential garbage bags, generating potent methane gas when sealed inside airless landfills. Collecting smelly wet organic waste from forty-storey apartment buildings poses hygiene headaches for councils if bins wait unemptied all week. Urban sustainability pilots now place compact heated in-vessel composters inside basement loading bays. Within forty-eight hours, odour-filtered microbes turn vegetable peelings and coffee grounds into dry, stable garden mulch used directly on rooftop planters, halving weekly waste truck pickups.',
+    keyPoints: ['food scraps', 'methane', 'apartments', 'composters', 'microbes', 'mulch', 'truck'],
+    explanationId:
+      'Jelaskan masalah sampah makanan menimbulkan metana dan bau di apartemen bertingkat, lalu solusi komposter basement 48 jam menjadi pupuk atap.',
+    modelAnswer:
+      'The speaker outlines how apartment buildings cut methane emissions using basement composting systems. Food scraps cause odours and landfill methane when hauled weekly from dense high-rises. Heated basement composters with odour filters transform vegetable waste and coffee grounds into dry garden mulch within forty-eight hours, feeding rooftop planters while halving rubbish truck collections.'
+  },
+  {
+    id: 'sst-10',
+    taskCode: 'SST',
+    title: 'Why Deep-Water Shipping Swaps Diesel for Wind Sails',
+    difficulty: 'lanjut',
+    topic: 'Maritime Engineering',
+    audioText:
+      'Maritime freight carries roughly ninety percent of international goods, yet giant cargo vessels rely on heavy bunker oil that emits huge volumes of sulfur and carbon dioxide. Because zero-emission batteries remain far too heavy for twenty-day Pacific crossings, naval architects have revived wind propulsion using modern vertical metal rotor sails and rigid wing masts mounted along vessel decks. Controlled automatically by rooftop wind sensors, auxiliary wind sails trim daily bunker fuel consumption by fifteen to thirty percent on open trade corridors without slowing scheduled port arrivals.',
+    keyPoints: ['cargo vessels', 'bunker oil', 'batteries', 'rotor sails', 'wind sensors', 'fuel consumption'],
+    explanationId:
+      'Tangkap keterbatasan baterai untuk kapal kargo lintas samudra, inovasi layar rotor modern berbasis sensor angin, dan penghematan bahan bakar 15-30%.',
+    modelAnswer:
+      'The lecture examines wind-assisted propulsion on modern cargo ships. Heavy shipping produces high emissions, and batteries remain too heavy for long ocean crossings. Naval engineers therefore mount computer-controlled rotor sails and wing masts onto ship decks, cutting fossil fuel consumption by fifteen to thirty percent along windy ocean corridors without delaying port schedules.'
+  },
 
-  // ================= MULTIPLE CHOICE MULTIPLE ANSWERS LISTENING (5) =================
+  // ================= MULTIPLE CHOICE MULTIPLE ANSWERS LISTENING (8) =================
   {
     id: 'mcmal-01',
     taskCode: 'MCMA-L',
@@ -175,8 +245,68 @@ export const LISTENING_QUESTIONS = [
     explanationId:
       'Opsi 0, 1, dan 4 sesuai audio. Opsi 2 salah ("rather than replacing human rangers"), opsi 3 salah ("high in tree canopies").'
   },
+  {
+    id: 'mcmal-06',
+    taskCode: 'MCMA-L',
+    title: 'Reclaiming Rainwater Through Bioswale Gardens',
+    difficulty: 'dasar',
+    topic: 'Urban Hydrology',
+    audioText:
+      'In older paved suburbs, heavy afternoon downpours rush straight off concrete driveways into stormwater drains, carrying oil residue and litter straight into local rivers. Civil engineers increasingly install recessed roadside gardens called bioswales between footpaths and car lanes. Native sedges and layered gravel inside each trench slow rushing runoff, filter out heavy road pollutants naturally, and replenish groundwater reserves beneath neighbourhood trees instead of letting rainwater wash away unused.',
+    question: 'Which benefits of roadside bioswale gardens are described by the speaker?',
+    options: [
+      'They slow down rapid stormwater rushing from paved streets.',
+      'They rely on concrete pipes to flush litter directly into rivers.',
+      'Layered gravel and native plants help filter oil and road pollutants.',
+      'They help restore underground water reserves below nearby trees.',
+      'They eliminate all rainfall across suburban neighbourhoods.'
+    ],
+    correctIndices: [0, 2, 3],
+    explanationId:
+      'Opsi 0, 2, dan 3 persis disebut sebagai manfaat bioswale. Opsi 1 adalah masalah saluran beton lama, opsi 4 tidak masuk akal.'
+  },
+  {
+    id: 'mcmal-07',
+    taskCode: 'MCMA-L',
+    title: 'Modular Prefabricated Classrooms for Growing Suburbs',
+    difficulty: 'menengah',
+    topic: 'Education Infrastructure',
+    audioText:
+      'Fast-growing outer suburbs often see primary school enrolments spike unexpectedly before traditional brick-and-mortar extensions can win building permits. Rather than crowding thirty-five pupils into temporary hallways, school boards increasingly order factory-built modular classrooms. Inside climate-controlled factories, carpenters complete insulation, acoustic ceilings, and wiring up to three times faster than muddy outdoor construction sites. Craned onto concrete piers during summer holidays, these bright timber rooms open ready for day one without disrupting ongoing school classes.',
+    question: 'What advantages of factory-built modular classrooms does the speaker mention?',
+    options: [
+      'They can be constructed roughly three times faster than traditional outdoor builds.',
+      'They always crowd thirty-five students into noisy temporary hallways.',
+      'Factory assembly covers insulation, ceilings, and electrical wiring before delivery.',
+      'They can be lifted into place during school breaks without interrupting lessons.',
+      'They forbid timber materials in school environments.'
+    ],
+    correctIndices: [0, 2, 3],
+    explanationId:
+      'Tiga poin utama: 3x lebih cepat, selesai isolasi/plafon/kabel di pabrik, dan dipasang saat libur agar belajar tidak terganggu.'
+  },
+  {
+    id: 'mcmal-08',
+    taskCode: 'MCMA-L',
+    title: 'Preventing Athlete Burnout in Youth Sports',
+    difficulty: 'lanjut',
+    topic: 'Sports Psychology',
+    audioText:
+      'Well-meaning parents often sign talented ten-year-olds up for year-round single-sport academies hoping early specialization creates future professionals. Sports medicine studies, however, warn that repeating identical throwing or kicking motions twelve months a year triggers overuse joint injuries and early psychological burnout by age fifteen. Paediatric coaches therefore encourage young athletes to rotate across two or three seasonal sports, take at least one full rest month annually, and keep weekly playful pickup games central rather than tracking rankings at age eleven.',
+    question: 'Which points are supported by sports medicine evidence in the recording?',
+    options: [
+      'Focusing exclusively on one sport year-round raises overuse injury risk.',
+      'Early single-sport pressure can cause teenagers to quit sports from burnout.',
+      'All children aged ten should track national rankings every weekend.',
+      'Rotating between different seasonal sports protects growing joints.',
+      'Taking an annual rest month helps prevent physical and mental exhaustion.'
+    ],
+    correctIndices: [0, 1, 3, 4],
+    explanationId:
+      'Opsi 2 ditolak pembicara ("rather than tracking rankings at age eleven"). Opsi 0, 1, 3, dan 4 sesuai audio.'
+  },
 
-  // ================= FILL IN THE BLANKS LISTENING TYPE IN (6) =================
+  // ================= FILL IN THE BLANKS LISTENING TYPE IN (12) =================
   {
     id: 'fibl-01',
     taskCode: 'FIB-L',
@@ -261,8 +391,92 @@ export const LISTENING_QUESTIONS = [
     explanationId:
       'Perhatikan huruf ganda pada "pressure" dan akhiran jamak "observations".'
   },
+  {
+    id: 'fibl-07',
+    taskCode: 'FIB-L',
+    title: 'Coral Bleaching Recovery Surveys',
+    difficulty: 'dasar',
+    topic: 'Marine Science',
+    audioText:
+      'Marine divers swimming along shallow reef ridges regularly photograph coral colonies to track ecosystem recovery after summer marine heatwaves. Although severe warmth turns bleached corals stark white, cool winter currents allow resilient colonies to regain microscopic algae and rebuild colourful calcium skeletons over several seasons.',
+    displayTemplate:
+      'Marine divers swimming along shallow reef ridges regularly photograph coral {{0}} to track ecosystem recovery after summer marine heatwaves. Although {{1}} warmth turns bleached corals stark white, cool winter currents allow {{2}} colonies to regain microscopic algae and rebuild colourful calcium {{3}} over several seasons.',
+    answers: ['colonies', 'severe', 'resilient', 'skeletons'],
+    explanationId:
+      'Cek ejaan jamak "-ies" pada "colonies" dan "-s" pada "skeletons", serta "resilient".'
+  },
+  {
+    id: 'fibl-08',
+    taskCode: 'FIB-L',
+    title: 'Public Transit Accessibility Upgrades',
+    difficulty: 'dasar',
+    topic: 'Civic Design',
+    audioText:
+      'Installing tactile paving strips and clear audio announcements across railway platforms ensures travellers with visual impairments navigate transfers safely. Low-floor buses equipped with automated boarding ramps also assist parents pushing strollers and elderly passengers carrying heavy shopping bags.',
+    displayTemplate:
+      'Installing tactile paving strips and clear audio {{0}} across railway platforms ensures travellers with visual {{1}} navigate transfers safely. Low-floor buses equipped with automated boarding ramps also {{2}} parents pushing strollers and elderly passengers carrying heavy {{3}} bags.',
+    answers: ['announcements', 'impairments', 'assist', 'shopping'],
+    explanationId:
+      'Perhatikan akhiran jamak "-s" pada "announcements" dan "impairments", serta huruf ganda pada "assist" dan "shopping".'
+  },
+  {
+    id: 'fibl-09',
+    taskCode: 'FIB-L',
+    title: 'Remote Telemetry in River Gauges',
+    difficulty: 'menengah',
+    topic: 'Hydrology',
+    audioText:
+      'Automated river gauges mounted beneath highway bridges transmit hourly water depth measurements directly to regional emergency operations centres. Whenever intense mountain rainfall triggers sudden upstream surges, hydrologists issue targeted flood alerts to downstream towns hours before riverbanks overflow.',
+    displayTemplate:
+      'Automated river gauges mounted beneath highway bridges transmit hourly water depth {{0}} directly to regional emergency operations centres. Whenever {{1}} mountain rainfall triggers sudden upstream surges, hydrologists issue {{2}} flood alerts to downstream towns hours before riverbanks {{3}}.',
+    answers: ['measurements', 'intense', 'targeted', 'overflow'],
+    explanationId:
+      'Perhatikan "measurements" (jamak) dan ejaan kata kerja "targeted" & "overflow".'
+  },
+  {
+    id: 'fibl-10',
+    taskCode: 'FIB-L',
+    title: 'Museum Humidity and Painting Conservation',
+    difficulty: 'menengah',
+    topic: 'Art Restoration',
+    audioText:
+      'Oil paintings stretched over wooden frames expand and contract subtly whenever indoor gallery humidity shifts across seasons. Conservators monitor sealed display cases tightly to prevent delicate pigment layers from flaking off aging canvas surfaces during dry winter heating months.',
+    displayTemplate:
+      'Oil paintings stretched over wooden frames expand and {{0}} subtly whenever indoor gallery humidity shifts across seasons. Conservators monitor sealed display cases tightly to {{1}} delicate pigment layers from {{2}} off aging canvas surfaces during dry winter {{3}} months.',
+    answers: ['contract', 'prevent', 'flaking', 'heating'],
+    explanationId:
+      'Pasangan antonim: "expand and contract", lalu "prevent ... from flaking" + "heating".'
+  },
+  {
+    id: 'fibl-11',
+    taskCode: 'FIB-L',
+    title: 'Grid-Scale Lithium Battery Stations',
+    difficulty: 'lanjut',
+    topic: 'Electrical Engineering',
+    audioText:
+      'Utility-scale battery parks store surplus wind electricity generated overnight and inject instant power within milliseconds whenever transmission lines fluctuate. Rapid frequency stabilization prevents cascading blackouts across industrial grids while gradually displacing older fossil-fuel peaking generators.',
+    displayTemplate:
+      'Utility-scale battery parks store surplus wind electricity {{0}} overnight and inject instant power within milliseconds whenever transmission lines {{1}}. Rapid frequency stabilization prevents cascading blackouts across industrial grids while gradually {{2}} older fossil-fuel peaking {{3}}.',
+    answers: ['generated', 'fluctuate', 'displacing', 'generators'],
+    explanationId:
+      'Cek participle "-ed" pada "generated", ejaan "fluctuate", serta jamak "generators".'
+  },
+  {
+    id: 'fibl-12',
+    taskCode: 'FIB-L',
+    title: 'Acoustic Cameras in Urban Wildlife Research',
+    difficulty: 'lanjut',
+    topic: 'Bioacoustics',
+    audioText:
+      'Ecologists studying nocturnal urban bats deploy ultrasonic microphones paired with automated frequency spectrograms along city parklands. Analyzing high-pitched echolocation pulses reveals which tree species offer productive insect foraging corridors without disturbing sleeping animals.',
+    displayTemplate:
+      'Ecologists studying {{0}} urban bats deploy ultrasonic microphones paired with automated frequency spectrograms along city parklands. Analyzing high-pitched echolocation {{1}} reveals which tree species offer {{2}} insect foraging corridors without {{3}} sleeping animals.',
+    answers: ['nocturnal', 'pulses', 'productive', 'disturbing'],
+    explanationId:
+      'Perhatikan ejaan "nocturnal", jamak "pulses", serta bentuk "-ing" setelah preposisi "without disturbing".'
+  },
 
-  // ================= HIGHLIGHT CORRECT SUMMARY (5) =================
+  // ================= HIGHLIGHT CORRECT SUMMARY (8) =================
   {
     id: 'hcs-01',
     taskCode: 'HCS',
@@ -353,8 +567,62 @@ export const LISTENING_QUESTIONS = [
     explanationId:
       'Opsi 1 merangkum penyebab kerusakan buku abad ke-20 (asam pada bubur kayu) serta dua metode pelestariannya.'
   },
+  {
+    id: 'hcs-06',
+    taskCode: 'HCS',
+    title: 'Why Some Plants Bloom Only After Bushfires',
+    difficulty: 'dasar',
+    topic: 'Botany',
+    audioText:
+      'Walk across an Australian eucalyptus woodland months after a mild bushfire and fresh green shoots cover the blackened ground. Several native wildflowers hold tough dormant seeds underground for years until intense heat or chemical compounds in wood smoke signal that overhead shade canopies have opened. Once sunlit ash enriches the soil with minerals and competing weeds are cleared, smoke-activated seedlings race upward before taller shrubs reclaim the light.',
+    options: [
+      'Bushfires destroy every underground Australian seed permanently so woodlands never grow back.',
+      'Many native woodland plants keep dormant seeds underground until bushfire heat or smoke compounds trigger germination in sunny, nutrient-rich ash soil.',
+      'Wildflowers only bloom indoors when watered with dark wood smoke every morning.',
+      'Eucalyptus trees prevent wildflowers from absorbing winter rain after fires pass.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Opsi 1 merangkum mekanisme biji dorman terpicu panas/asap kebakaran serta tumbuhnya saat kanopi terbuka dan tanah kaya abu mineral.'
+  },
+  {
+    id: 'hcs-07',
+    taskCode: 'HCS',
+    title: 'Time Perception and Novel Experiences',
+    difficulty: 'menengah',
+    topic: 'Psychology',
+    audioText:
+      'Adults frequently remark that summer holidays seemed endless during childhood yet whole working months fly past almost unnoticed at age forty. Psychologists studying retrospective time perception explain that memory density shapes how long past periods feel. When every weekday repeats identical commutes, desks, and screens, the brain compresses similar days into thin summaries. Travelling somewhere unfamiliar or mastering a tricky recipe forces the mind to encode rich fresh details, stretching our memory of time afterward.',
+    options: [
+      'Time passes faster at age forty strictly because clocks run slightly ahead after summer.',
+      'Our retrospective sense of time depends on memory density: routine workdays blur into short summaries, whereas novel experiences store rich details that make periods feel longer.',
+      'Psychologists advise office workers to repeat identical daily commutes so their years feel much longer.',
+      'Children remember less during school holidays because their attention spans cannot record novel sights.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Opsi 1 menangkap kontras rutinitas berulang vs pengalaman baru yang menyimpan lebih banyak detail memori.'
+  },
+  {
+    id: 'hcs-08',
+    taskCode: 'HCS',
+    title: 'Lightweight Packaging and Freight Emissions',
+    difficulty: 'lanjut',
+    topic: 'Supply Chain',
+    audioText:
+      'Glass beverage bottles are celebrated because glass melts down infinitely without losing purity, yet sustainability analysts note glass weighs up to ten times more than thin aluminium cans or recycled PET cartons. Hauling heavy glass crates across interstate highways forces diesel delivery trucks to burn substantially extra fuel per litre of juice transported. Switching regional beverages into lighter recyclable cans combined with high-rate deposit return schemes often lowers total lifecycle carbon emissions overall.',
+    options: [
+      'Heavy glass bottles burn far less highway diesel fuel per beverage litre than lightweight cans.',
+      'Because heavy glass packaging raises transport fuel consumption, lighter recyclable containers paired with high return rates can cut total freight lifecycle emissions.',
+      'Aluminium cans cannot be recycled once empty juice cartons reach interstate depots.',
+      'Supply chain analysts recommend delivering every drink inside thick unrecyclable wooden crates.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Opsi 1 meringkas trade-off bobot kaca pada emisi angkut vs wadah ringan yang didaur ulang lewat skema deposit.'
+  },
 
-  // ================= MULTIPLE CHOICE SINGLE ANSWER LISTENING (5) =================
+  // ================= MULTIPLE CHOICE SINGLE ANSWER LISTENING (8) =================
   {
     id: 'mcsal-01',
     taskCode: 'MCSA-L',
@@ -450,8 +718,65 @@ export const LISTENING_QUESTIONS = [
     explanationId:
       'Istirahat jauh dari layar memulihkan fokus jauh lebih baik daripada mengecek feed berita.'
   },
+  {
+    id: 'mcsal-06',
+    taskCode: 'MCSA-L',
+    title: 'Why Bees Avoid Rainy Afternoon Flights',
+    difficulty: 'dasar',
+    topic: 'Entomology',
+    audioText:
+      'Honeybee colonies regulate nectar foraging carefully around shifting barometric pressure and air moisture. Research hives tracked near stormy meadows showed worker bees rush back to shelters early before heavy raindrops fall. Even light drizzle cools delicate flight muscles rapidly and weighs down thin wings, costing far more sugar energy than a damp flower trip provides.',
+    question: 'Why do worker bees hurry back to the hive before rain begins?',
+    options: [
+      'Rainwater washes all pollen off every shelter.',
+      'Wet wings and cold flight muscles waste excessive energy compared with the nectar gained.',
+      'Bees sleep throughout the entire sunny afternoon.',
+      'Barometric sensors break inside meadows during light drizzle.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Kalimat penutup menyatakan gerimis mendinginkan otot terbang dan memberatkan sayap sehingga terlalu boros energi.'
+  },
+  {
+    id: 'mcsal-07',
+    taskCode: 'MCSA-L',
+    title: 'Acoustic Testing Inside Ancient Stone Theatres',
+    difficulty: 'menengah',
+    topic: 'Acoustics',
+    audioText:
+      'Tourists visiting the ancient open-air amphitheatre at Epidaurus in Greece are routinely amazed that a soft coin drop onstage remains audible sixty rows away in the upper bleachers. Modern acoustic measurements revealed that stepped limestone seats act as natural frequency filters: their spaced ridges scatter noisy low-frequency crowd murmurs while bouncing high-clarity human voice frequencies cleanly upward toward every listener.',
+    question: 'What explains why voices carry clearly to the back rows of the ancient theatre?',
+    options: [
+      'Hidden bronze loudspeakers sit beneath the upper bleachers.',
+      'Stepped limestone rows filter out low-frequency background rumble while reflecting clear voice tones upward.',
+      'Tourists are forbidden from sitting near the front sixty rows.',
+      'Strong ocean winds push whispers straight into every listener’s microphone.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Pengukuran akustik menunjukkan susunan batu kapur bertingkat menyaring dengung frekuensi rendah dan memantulkan suara vokal dengan jernih.'
+  },
+  {
+    id: 'mcsal-08',
+    taskCode: 'MCSA-L',
+    title: 'Limits of Pure Wind Power Without Grid Storage',
+    difficulty: 'lanjut',
+    topic: 'Energy Systems',
+    audioText:
+      'Coastal wind farms generate remarkably cheap electricity whenever steady sea breezes spin turbine blades across open ridges. However, grid operators sometimes instruct operators to curtail wind output temporarily during mild sunny weekends when supply exceeds regional factory demand. Expanding interstate transmission interconnectors and pumped hydro storage enables surplus windy hours to charge inland reservoirs instead of wasting clean power.',
+    question: 'What problem occurs when coastal wind output exceeds weekend demand without storage?',
+    options: [
+      'Operators must temporarily cut back turbine generation, wasting potential clean energy.',
+      'Grid operators convert all transmission towers into diesel generators.',
+      'Pumped hydro dams overflow onto coastal wind ridges.',
+      'Regional factories refuse to use electricity on windy Mondays.'
+    ],
+    correctIndex: 0,
+    explanationId:
+      'Istilah "curtail wind output" berarti memangkas produksi turbin sementara sehingga energi bersih terbuang.'
+  },
 
-  // ================= SELECT MISSING WORD (5) =================
+  // ================= SELECT MISSING WORD (8) =================
   {
     id: 'smw-01',
     taskCode: 'SMW',
@@ -547,8 +872,65 @@ export const LISTENING_QUESTIONS = [
     explanationId:
       'Menutup celah angin dan insulasi atap biayanya lebih murah daripada panel surya sehingga memberi pengembalian biaya ("financial return") lebih cepat.'
   },
+  {
+    id: 'smw-06',
+    taskCode: 'SMW',
+    title: 'Emergency Kits Inside Remote Hiking Packs',
+    difficulty: 'dasar',
+    topic: 'Outdoor Safety',
+    audioTextBeforeBeep:
+      'Clear blue skies at trailheads often tempt day hikers into packing only a light jacket and a single water bottle. However, mountain weather shifts dramatically within twenty minutes once high ridge clouds roll across sunlit passes. Park rangers remind every visitor heading onto alpine loops to pack an insulated foil blanket, waterproof map, and extra snacks to handle unexpected',
+    missingPhrase: 'weather changes',
+    options: [
+      'traffic lights',
+      'weather changes',
+      'shopping discounts',
+      'hotel bookings'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Paragraf membahas cuaca pegunungan yang berubah drastis dalam 20 menit, sehingga perlengkapan darurat disiapkan untuk "weather changes".'
+  },
+  {
+    id: 'smw-07',
+    taskCode: 'SMW',
+    title: 'Label Clarity on Curbside Recycling Bins',
+    difficulty: 'menengah',
+    topic: 'Waste Management',
+    audioTextBeforeBeep:
+      'Many enthusiastic residents drop greasy pizza boxes or tangled garden hoses into household recycling bins hoping facilities will sort them out later. Unfortunately, contaminated items spoil entire truckloads of clean cardboard and force recycling plants to dump valuable bales into landfill. Clear picture stickers printed right on bin lids showing strictly accepted containers help councils improve',
+    missingPhrase: 'sorting accuracy',
+    options: [
+      'parking fines',
+      'plastic production',
+      'sorting accuracy',
+      'highway congestion'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Stiker gambar item yang diterima di tutup tempat sampah bertujuan meningkatkan ketepatan pemilahan -> "sorting accuracy".'
+  },
+  {
+    id: 'smw-08',
+    taskCode: 'SMW',
+    title: 'Checking Sources Before Sharing Breaking News',
+    difficulty: 'lanjut',
+    topic: 'Media Literacy',
+    audioTextBeforeBeep:
+      'During breaking natural disasters or crowded public protests, dramatic video clips spread across social feeds within seconds of filming. Yet hurried commenters frequently repost old footage recorded years earlier in entirely different countries without noticing mismatched street signs. Journalists recommend pausing thirty seconds to verify original timestamps and location landmarks before passing along unconfirmed',
+    missingPhrase: 'social posts',
+    options: [
+      'weather forecasts',
+      'library fines',
+      'social posts',
+      'flight tickets'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Konteks membahas klip video di media sosial yang sering salah konteks, jadi wartawan menyarankan verifikasi sebelum membagikan "social posts".'
+  },
 
-  // ================= HIGHLIGHT INCORRECT WORDS (6) =================
+  // ================= HIGHLIGHT INCORRECT WORDS (10) =================
   // Word counts between spokenText and displayText MUST match 1-to-1!
   {
     id: 'hiw-01',
@@ -682,8 +1064,95 @@ export const LISTENING_QUESTIONS = [
     explanationId:
       '6 kata berbeda: rare->popular, indoor->outdoor, warm->cold, experienced->unprepared, exit->enter, dark->bright.'
   },
+  {
+    id: 'hiw-07',
+    taskCode: 'HIW',
+    title: 'Rainforest Canopy Rope Bridges',
+    difficulty: 'dasar',
+    topic: 'Ecology',
+    spokenText:
+      'Suspension walkways built high among tall rainforest trees let field researchers observe rare birds and climbing plants up close without harming delicate forest floors below.',
+    displayText:
+      'Suspension walkways built low among tall rainforest trees let field researchers ignore common birds and climbing plants up close without harming delicate forest trails below.',
+    incorrectWordIndices: [3, 11, 12, 23],
+    corrections: {
+      3: 'high',
+      11: 'observe',
+      12: 'rare',
+      23: 'floors'
+    },
+    explanationId:
+      '4 kata berbeda: low->high, ignore->observe, common->rare, trails->floors.'
+  },
+  {
+    id: 'hiw-08',
+    taskCode: 'HIW',
+    title: 'Early Public Libraries in Industrial Towns',
+    difficulty: 'menengah',
+    topic: 'History',
+    spokenText:
+      'During the late nineteenth century, growing industrial cities opened free evening reading rooms so factory mechanics and young apprentices could borrow technical manuals and world literature without paying private club fees.',
+    displayText:
+      'During the early nineteenth century, growing industrial towns closed free morning reading rooms so factory mechanics and young apprentices could buy technical manuals and world literature without paying private club fees.',
+    incorrectWordIndices: [2, 7, 8, 10, 20],
+    corrections: {
+      2: 'late',
+      7: 'cities',
+      8: 'opened',
+      10: 'evening',
+      20: 'borrow'
+    },
+    explanationId:
+      '5 kata berbeda: early->late, towns->cities, closed->opened, morning->evening, buy->borrow.'
+  },
+  {
+    id: 'hiw-09',
+    taskCode: 'HIW',
+    title: 'Solar-Powered Cold Storage for Farmers',
+    difficulty: 'menengah',
+    topic: 'Agriculture',
+    spokenText:
+      'Smallholder vegetable growers living far from national power grids lose substantial harvests before trucks reach wholesale markets. Installing insulated solar cooling rooms beside rural packing sheds keeps fresh tomatoes crisp for extra days and raises household profits.',
+    displayText:
+      'Smallholder vegetable growers living near from national power grids gain substantial harvests before trucks leave wholesale markets. Installing insulated solar cooling rooms beside rural packing sheds keeps stale tomatoes crisp for fewer days and lowers household profits.',
+    incorrectWordIndices: [4, 9, 14, 27, 31, 34],
+    corrections: {
+      4: 'far',
+      9: 'lose',
+      14: 'reach',
+      27: 'fresh',
+      31: 'extra',
+      34: 'raises'
+    },
+    explanationId:
+      '6 kata berbeda: near->far, gain->lose, leave->reach, stale->fresh, fewer->extra, lowers->raises.'
+  },
+  {
+    id: 'hiw-10',
+    taskCode: 'HIW',
+    title: 'Reducing Aircraft Cabin Noise',
+    difficulty: 'lanjut',
+    topic: 'Aviation',
+    spokenText:
+      'Acoustic engineers designing modern passenger jets line thin fuselage walls with lightweight porous mats that absorb high-pitched turbine whine before sound reaches seated travellers. Quieter cabin environments measurably lower fatigue on long international flights across time zones.',
+    displayText:
+      'Acoustic engineers designing ancient passenger jets line thick fuselage walls with heavy porous mats that amplify low-pitched turbine whine before sound reaches standing travellers. Louder cabin environments measurably raise fatigue on long international flights across time zones.',
+    incorrectWordIndices: [3, 7, 11, 15, 16, 22, 24, 28],
+    corrections: {
+      3: 'modern',
+      7: 'thin',
+      11: 'lightweight',
+      15: 'absorb',
+      16: 'high-pitched',
+      22: 'seated',
+      24: 'Quieter',
+      28: 'lower'
+    },
+    explanationId:
+      '8 kata berbeda: ancient->modern, thick->thin, heavy->lightweight, amplify->absorb, low-pitched->high-pitched, standing->seated, Louder->Quieter, raise->lower.'
+  },
 
-  // ================= WRITE FROM DICTATION (12) =================
+  // ================= WRITE FROM DICTATION (24) =================
   {
     id: 'wfd-01',
     taskCode: 'WFD',
@@ -791,5 +1260,113 @@ export const LISTENING_QUESTIONS = [
     topic: 'Workplace',
     audioText: 'Careful preparation before meetings helps colleagues reach practical decisions quickly.',
     explanationId: 'Cek ejaan "preparation", "colleagues", "decisions", dan "quickly".'
+  },
+  {
+    id: 'wfd-13',
+    taskCode: 'WFD',
+    title: 'Student ID Card Replacement',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'Lost student identification cards can be replaced at reception.',
+    explanationId: 'Perhatikan bentuk pasif "can be replaced" dan ejaan "identification".'
+  },
+  {
+    id: 'wfd-14',
+    taskCode: 'WFD',
+    title: 'Weekend Workshop Schedule',
+    difficulty: 'dasar',
+    topic: 'Education',
+    audioText: 'The photography workshop starts promptly at nine on Saturday morning.',
+    explanationId: 'Jangan lupa akhiran "-s" pada kata kerja "starts" dan ejaan "promptly".'
+  },
+  {
+    id: 'wfd-15',
+    taskCode: 'WFD',
+    title: 'Shared Kitchen Cleanliness',
+    difficulty: 'dasar',
+    topic: 'Daily Life',
+    audioText: 'Please wash and dry all shared kitchen utensils after cooking.',
+    explanationId: 'Perhatikan jamak "utensils" serta akhiran "-ing" pada "cooking".'
+  },
+  {
+    id: 'wfd-16',
+    taskCode: 'WFD',
+    title: 'Public Library Wi-Fi Access',
+    difficulty: 'dasar',
+    topic: 'Services',
+    audioText: 'Visitors may connect to free wireless internet throughout the building.',
+    explanationId: 'Perhatikan ejaan "wireless" dan preposisi "throughout".'
+  },
+  {
+    id: 'wfd-17',
+    taskCode: 'WFD',
+    title: 'Farm Safety Induction',
+    difficulty: 'menengah',
+    topic: 'Workplace',
+    audioText: 'New seasonal workers complete safety training before operating heavy machinery.',
+    explanationId: 'Perhatikan jamak "workers" dan ejaan "machinery".'
+  },
+  {
+    id: 'wfd-18',
+    taskCode: 'WFD',
+    title: 'Climate Graph Interpretation',
+    difficulty: 'menengah',
+    topic: 'Science',
+    audioText: 'Long-term rainfall charts reveal gradual drying trends across inland regions.',
+    explanationId: 'Jangan hilangkan "-s" pada "charts", "trends", dan "regions".'
+  },
+  {
+    id: 'wfd-19',
+    taskCode: 'WFD',
+    title: 'Submitting Late Assignments',
+    difficulty: 'menengah',
+    topic: 'Administration',
+    audioText: 'Written medical certificates are required when requesting short assignment extensions.',
+    explanationId: 'Cek jamak "certificates", "extensions", dan huruf ganda "written".'
+  },
+  {
+    id: 'wfd-20',
+    taskCode: 'WFD',
+    title: 'Public Transport Ticketing',
+    difficulty: 'menengah',
+    topic: 'Transport',
+    audioText: 'Passengers must tap smart travel cards before boarding regional buses.',
+    explanationId: 'Perhatikan jamak "passengers", "cards", dan "buses".'
+  },
+  {
+    id: 'wfd-21',
+    taskCode: 'WFD',
+    title: 'Empirical Research Reliability',
+    difficulty: 'lanjut',
+    topic: 'Research',
+    audioText: 'Independent experiments must be repeatable before scientists accept broad conclusions.',
+    explanationId: 'Perhatikan kata "independent", "repeatable", "experiments", dan "conclusions".'
+  },
+  {
+    id: 'wfd-22',
+    taskCode: 'WFD',
+    title: 'Renewable Storage Capacity',
+    difficulty: 'lanjut',
+    topic: 'Energy',
+    audioText: 'Battery storage capacity determines how reliably wind turbines supply evening grids.',
+    explanationId: 'Cek "-s" pada "determines", "turbines", dan "grids", serta adverbia "reliably".'
+  },
+  {
+    id: 'wfd-23',
+    taskCode: 'WFD',
+    title: 'Urban Biodiversity Corridors',
+    difficulty: 'lanjut',
+    topic: 'Ecology',
+    audioText: 'Continuous green corridors enable small woodland birds to travel safely between parks.',
+    explanationId: 'Cek ejaan "continuous", "corridors", dan jamak "birds" & "parks".'
+  },
+  {
+    id: 'wfd-24',
+    taskCode: 'WFD',
+    title: 'Historical Currency Inflation',
+    difficulty: 'lanjut',
+    topic: 'Economics',
+    audioText: 'Rapid currency inflation significantly reduces everyday purchasing power for fixed salaries.',
+    explanationId: 'Perhatikan "significantly", akhiran "-s" pada "reduces", dan "salaries".'
   }
 ];

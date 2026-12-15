@@ -135,6 +135,61 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === 'POST' && rawPath === '/api/gemini-transcribe') {
+      const apiKey = readGeminiKeyFromEnv();
+      if (!apiKey) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: 'GEMINI_API_KEY tidak tersedia di server.' }));
+        return;
+      }
+      const body = await readJsonBody(req, 6 * 1024 * 1024);
+      const model = String(body.model || 'gemini-2.5-flash');
+      const mimeType = String(body.mimeType || 'audio/webm');
+      const audioBase64 = String(body.audioBase64 || '');
+      if (!audioBase64) {
+        res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: 'Data audio kosong.' }));
+        return;
+      }
+
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const apiRes = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text: 'Transcribe the spoken English audio verbatim into plain English text only. Do not add commentary or timestamps. If no English speech is audible, return an empty string.'
+                },
+                {
+                  inline_data: {
+                    mime_type: mimeType,
+                    data: audioBase64
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: { temperature: 0, maxOutputTokens: 400 }
+        })
+      });
+      const data = await apiRes.json();
+      if (!apiRes.ok) {
+        res.writeHead(apiRes.status, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ ok: false, error: data?.error?.message || 'Gemini transcription error' }));
+        return;
+      }
+      const transcript = String(data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: true, transcript }));
+      return;
+    }
+
     const requestedPath = rawPath === '/' ? 'index.html' : rawPath.replace(/^\/+/, '');
     const safePath = path.normalize(requestedPath);
     const fullPath = path.resolve(ROOT_DIR, safePath);

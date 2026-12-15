@@ -3,6 +3,8 @@
 import {
   PTE_PARTS,
   PTE_TASK_TYPES,
+  SCORE_DISCLAIMER_EN,
+  SCORE_DISCLAIMER_ID,
   SCORE_PRESETS,
   SKILLS_PROFILE_AREAS
 } from './data/exam-blueprint.js';
@@ -27,7 +29,7 @@ import {
   scoreWritingQuestion
 } from './lib/scoring.js';
 import { renderDescribeImageSvg } from './lib/chart-renderer.js';
-import { PteAudioEngine } from './lib/audio-engine.js';
+import { getSpeechSupportInfo, isMobileDevice, PteAudioEngine } from './lib/audio-engine.js';
 import {
   exportAppStateJson,
   importAppStateJson,
@@ -36,7 +38,11 @@ import {
   saveAppState,
   toggleQuestionBookmark
 } from './lib/storage.js';
-import { checkServerGeminiStatus, requestGeminiReview } from './lib/gemini-client.js';
+import {
+  checkServerGeminiStatus,
+  requestGeminiReview,
+  requestGeminiTranscription
+} from './lib/gemini-client.js';
 
 const ALL_BANK_QUESTIONS = [
   ...SPEAKING_QUESTIONS,
@@ -54,6 +60,7 @@ const uiState = {
   appData: loadAppState(),
   currentView: 'beranda',
   activePlanWeek: 1,
+  priorityExpanded: false,
   activeTaskCode: 'RA',
   activeQuestionId: 'ra-01',
   difficultyFilter: 'all',
@@ -64,10 +71,15 @@ const uiState = {
   timerIntervalId: null,
   timerSecondsLeft: 0,
   timerPhase: 'idle', // idle | prep | record | work
+  audioProgressTimerId: null,
   audioPlayedCount: 0,
   speakingStage: 'ready', // ready | prep | recording | recorded
+  speakingNotice: '',
   stopMicFn: null,
+  _stopSpeakingRecFn: null,
   recordedPayload: null,
+  isSubmitting: false,
+  editorClipboard: '',
   selectedBankWord: null,
   activeDndSlot: null,
   draftAnswer: null,
@@ -75,6 +87,7 @@ const uiState = {
   geminiStatusText: '',
   geminiFeedback: '',
   geminiBusy: false,
+  geminiTranscribeBusy: false,
   serverGeminiAvailable: false,
   // Study center state
   materiTab: 'guides',
@@ -129,12 +142,28 @@ function clearActiveTimer() {
   }
 }
 
+function clearAudioProgressTimer() {
+  if (uiState.audioProgressTimerId) {
+    clearInterval(uiState.audioProgressTimerId);
+    uiState.audioProgressTimerId = null;
+  }
+}
+
+function getActiveMicCaptureMode() {
+  const m = uiState.appData?.micCaptureMode;
+  return m === 'stt-only' || m === 'both' || m === 'auto' ? m : 'auto';
+}
+
 function resetQuestionSession(question) {
   clearActiveTimer();
+  clearAudioProgressTimer();
   audioEngine.stopAll();
   uiState.stopMicFn = null;
+  uiState._stopSpeakingRecFn = null;
   uiState.recordedPayload = null;
   uiState.speakingStage = 'ready';
+  uiState.speakingNotice = '';
+  uiState.isSubmitting = false;
   uiState.audioPlayedCount = 0;
   uiState.selectedBankWord = null;
   uiState.activeDndSlot = null;
@@ -142,6 +171,7 @@ function resetQuestionSession(question) {
   uiState.geminiFeedback = '';
   uiState.geminiStatusText = '';
   uiState.geminiBusy = false;
+  uiState.geminiTranscribeBusy = false;
 
   const taskMeta = TASK_META_MAP.get(question.taskCode);
   uiState.timerSecondsLeft = taskMeta ? taskMeta.responseSeconds : 60;
@@ -176,9 +206,14 @@ function persistAppData(nextData) {
 function applyTheme(theme) {
   const safeTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.setAttribute('data-theme', safeTheme);
+  const nextLabel = safeTheme === 'dark' ? 'Light' : 'Dark';
   const label = document.getElementById('theme-icon-label');
   if (label) {
-    label.textContent = safeTheme === 'dark' ? 'Light' : 'Dark';
+    label.textContent = nextLabel;
+  }
+  const mobileThemeBtn = document.getElementById('mobile-theme-toggle');
+  if (mobileThemeBtn) {
+    mobileThemeBtn.textContent = `Ganti Tema (${nextLabel})`;
   }
 }
 
@@ -250,6 +285,9 @@ function renderCurrentView() {
   const container = document.getElementById('view-container');
   if (!container) return;
 
+  const isMockActive = uiState.currentView === 'simulasi' && Boolean(uiState.mockSession);
+  document.body.classList.toggle('is-exam-fullscreen', isMockActive);
+
   if (uiState.currentView === 'beranda') {
     renderDashboardView(container);
   } else if (uiState.currentView === 'latihan') {
@@ -260,6 +298,31 @@ function renderCurrentView() {
     renderStudyCenterView(container);
   } else if (uiState.currentView === 'catatan') {
     renderMistakeBookView(container);
+  }
+
+  if (uiState.mockSession && uiState.currentView !== 'simulasi') {
+    const sess = uiState.mockSession;
+    const banner = document.createElement('div');
+    banner.className = 'resume-mock-banner';
+    banner.innerHTML = `
+      <div>
+        <strong>Simulasi Terjeda (${escapeHtml(sess.mode.toUpperCase())})</strong>
+        <span class="helper-text" style="margin-left:8px;">Soal ${sess.index + 1} dari ${sess.queue.length}</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="banner-resume-mock" class="btn btn-primary btn-sm">Lanjutkan Simulasi</button>
+        <button type="button" id="banner-abort-mock" class="cbt-btn-subtle">Batalkan</button>
+      </div>
+    `;
+    container.prepend(banner);
+    banner.querySelector('#banner-resume-mock')?.addEventListener('click', () => switchView('simulasi'));
+    banner.querySelector('#banner-abort-mock')?.addEventListener('click', () => {
+      clearActiveTimer();
+      clearAudioProgressTimer();
+      audioEngine.stopAll();
+      uiState.mockSession = null;
+      renderCurrentView();
+    });
   }
 }
 
@@ -276,31 +339,43 @@ function renderDashboardView(container) {
   const activeWeekObj = WHV_30DAY_PLAN.find((w) => w.week === uiState.activePlanWeek) || WHV_30DAY_PLAN[0];
 
   const skillCardsHtml = [
-    { key: 'speaking', label: 'Speaking', hint: 'RA, RS, DI, RL, SGD, RTS' },
-    { key: 'writing', label: 'Writing', hint: 'SWT, WE, SST, WFD' },
-    { key: 'reading', label: 'Reading', hint: 'FIB-DD, FIB-DND, RO, HIW, SWT' },
-    { key: 'listening', label: 'Listening', hint: 'RS, WFD, FIB-L, HIW, SST, SGD' }
+    { key: 'speaking', label: 'Speaking', hint: 'RA, RS, DI, RL, SGD, RTS', firstTask: 'RA' },
+    { key: 'writing', label: 'Writing', hint: 'SWT, WE, SST, WFD', firstTask: 'SWT' },
+    { key: 'reading', label: 'Reading', hint: 'FIB-DD, FIB-DND, RO, HIW, SWT', firstTask: 'FIB-DD' },
+    { key: 'listening', label: 'Listening', hint: 'RS, WFD, FIB-L, HIW, SST, SGD', firstTask: 'WFD' }
   ]
     .map((sk) => {
       const val = report.skills[sk.key];
       const pct = val !== null ? Math.round(((val - 10) / 80) * 100) : 0;
       const whvPct = Math.round(((Math.max(10, Math.min(90, data.whvMinScore)) - 10) / 80) * 100);
       const targetPct = Math.round(((Math.max(10, Math.min(90, data.targetScore)) - 10) / 80) * 100);
+      if (val === null) {
+        return `
+          <article class="skill-card">
+            <div class="audio-controls-row">
+              <h3>${sk.label}</h3>
+            </div>
+            <div class="empty-action-row">
+              <p class="helper-text">Belum ada soal ${sk.label} yang dinilai pada progres saat ini.</p>
+              <button type="button" class="btn btn-outline btn-sm" data-jump-task="${sk.firstTask}">Mulai ${sk.firstTask}</button>
+            </div>
+            <p class="muted-note">${sk.hint}</p>
+          </article>
+        `;
+      }
       const statusTag =
-        val === null
-          ? '<span class="tag tag-navy">Belum ada data</span>'
-          : val >= data.targetScore
-            ? `<span class="tag tag-ok">Mencapai target ${data.targetScore}</span>`
-            : val >= data.whvMinScore
-              ? `<span class="tag tag-teal">Di atas batas WHV ${data.whvMinScore}</span>`
-              : `<span class="tag tag-err">Di bawah batas ${data.whvMinScore}</span>`;
+        val >= data.targetScore
+          ? `<span class="tag tag-ok">Mencapai target ${data.targetScore}</span>`
+          : val >= data.whvMinScore
+            ? `<span class="tag tag-teal">Di atas batas WHV ${data.whvMinScore}</span>`
+            : `<span class="tag tag-err">Di bawah batas ${data.whvMinScore}</span>`;
       return `
         <article class="skill-card">
           <div class="audio-controls-row">
             <h3>${sk.label}</h3>
             ${statusTag}
           </div>
-          <div class="skill-score-num">${val !== null ? `${val} / 90` : '--'}</div>
+          <div class="skill-score-num">${val} / 90</div>
           <div class="bar-track" aria-hidden="true">
             <div class="bar-fill" style="width: ${pct}%"></div>
             <span class="bar-marker-whv" style="left: ${whvPct}%" title="Min WHV ${data.whvMinScore}"></span>
@@ -312,17 +387,25 @@ function renderDashboardView(container) {
     })
     .join('');
 
+  const visiblePriorityTasks = uiState.priorityExpanded ? highImpactTasks : highImpactTasks.slice(0, 5);
+  const overallLabelText =
+    report.overall === null
+      ? 'Estimasi Skor Saat Ini'
+      : report.isPartialEstimate
+        ? `Estimasi Parsial (${report.coveragePercent}% cakupan)`
+        : `Estimasi Skor (${report.coveragePercent}% cakupan)`;
+
   container.innerHTML = `
     <section class="hero-band">
       <div class="hero-copy">
         <h1>PTE Engine: Belajar PTE Academic</h1>
         <p class="helper-text">
           Disusun mengikuti format PTE Academic edisi 2025 (proyek belajar independen, tidak berafiliasi dengan Pearson) untuk persiapan 30 hari menuju target pribadi <strong>${data.targetScore}+</strong> (aman di atas batas minimal WHV <strong>${data.whvMinScore}</strong>).
-          Mencakup seluruh 23 tipe soal termasuk tipe baru <strong>Summarize Group Discussion</strong> dan <strong>Respond to a Situation</strong>.
+          Mencakup seluruh 23 tipe soal: 22 tipe dinilai ditambah Personal Introduction (tidak dinilai).
         </p>
         <div class="hero-actions">
           <button type="button" id="dash-start-ra" class="btn btn-primary">Mulai Latihan Read Aloud</button>
-          <button type="button" id="dash-open-materi" class="btn btn-navy">Buka Pusat Materi</button>
+          <button type="button" id="dash-open-materi" class="btn btn-outline">Buka Pusat Materi</button>
           <button type="button" id="dash-open-mock" class="btn btn-outline">Simulasi Mini Mock</button>
         </div>
       </div>
@@ -330,18 +413,22 @@ function renderDashboardView(container) {
       <aside class="target-box" aria-label="Ringkasan Target Skor dan Jadwal">
         <div class="target-metrics-row">
           <div class="metric-pair">
-            <span class="metric-label">Estimasi Skor Saat Ini</span>
+            <span class="metric-label">${escapeHtml(overallLabelText)}</span>
             <span class="metric-big">${report.overall !== null ? report.overall : '--'}</span>
-            <span class="muted-note">${
+            ${
               report.overall !== null
-                ? `CEFR ${report.cefr.code} (${report.totalAttempted} soal dikerjakan)`
-                : 'Kerjakan minimal 1 soal untuk mulai menghitung'
-            }</span>
+                ? `<span class="muted-note">
+                    ${report.isPartialEstimate ? '<span class="tag tag-amber">Estimasi Parsial &lt; 70%</span> ' : ''}
+                    CEFR ${report.cefr.code} (${report.totalAttemptedScored ?? report.totalAttempted} soal dinilai)
+                  </span>`
+                : `<span class="muted-note">Kerjakan minimal 1 soal dinilai untuk mulai menghitung estimasi bobot Pearson.</span>
+                   <button type="button" id="dash-empty-action" class="btn btn-outline btn-sm" style="margin-top:6px;align-self:flex-start;">Mulai Soal Pertama</button>`
+            }
           </div>
           <div class="metric-pair">
             <span class="metric-label">Target Pribadi / WHV Min</span>
             <span class="metric-big">${data.targetScore} <small style="font-size:0.9rem;color:var(--text-muted)">/ min ${data.whvMinScore}</small></span>
-            <span class="muted-note">Setara ${targetCefr.code} | ${daysLeft >= 0 ? `${daysLeft} hari menuju tes` : 'Jadwal tes terlewat'}</span>
+            <span class="muted-note">CEFR ${targetCefr.code} | ${daysLeft >= 0 ? `${daysLeft} hari menuju tes` : 'Jadwal tes terlewat'}</span>
           </div>
         </div>
         <div>
@@ -362,17 +449,15 @@ function renderDashboardView(container) {
 
     <section class="dashboard-split">
       <div class="card">
-        <h2>Prioritas Skor 40+ &amp; Tipe Baru 2025</h2>
+        <h2>Prioritas Bobot Tinggi &amp; Tipe Baru 2025</h2>
         <p class="helper-text">
-          Fokuskan 70% waktumu di tipe berimpact tinggi berikut agar skor aman jauh di atas batas WHV ${data.whvMinScore}.
+          Fokuskan latihan pada tipe dengan kontribusi bobot tertinggi berikut agar estimasi aman di atas batas WHV ${data.whvMinScore}.
         </p>
         <div class="priority-list">
-          ${highImpactTasks
+          ${visiblePriorityTasks
             .map((t) => {
               const count = getQuestionsByTask(t.code).length;
-              const badge = t.isNew2025
-                ? '<span class="tag tag-amber">Baru 2025</span>'
-                : '<span class="tag tag-teal">High Impact</span>';
+              const statusText = t.isNew2025 ? '<span class="tag tag-amber">Baru 2025</span>' : '';
               return `
                 <button type="button" class="priority-item" data-jump-task="${t.code}">
                   <div>
@@ -380,17 +465,24 @@ function renderDashboardView(container) {
                     <div class="muted-note">${escapeHtml(t.whvTipId)}</div>
                   </div>
                   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">
-                    ${badge}
-                    <span class="muted-note">${count} soal</span>
+                    ${statusText}
+                    <span class="priority-meta-inline">${count} soal</span>
                   </div>
                 </button>
               `;
             })
             .join('')}
         </div>
+        ${
+          highImpactTasks.length > 5
+            ? `<button type="button" id="dash-toggle-priority" class="btn btn-outline btn-sm" style="margin-top:12px;">
+                ${uiState.priorityExpanded ? 'Ringkas (5 teratas)' : `Tampilkan semua (${highImpactTasks.length})`}
+              </button>`
+            : ''
+        }
       </div>
 
-      <div class="card">
+      <div class="card dashboard-roadmap-card">
         <div class="audio-controls-row">
           <div>
             <h2>Roadmap Belajar 30 Hari (Target ${data.targetScore}+)</h2>
@@ -436,9 +528,19 @@ function renderDashboardView(container) {
         </div>
       </div>
     </section>
+
+    <aside class="disclaimer-box" aria-label="Catatan estimasi skor">
+      ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
+      <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
+    </aside>
   `;
 
   container.querySelector('#dash-start-ra')?.addEventListener('click', () => switchView('latihan', { taskCode: 'RA' }));
+  container.querySelector('#dash-empty-action')?.addEventListener('click', () => switchView('latihan', { taskCode: 'RA' }));
+  container.querySelector('#dash-toggle-priority')?.addEventListener('click', () => {
+    uiState.priorityExpanded = !uiState.priorityExpanded;
+    renderDashboardView(container);
+  });
   container.querySelector('#dash-open-materi')?.addEventListener('click', () => switchView('materi'));
   container.querySelector('#dash-open-mock')?.addEventListener('click', () => switchView('simulasi'));
 
@@ -654,73 +756,102 @@ function renderPracticeView(container) {
 /* ============================================================================
  * SHARED EXAM SIMULATOR CARD (USED BY PRACTICE & MOCK TEST)
  * ============================================================================ */
-function renderExamCard(mountEl, question, { isMock = false } = {}) {
+function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, totalItems = null } = {}) {
   const taskMeta = TASK_META_MAP.get(question.taskCode);
   const strict = isMock || uiState.appData.examStrictMode;
   const isSpeaking = taskMeta.section === 'speaking';
   const isWriting = taskMeta.section === 'writing' || taskMeta.code === 'SST';
+  const partLabel =
+    taskMeta.section === 'speaking'
+      ? 'Part 1: Speaking'
+      : taskMeta.section === 'writing'
+        ? 'Part 1: Writing'
+        : taskMeta.section === 'reading'
+          ? 'Part 2: Reading'
+          : 'Part 3: Listening';
+  const itemCounterText =
+    isMock && typeof itemIndex === 'number' && typeof totalItems === 'number'
+      ? `Item ${itemIndex + 1} of ${totalItems}`
+      : `${taskMeta.code} | ${question.id.toUpperCase()}`;
 
   mountEl.innerHTML = `
     <article class="exam-surface">
-      <div class="exam-bar">
-        <span class="exam-bar-title">${escapeHtml(taskMeta.name)} | ${escapeHtml(question.title)}</span>
-        <div class="exam-bar-controls">
-          <button type="button" id="sim-toggle-scratchpad" class="btn btn-outline btn-sm">
-            ${uiState.scratchpadOpen ? 'Tutup Catatan' : 'Whiteboard Catatan'}
-          </button>
-          <button type="button" id="sim-start-timer" class="btn btn-outline btn-sm">
-            ${uiState.timerIntervalId ? 'Reset Timer' : 'Mulai Timer'}
-          </button>
-          <span id="sim-timer-display" class="timer-pill ${uiState.timerSecondsLeft <= 10 && uiState.timerIntervalId ? 'is-urgent' : ''}">
-            ${formatClock(uiState.timerSecondsLeft)}
-          </span>
+      <div class="cbt-topbar">
+        <span class="cbt-topbar-title">PTE Engine | ${escapeHtml(taskMeta.name)}</span>
+        <div class="cbt-topbar-meta">
+          <div class="cbt-clock-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <polyline points="12 6 12 12 16 14" />
+            </svg>
+            <span>Time Remaining</span>
+            <span id="sim-timer-display" class="timer-pill ${uiState.timerSecondsLeft <= 10 && uiState.timerIntervalId ? 'is-urgent' : ''}">
+              ${formatClock(uiState.timerSecondsLeft)}
+            </span>
+          </div>
+          <span class="cbt-item-counter">${escapeHtml(itemCounterText)}</span>
         </div>
       </div>
 
-      <div class="exam-body">
-        ${
-          uiState.scratchpadOpen
-            ? `
-          <div class="scratchpad-box">
-            <label for="sim-scratchpad-input" class="field-label">Erasable Whiteboard (Catatan Cepat)</label>
-            <textarea id="sim-scratchpad-input" rows="3" class="textarea-field" placeholder="Tulis singkatan atau kata kunci selama mendengar/membaca...">${escapeHtml(uiState.scratchpadText)}</textarea>
-          </div>
-        `
-            : ''
-        }
+      <div class="cbt-subbar">
+        <span class="cbt-subbar-part">${escapeHtml(partLabel)} | ${escapeHtml(question.title)}</span>
+        <div class="exam-bar-controls">
+          <button
+            type="button"
+            id="sim-toggle-scratchpad"
+            class="cbt-btn-subtle"
+            aria-expanded="${uiState.scratchpadOpen}"
+          >
+            ${uiState.scratchpadOpen ? 'Close Noteboard' : 'Erasable Noteboard'}
+          </button>
+          <button type="button" id="sim-start-timer" class="cbt-btn-subtle">
+            ${uiState.timerIntervalId ? 'Reset Timer' : 'Start Timer'}
+          </button>
+        </div>
+      </div>
+
+      <div class="cbt-canvas">
+        <div id="sim-scratchpad-wrap" class="scratchpad-box" ${uiState.scratchpadOpen ? '' : 'hidden'}>
+          <label for="sim-scratchpad-input" class="field-label">Erasable Noteboard (Catatan Cepat)</label>
+          <textarea id="sim-scratchpad-input" rows="3" class="textarea-field" placeholder="Tulis singkatan atau kata kunci selama mendengar/membaca...">${escapeHtml(uiState.scratchpadText)}</textarea>
+        </div>
 
         <div id="sim-task-body"></div>
 
-        <div class="audio-controls-row">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${
-              !isSpeaking
-                ? `<button type="button" id="sim-submit-answer" class="btn btn-primary">${
-                    isMock ? 'Simpan &amp; Lanjut' : 'Periksa &amp; Nilai'
-                  }</button>`
-                : ''
-            }
-            ${
-              !isMock
-                ? `<button type="button" id="sim-reset-answer" class="btn btn-outline">Ulangi Soal</button>`
-                : ''
-            }
-          </div>
+        ${!isMock && uiState.lastResult ? renderResultPanelHtml(question, taskMeta, uiState.lastResult) : ''}
+      </div>
+
+      <div class="cbt-bottombar">
+        <div class="cbt-bottom-actions">
+          ${
+            isMock
+              ? `<button type="button" id="cbt-save-exit" class="cbt-btn-subtle">Save &amp; Exit</button>`
+              : `<button type="button" id="sim-reset-answer" class="cbt-btn-subtle">Ulangi Soal</button>`
+          }
+        </div>
+        <div class="cbt-bottom-actions">
+          <button type="button" id="cbt-primary-submit" class="btn btn-primary" ${uiState.isSubmitting ? 'disabled' : ''}>
+            ${isMock ? 'Next &rarr;' : isSpeaking ? 'Check Score' : 'Check Answer'}
+          </button>
           ${
             !isMock
-              ? `<button type="button" id="sim-next-question" class="btn btn-navy">Soal Berikutnya</button>`
+              ? `<button type="button" id="sim-next-question" class="btn btn-navy">Next Question &rarr;</button>`
               : ''
           }
         </div>
-
-        ${!isMock && uiState.lastResult ? renderResultPanelHtml(question, taskMeta, uiState.lastResult) : ''}
       </div>
     </article>
   `;
 
-  mountEl.querySelector('#sim-toggle-scratchpad')?.addEventListener('click', () => {
+  mountEl.querySelector('#sim-toggle-scratchpad')?.addEventListener('click', (ev) => {
     uiState.scratchpadOpen = !uiState.scratchpadOpen;
-    renderExamCard(mountEl, question, { isMock });
+    const wrap = mountEl.querySelector('#sim-scratchpad-wrap');
+    if (wrap) wrap.hidden = !uiState.scratchpadOpen;
+    ev.currentTarget.textContent = uiState.scratchpadOpen ? 'Close Noteboard' : 'Erasable Noteboard';
+    ev.currentTarget.setAttribute('aria-expanded', String(uiState.scratchpadOpen));
+    if (uiState.scratchpadOpen) {
+      mountEl.querySelector('#sim-scratchpad-input')?.focus();
+    }
   });
 
   mountEl.querySelector('#sim-scratchpad-input')?.addEventListener('input', (ev) => {
@@ -736,6 +867,15 @@ function renderExamCard(mountEl, question, { isMock = false } = {}) {
   mountEl.querySelector('#sim-reset-answer')?.addEventListener('click', () => {
     resetQuestionSession(question);
     renderExamCard(mountEl, question, { isMock: false });
+  });
+
+  mountEl.querySelector('#cbt-save-exit')?.addEventListener('click', () => {
+    clearActiveTimer();
+    clearAudioProgressTimer();
+    audioEngine.stopAll();
+    uiState.mockSession = null;
+    document.body.classList.remove('is-exam-fullscreen');
+    renderSimulationView(document.getElementById('view-container'));
   });
 
   mountEl.querySelector('#sim-next-question')?.addEventListener('click', () => {
@@ -759,25 +899,65 @@ function renderExamCard(mountEl, question, { isMock = false } = {}) {
     renderListeningTaskBody(bodyMount, mountEl, question, taskMeta, { strict });
   }
 
-  mountEl.querySelector('#sim-submit-answer')?.addEventListener('click', () => {
-    if (isWriting) {
-      const result = scoreWritingQuestion(question, uiState.draftAnswer);
-      handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
-    } else {
-      const result = evaluateObjectiveDraft(question, uiState.draftAnswer);
-      handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
+  mountEl.querySelector('#cbt-primary-submit')?.addEventListener('click', async () => {
+    if (uiState.isSubmitting) return;
+    uiState.isSubmitting = true;
+    const submitBtn = mountEl.querySelector('#cbt-primary-submit');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+      if (isSpeaking) {
+        if (uiState.speakingStage === 'recording' && typeof uiState._stopSpeakingRecFn === 'function') {
+          await uiState._stopSpeakingRecFn();
+        }
+        const selfValRaw = mountEl.querySelector('#sp-self-check')?.value || '';
+        const selfCheckScore = selfValRaw ? Number(selfValRaw) : null;
+        const textVal = String(
+          uiState.draftAnswer || mountEl.querySelector('#sp-transcript-input')?.value || ''
+        ).trim();
+        const basePayload = uiState.recordedPayload || {
+          durationSec: 15,
+          pauseCount: 0,
+          longestPauseMs: 0,
+          activeSpeechMs: textVal ? 6000 : 0,
+          avgConfidence: 0.8
+        };
+        const result = scoreSpeakingQuestion(question, {
+          ...basePayload,
+          transcript: textVal,
+          selfCheckScore
+        });
+        handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
+      } else if (isWriting) {
+        const liveVal = mountEl.querySelector('#wr-textarea')?.value;
+        if (typeof liveVal === 'string') uiState.draftAnswer = liveVal;
+        const result = scoreWritingQuestion(question, uiState.draftAnswer);
+        handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
+      } else {
+        const result = evaluateObjectiveDraft(question, uiState.draftAnswer);
+        handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
+      }
+    } finally {
+      uiState.isSubmitting = false;
     }
   });
+
+  if (isMock && !isSpeaking && !uiState.timerIntervalId) {
+    startCountdownTimer(mountEl);
+  }
 
   if (!isMock && uiState.lastResult) {
     wireResultPanelHandlers(mountEl, question, taskMeta, uiState.lastResult);
   }
 }
 
-function startCountdownTimer(mountEl, onExpire = null) {
+function startCountdownTimer(mountEl, onExpire = null, onTick = null) {
   clearActiveTimer();
   const pill = mountEl.querySelector('#sim-timer-display');
   if (pill) pill.textContent = formatClock(uiState.timerSecondsLeft);
+  const timerBtn = mountEl.querySelector('#sim-start-timer');
+  if (timerBtn) timerBtn.textContent = 'Reset Timer';
+  if (onTick) onTick(uiState.timerSecondsLeft);
 
   uiState.timerIntervalId = setInterval(() => {
     uiState.timerSecondsLeft -= 1;
@@ -786,6 +966,7 @@ function startCountdownTimer(mountEl, onExpire = null) {
       el.textContent = formatClock(uiState.timerSecondsLeft);
       el.classList.toggle('is-urgent', uiState.timerSecondsLeft <= 10);
     }
+    if (onTick) onTick(uiState.timerSecondsLeft);
     if (uiState.timerSecondsLeft <= 0) {
       clearActiveTimer();
       if (onExpire) onExpire();
@@ -795,6 +976,7 @@ function startCountdownTimer(mountEl, onExpire = null) {
 
 function handleScoredSubmission(mountEl, question, taskMeta, gseScore, resultObj, { isMock = false } = {}) {
   clearActiveTimer();
+  clearAudioProgressTimer();
   audioEngine.stopAll();
 
   const updated = recordQuestionAttempt(uiState.appData, question.id, question.taskCode, gseScore, resultObj);
@@ -814,6 +996,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
   const hasAudioStimulus = ['RS', 'RL', 'ASQ', 'SGD', 'RTS'].includes(question.taskCode);
   const canReplay = !strict || uiState.audioPlayedCount === 0;
   const payload = uiState.recordedPayload;
+  const speechInfo = getSpeechSupportInfo();
 
   let stimulusHtml = '';
   if (question.taskCode === 'PI' || question.taskCode === 'RA') {
@@ -901,83 +1084,195 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     `;
   }
 
-  bodyEl.innerHTML = `
-    ${stimulusHtml}
+  const recorderBoxHtml = `
+    <div class="pte-status-box">
+      <div class="pte-status-header">
+        <span>Audio Recorder</span>
+        <span id="sp-status-sub" class="muted-note" style="font-family:var(--font-mono);">
+          ${
+            uiState.speakingStage === 'recording'
+              ? 'Recording'
+              : uiState.speakingStage === 'recorded'
+                ? 'Completed'
+                : uiState.speakingStage === 'prep'
+                  ? `Beginning in ${uiState.timerSecondsLeft}s`
+                  : 'Ready'
+          }
+        </span>
+      </div>
 
-    <div class="audio-status-box">
-      <div class="audio-controls-row">
+      <div class="pte-status-row">
         <div class="recording-indicator">
           <span class="rec-dot ${uiState.speakingStage === 'recording' ? 'is-live' : ''}"></span>
           <span id="sp-rec-status">${
             uiState.speakingStage === 'recording'
-              ? 'Sedang Merekam... Bicara dengan jelas'
+              ? 'Current Status: Recording...'
               : uiState.speakingStage === 'recorded'
-                ? 'Rekaman Selesai'
-                : 'Status Mikrofon: Siap Merekam'
+                ? 'Current Status: Completed'
+                : uiState.speakingStage === 'prep'
+                  ? 'Current Status: Preparing...'
+                  : 'Current Status: Ready to Record'
           }</span>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" id="sp-btn-prep" class="btn btn-outline btn-sm" ${
-            uiState.speakingStage === 'recording' ? 'disabled' : ''
-          }>Mulai Persiapan (${taskMeta.prepSeconds}d)</button>
-          <button type="button" id="sp-btn-record" class="btn btn-primary btn-sm" ${
-            uiState.speakingStage === 'recording' ? 'disabled' : ''
-          }>Rekam Sekarang</button>
-          <button type="button" id="sp-btn-stop" class="btn btn-navy btn-sm" ${
-            uiState.speakingStage !== 'recording' ? 'disabled' : ''
-          }>Selesai Rekam</button>
         </div>
       </div>
 
-      <div class="meter-wrap" aria-label="Level suara rekaman">
+      <div class="pte-progress-track" aria-label="Progres fase rekam">
+        <div id="sp-rec-progress" class="pte-progress-fill" style="width:${
+          uiState.speakingStage === 'recorded' ? 100 : 0
+        }%"></div>
+      </div>
+
+      <div class="meter-wrap" aria-label="Level suara mikrofon">
         <div id="sp-meter-bar" class="meter-fill"></div>
       </div>
 
-      <p id="sp-mic-error" class="muted-note" aria-live="polite"></p>
-
-      ${
-        payload?.blobUrl
-          ? `
-        <div>
-          <label class="field-label">Putar ulang rekamanmu:</label>
-          <audio src="${payload.blobUrl}" controls style="width:100%;max-width:460px;"></audio>
+      <div class="speaking-flow-bar">
+        <div class="speaking-primary-flow" role="group" aria-label="Alur berurutan Speaking">
+          <button type="button" id="sp-btn-prep" class="btn btn-outline btn-sm" ${
+            uiState.speakingStage === 'recording' ? 'disabled' : ''
+          }>1. Prep (${taskMeta.prepSeconds}s)</button>
+          <button type="button" id="sp-btn-record" class="btn btn-primary btn-sm" ${
+            uiState.speakingStage === 'recording' ? 'disabled' : ''
+          }>2. Rekam</button>
+          <button type="button" id="sp-btn-stop" class="btn btn-navy btn-sm" ${
+            uiState.speakingStage !== 'recording' ? 'disabled' : ''
+          }>3. Selesai Rekam</button>
         </div>
-      `
-          : ''
-      }
-
-      <div>
-        <label for="sp-transcript-input" class="field-label">
-          Transkrip Suara (Otomatis via browser atau ketik/koreksi manual):
-        </label>
-        <textarea
-          id="sp-transcript-input"
-          rows="3"
-          class="textarea-field"
-          placeholder="Saat merekam di Chrome/Edge transkrip muncul otomatis di sini. Kamu juga bisa mengetik atau mengedit hasilnya sebelum dinilai."
-        >${escapeHtml(typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : payload?.transcript || '')}</textarea>
       </div>
 
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-          <label for="sp-self-check" class="muted-note">Estimasi mandiri (jika mic/STT mati):</label>
-          <select id="sp-self-check" class="inline-select" style="margin:0;">
-            <option value="">Otomatis dari suara/transkrip</option>
-            <option value="85">Lancar &amp; Lengkap (~78 GSE)</option>
-            <option value="65">Cukup Baik (~62 GSE)</option>
-            <option value="45">Ada Jeda / Kurang Lengkap (~46 GSE)</option>
-          </select>
-        </div>
-        <button type="button" id="sp-btn-score" class="btn btn-primary">${
-          isMock ? 'Simpan &amp; Lanjut' : 'Hitung Skor Speaking'
-        }</button>
+      <div class="mic-mode-row speaking-secondary-tools">
+        <label for="sp-capture-mode" class="muted-note" style="font-size:0.82rem;">Mode Mic:</label>
+        <select id="sp-capture-mode" class="inline-select mic-mode-select" ${
+          uiState.speakingStage === 'recording' ? 'disabled' : ''
+        }>
+          <option value="auto" ${getActiveMicCaptureMode() === 'auto' ? 'selected' : ''}>Otomatis (${
+            isMobileDevice() ? 'HP: Transkrip Langsung' : 'PC: Audio + Transkrip'
+          })</option>
+          <option value="stt-only" ${getActiveMicCaptureMode() === 'stt-only' ? 'selected' : ''}>Transkrip Langsung (Anti Konflik Mic)</option>
+          <option value="both" ${getActiveMicCaptureMode() === 'both' ? 'selected' : ''}>Rekam Audio + Transkrip (PC)</option>
+        </select>
       </div>
+
+      <p id="sp-mic-error" class="muted-note" aria-live="polite">${escapeHtml(uiState.speakingNotice || '')}</p>
     </div>
   `;
 
+  const speechBannerHtml = !speechInfo.supported
+    ? `<div class="stt-warning-banner" role="status">
+        <strong>Info Transkrip Otomatis:</strong> ${escapeHtml(speechInfo.reasonId)}
+        Rekaman suara tetap bisa diputar ulang bila perangkat mendukung, sedangkan penilaian di browser ini memakai kotak <strong>Transkrip Manual</strong> di bawah atau slider <strong>Self-Check 0-5</strong>.
+      </div>`
+    : '';
+
+  const playbackHtml = payload?.blobUrl
+    ? `<div style="display:flex;flex-direction:column;gap:8px;">
+        <label class="field-label">Putar ulang rekamanmu:</label>
+        <audio src="${payload.blobUrl}" controls style="width:100%;max-width:460px;"></audio>
+        ${
+          uiState.serverGeminiAvailable && payload.blob
+            ? `<div class="gemini-transcribe-row">
+                <button type="button" id="sp-btn-gemini-transcribe" class="btn btn-outline btn-sm" ${
+                  uiState.geminiTranscribeBusy ? 'disabled' : ''
+                }>
+                  ${uiState.geminiTranscribeBusy ? 'Mentranskrip via Gemini...' : 'Transkrip via Gemini (Server Lokal)'}
+                </button>
+                <span class="muted-note">Mengirim audio rekaman ke bridge lokal server.js.</span>
+              </div>`
+            : ''
+        }
+      </div>`
+    : '';
+
+  const speakingExtrasHtml = `
+    ${speechBannerHtml}
+    ${playbackHtml}
+    <div>
+      <label for="sp-transcript-input" class="field-label">
+        ${
+          speechInfo.supported
+            ? 'Transkrip Suara (Otomatis via Chrome/Edge atau edit manual sebelum dinilai):'
+            : 'Transkrip Jawaban Manual (wajib diisi jika memakai penilaian berbasis teks, atau gunakan Self-Check 0-5):'
+        }
+      </label>
+      <textarea
+        id="sp-transcript-input"
+        rows="3"
+        class="textarea-field"
+        placeholder="${
+          speechInfo.supported
+            ? 'Saat merekam di Chrome/Edge desktop online, transkrip muncul di sini. Kamu juga bisa mengetik atau mengedit teksnya.'
+            : 'Browser ini tidak mendukung transkrip otomatis live. Ketik apa yang kamu ucapkan di sini atau pilih Self-Check 0-5 di bawah.'
+        }"
+      >${escapeHtml(typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : payload?.transcript || '')}</textarea>
+    </div>
+
+    <div class="speaking-secondary-tools">
+      <label for="sp-self-check" class="muted-note">Self-Check 0-5 (fallback jika mic/STT tidak tersedia):</label>
+      <select id="sp-self-check" class="inline-select" style="margin:0;">
+        <option value="">Otomatis dari suara &amp; transkrip</option>
+        <option value="5">5 / 5 - Sangat lancar, jelas, dan lengkap</option>
+        <option value="4">4 / 5 - Lancar, jeda minimal</option>
+        <option value="3">3 / 5 - Cukup jelas, ada beberapa jeda</option>
+        <option value="2">2 / 5 - Terputus-putus atau kurang lengkap</option>
+        <option value="1">1 / 5 - Sangat terbata / isi minimal</option>
+        <option value="0">0 / 5 - Tidak menjawab / tidak relevan</option>
+      </select>
+    </div>
+  `;
+
+  if (question.taskCode === 'DI') {
+    bodyEl.innerHTML = `
+      <div class="exam-instruction">
+        Amati grafik/diagram di kiri selama ${taskMeta.prepSeconds} detik, lalu jelaskan poin-poin utamanya dalam ${taskMeta.responseSeconds} detik.
+      </div>
+      <div class="pte-di-split">
+        <div class="di-chart-wrap">${renderDescribeImageSvg(question.chartSpec)}</div>
+        ${recorderBoxHtml}
+      </div>
+      ${speakingExtrasHtml}
+    `;
+  } else {
+    bodyEl.innerHTML = `
+      ${stimulusHtml}
+      ${recorderBoxHtml}
+      ${speakingExtrasHtml}
+    `;
+  }
+
+  const examRenderOpts = {
+    isMock,
+    itemIndex: isMock && uiState.mockSession ? uiState.mockSession.index : null,
+    totalItems: isMock && uiState.mockSession ? uiState.mockSession.queue.length : null
+  };
+
   bodyEl.querySelector('#sp-toggle-sense')?.addEventListener('click', () => {
     uiState.senseGroupPreview = !uiState.senseGroupPreview;
-    renderExamCard(mountEl, question, { isMock });
+    renderExamCard(mountEl, question, examRenderOpts);
+  });
+
+  bodyEl.querySelector('#sp-capture-mode')?.addEventListener('change', (ev) => {
+    persistAppData({ ...uiState.appData, micCaptureMode: ev.target.value });
+  });
+
+  bodyEl.querySelector('#sp-btn-gemini-transcribe')?.addEventListener('click', async () => {
+    if (!payload?.blob || uiState.geminiTranscribeBusy) return;
+    uiState.geminiTranscribeBusy = true;
+    uiState.speakingNotice = 'Mengirim audio ke bridge lokal server.js untuk ditranskrip...';
+    renderExamCard(mountEl, question, examRenderOpts);
+    const trRes = await requestGeminiTranscription({
+      blob: payload.blob,
+      model: uiState.appData.geminiModel,
+      serverProxyAvailable: uiState.serverGeminiAvailable
+    });
+    uiState.geminiTranscribeBusy = false;
+    if (trRes.ok && trRes.transcript) {
+      uiState.draftAnswer = trRes.transcript;
+      if (uiState.recordedPayload) uiState.recordedPayload.transcript = trRes.transcript;
+      uiState.speakingNotice = 'Transkrip via Gemini selesai. Kamu bisa mengedit teksnya sebelum klik Hitung Skor.';
+    } else {
+      uiState.speakingNotice = trRes.error || 'Gagal mentranskrip audio lewat Gemini lokal.';
+    }
+    renderExamCard(mountEl, question, examRenderOpts);
   });
 
   bodyEl.querySelector('#sp-listen-model')?.addEventListener('click', () => {
@@ -993,11 +1288,24 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     const errEl = bodyEl.querySelector('#sp-mic-error');
     if (errEl) errEl.textContent = '';
     clearActiveTimer();
+    const support = getSpeechSupportInfo();
 
     try {
       uiState.speakingStage = 'recording';
+      uiState.speakingNotice = support.supported
+        ? ''
+        : `${support.reasonId} Rekaman audio berjalan; isi transkrip manual atau pilih Self-Check 0-5 setelah selesai.`;
+      uiState.draftAnswer = '';
+      uiState.recordedPayload = null;
       uiState.timerSecondsLeft = taskMeta.responseSeconds;
+      const speechLang = uiState.appData.audioAccent === 'auto' ? 'en-US' : uiState.appData.audioAccent;
       const stopFn = await audioEngine.startRecording({
+        lang: speechLang,
+        mode: getActiveMicCaptureMode(),
+        onStatus: (statusMsg) => {
+          const stEl = mountEl.querySelector('#sp-rec-status');
+          if (stEl) stEl.textContent = statusMsg;
+        },
         onLevel: (pct) => {
           const bar = mountEl.querySelector('#sp-meter-bar');
           if (bar) bar.style.width = `${pct}%`;
@@ -1008,17 +1316,41 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
           if (box) box.value = liveText;
         },
         onError: (msg) => {
+          uiState.speakingNotice = msg;
           const liveErr = mountEl.querySelector('#sp-mic-error');
           if (liveErr) liveErr.textContent = msg;
+        },
+        onFallbackManual: (msg) => {
+          uiState.speakingNotice = msg;
+          const liveErr = mountEl.querySelector('#sp-mic-error');
+          if (liveErr) liveErr.textContent = msg;
+          const box = mountEl.querySelector('#sp-transcript-input');
+          if (box) box.focus();
         }
       });
       uiState.stopMicFn = stopFn;
-      renderExamCard(mountEl, question, { isMock });
-      startCountdownTimer(mountEl, () => stopRecFlow());
+      renderExamCard(mountEl, question, examRenderOpts);
+      if (!support.supported) {
+        mountEl.querySelector('#sp-transcript-input')?.focus();
+      }
+      startCountdownTimer(
+        mountEl,
+        () => stopRecFlow(),
+        (left) => {
+          const prog = mountEl.querySelector('#sp-rec-progress');
+          if (prog) {
+            const pct = Math.min(100, Math.round(((taskMeta.responseSeconds - left) / Math.max(1, taskMeta.responseSeconds)) * 100));
+            prog.style.width = `${pct}%`;
+          }
+        }
+      );
     } catch (err) {
       uiState.speakingStage = 'ready';
-      const el = bodyEl.querySelector('#sp-mic-error');
-      if (el) el.textContent = err.message || 'Mikrofon tidak dapat diakses.';
+      const baseErr = err.message || 'Mikrofon tidak dapat diakses.';
+      uiState.speakingNotice = `${baseErr} Gunakan kotak Transkrip Manual atau Self-Check 0-5 di bawah jika perangkat tidak memiliki mikrofon aktif.`;
+      const el = mountEl.querySelector('#sp-mic-error');
+      if (el) el.textContent = uiState.speakingNotice;
+      mountEl.querySelector('#sp-transcript-input')?.focus();
     }
   };
 
@@ -1027,24 +1359,65 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     if (!uiState.stopMicFn) return;
     const stopFn = uiState.stopMicFn;
     uiState.stopMicFn = null;
+    const statusEl = mountEl.querySelector('#sp-rec-status');
+    if (statusEl) statusEl.textContent = 'Current Status: Finalizing transcript...';
+    const stopBtn = mountEl.querySelector('#sp-btn-stop');
+    if (stopBtn) stopBtn.disabled = true;
+
     const res = await stopFn();
     uiState.recordedPayload = res;
-    if (res.transcript) uiState.draftAnswer = res.transcript;
+    if (res.transcript) {
+      uiState.draftAnswer = res.transcript;
+      uiState.speakingNotice =
+        res.captureMode === 'stt-only'
+          ? 'Transkrip suara berhasil ditangkap. Kamu dapat mengedit teksnya sebelum menghitung skor.'
+          : 'Rekaman dan transkrip suara berhasil ditangkap. Kamu dapat mengedit teks transkrip sebelum menilai.';
+    } else if (!uiState.draftAnswer) {
+      if ((res.maxLevel || 0) > 4) {
+        uiState.speakingNotice = `Suara terekam (level puncak ${res.maxLevel}%), tetapi browser tidak menghasilkan transkrip otomatis${
+          res.sttError ? ` (${res.sttError})` : ''
+        }. Silakan ketik transkrip manual atau pilih Self-Check 0-5.`;
+      } else if (!uiState.speakingNotice) {
+        uiState.speakingNotice =
+          'Tidak ada ucapan yang tertranskrip. Cek izin mikrofon di Chrome/Edge desktop online, atau isi transkrip manual / Self-Check 0-5.';
+      }
+    }
     uiState.speakingStage = 'recorded';
-    renderExamCard(mountEl, question, { isMock });
+    renderExamCard(mountEl, question, examRenderOpts);
+    if (!res.transcript && !uiState.draftAnswer) {
+      mountEl.querySelector('#sp-transcript-input')?.focus();
+    }
   };
 
-  bodyEl.querySelector('#sp-btn-prep')?.addEventListener('click', () => {
+  uiState._stopSpeakingRecFn = stopRecFlow;
+
+  const startPrepFlow = () => {
     clearActiveTimer();
     uiState.speakingStage = 'prep';
     uiState.timerSecondsLeft = taskMeta.prepSeconds;
-    startCountdownTimer(mountEl, async () => {
-      if (taskMeta.hasBeepBeforeRecord) {
-        await audioEngine.playBeep(300, 880);
+    const subEl = mountEl.querySelector('#sp-status-sub');
+    const stEl = mountEl.querySelector('#sp-rec-status');
+    if (stEl) stEl.textContent = 'Current Status: Preparing...';
+    startCountdownTimer(
+      mountEl,
+      async () => {
+        if (taskMeta.hasBeepBeforeRecord) {
+          await audioEngine.playBeep(300, 880);
+        }
+        startRecFlow();
+      },
+      (left) => {
+        if (subEl) subEl.textContent = `Beginning in ${left}s`;
+        const prog = mountEl.querySelector('#sp-rec-progress');
+        if (prog) {
+          const pct = Math.min(100, Math.round(((taskMeta.prepSeconds - left) / Math.max(1, taskMeta.prepSeconds)) * 100));
+          prog.style.width = `${pct}%`;
+        }
       }
-      startRecFlow();
-    });
-  });
+    );
+  };
+
+  bodyEl.querySelector('#sp-btn-prep')?.addEventListener('click', () => startPrepFlow());
 
   bodyEl.querySelector('#sp-btn-record')?.addEventListener('click', () => startRecFlow());
   bodyEl.querySelector('#sp-btn-stop')?.addEventListener('click', () => stopRecFlow());
@@ -1053,27 +1426,13 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     uiState.draftAnswer = ev.target.value;
   });
 
-  bodyEl.querySelector('#sp-btn-score')?.addEventListener('click', async () => {
-    if (uiState.speakingStage === 'recording' && uiState.stopMicFn) {
-      await stopRecFlow();
+  if (isMock && uiState.speakingStage === 'ready' && !uiState.timerIntervalId) {
+    if (taskMeta.prepSeconds > 0) {
+      startPrepFlow();
+    } else {
+      startCountdownTimer(mountEl);
     }
-    const selfValRaw = bodyEl.querySelector('#sp-self-check')?.value || '';
-    const selfCheckScore = selfValRaw ? Number(selfValRaw) : null;
-    const textVal = String(uiState.draftAnswer || bodyEl.querySelector('#sp-transcript-input')?.value || '').trim();
-    const basePayload = uiState.recordedPayload || {
-      durationSec: 15,
-      pauseCount: 0,
-      longestPauseMs: 0,
-      activeSpeechMs: textVal ? 6000 : 0,
-      avgConfidence: 0.8
-    };
-    const result = scoreSpeakingQuestion(question, {
-      ...basePayload,
-      transcript: textVal,
-      selfCheckScore
-    });
-    handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
-  });
+  }
 }
 
 /* ---------------- WRITING BODY ---------------- */
@@ -1107,17 +1466,6 @@ function renderWritingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, is
     }
 
     <div>
-      <div class="editor-toolbar">
-        <div class="toolbar-btns">
-          <button type="button" id="wr-cut" class="btn btn-outline btn-sm">Cut</button>
-          <button type="button" id="wr-copy" class="btn btn-outline btn-sm">Copy</button>
-          <button type="button" id="wr-paste" class="btn btn-outline btn-sm">Paste</button>
-          <button type="button" id="wr-clear" class="btn btn-outline btn-sm">Kosongkan</button>
-        </div>
-        <span id="wr-word-count" class="word-counter ${
-          initialCount >= minW && initialCount <= maxW ? 'is-valid' : initialCount > 0 ? 'is-warn' : ''
-        }">Word Count: ${initialCount} (target ${minW}-${maxW})</span>
-      </div>
       <label for="wr-textarea" class="field-label">Kotak Jawaban (${taskMeta.shortName})</label>
       <textarea
         id="wr-textarea"
@@ -1132,6 +1480,17 @@ function renderWritingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, is
               : 'Tulis esai 4 paragraf (200-300 kata)...'
         }"
       >${escapeHtml(currentText)}</textarea>
+      <div class="pte-editor-footer">
+        <div class="toolbar-btns">
+          <button type="button" id="wr-cut" class="cbt-btn-subtle">Cut</button>
+          <button type="button" id="wr-copy" class="cbt-btn-subtle">Copy</button>
+          <button type="button" id="wr-paste" class="cbt-btn-subtle">Paste</button>
+          <button type="button" id="wr-clear" class="cbt-btn-subtle">Clear</button>
+        </div>
+        <span id="wr-word-count" class="word-counter ${
+          initialCount >= minW && initialCount <= maxW ? 'is-valid' : initialCount > 0 ? 'is-warn' : ''
+        }">Total Word Count: ${initialCount} (target ${minW}-${maxW})</span>
+      </div>
       <p id="wr-clipboard-note" class="muted-note" aria-live="polite" style="margin-top:4px;"></p>
     </div>
   `;
@@ -1143,12 +1502,11 @@ function renderWritingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, is
   const textarea = bodyEl.querySelector('#wr-textarea');
   const counterEl = bodyEl.querySelector('#wr-word-count');
   const noteEl = bodyEl.querySelector('#wr-clipboard-note');
-  let internalClip = '';
 
   const updateCount = () => {
     uiState.draftAnswer = textarea.value;
     const wc = countWordsInText(textarea.value);
-    counterEl.textContent = `Word Count: ${wc} (target ${minW}-${maxW})`;
+    counterEl.textContent = `Total Word Count: ${wc} (target ${minW}-${maxW})`;
     counterEl.classList.toggle('is-valid', wc >= minW && wc <= maxW);
     counterEl.classList.toggle('is-warn', wc > 0 && (wc < minW || wc > maxW));
   };
@@ -1162,7 +1520,10 @@ function renderWritingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, is
       noteEl.textContent = 'Blok teks dulu untuk memakai Cut.';
       return;
     }
-    internalClip = textarea.value.slice(start, end);
+    uiState.editorClipboard = textarea.value.slice(start, end);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(uiState.editorClipboard).catch(() => {});
+    }
     textarea.value = textarea.value.slice(0, start) + textarea.value.slice(end);
     textarea.setSelectionRange(start, start);
     textarea.focus();
@@ -1176,22 +1537,31 @@ function renderWritingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, is
       noteEl.textContent = 'Blok teks dulu untuk memakai Copy.';
       return;
     }
-    internalClip = textarea.value.slice(start, end);
+    uiState.editorClipboard = textarea.value.slice(start, end);
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(internalClip).catch(() => {});
+      navigator.clipboard.writeText(uiState.editorClipboard).catch(() => {});
     }
-    noteEl.textContent = 'Teks disalin ke clipboard latihan.';
+    noteEl.textContent = 'Teks disalin ke clipboard.';
   });
 
-  bodyEl.querySelector('#wr-paste')?.addEventListener('click', () => {
-    if (!internalClip) {
+  bodyEl.querySelector('#wr-paste')?.addEventListener('click', async () => {
+    let pasteText = uiState.editorClipboard || '';
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try {
+        const sysClip = await navigator.clipboard.readText();
+        if (sysClip) pasteText = sysClip;
+      } catch {
+        // Fallback cleanly to internal editorClipboard
+      }
+    }
+    if (!pasteText) {
       noteEl.textContent = 'Gunakan Ctrl+V atau salin teks memakai tombol Copy terlebih dahulu.';
       return;
     }
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
-    textarea.value = textarea.value.slice(0, start) + internalClip + textarea.value.slice(end);
-    textarea.setSelectionRange(start + internalClip.length, start + internalClip.length);
+    textarea.value = textarea.value.slice(0, start) + pasteText + textarea.value.slice(end);
+    textarea.setSelectionRange(start + pasteText.length, start + pasteText.length);
     textarea.focus();
     updateCount();
   });
@@ -1236,7 +1606,10 @@ function renderReadingTaskBody(bodyEl, mountEl, question) {
   }
 
   if (question.taskCode === 'FIB-DND') {
-    const placements = Array.isArray(uiState.draftAnswer) ? uiState.draftAnswer : [];
+    const placements = Array.from(
+      { length: question.answers.length },
+      (_, i) => (Array.isArray(uiState.draftAnswer) && uiState.draftAnswer[i]) || ''
+    );
     const usedCounts = {};
     for (const w of placements) {
       if (w) usedCounts[w] = (usedCounts[w] || 0) + 1;
@@ -1667,26 +2040,29 @@ function renderListeningTaskBody(bodyEl, mountEl, question, taskMeta, { strict }
 
 function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
   return `
-    <div class="audio-status-box">
-      <div class="audio-controls-row">
-        <div>
-          <strong>Pemutar Audio Soal</strong>
-          <div class="muted-note">
-            Kecepatan ${uiState.appData.audioRate}x | Aksen ${uiState.appData.audioAccent}${
-              showBeepInfo ? ' | Diakhiri bunyi BEEP' : ''
-            }${audioPlayed > 0 ? ` | Diputar ${audioPlayed}x` : ''}
-          </div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button type="button" id="btn-play-stimulus" class="btn btn-teal btn-sm" ${canReplay ? '' : 'disabled'}>
-            ${audioPlayed > 0 ? 'Putar Ulang Audio' : 'Putar Audio'}
-          </button>
-          <button type="button" id="btn-stop-stimulus" class="btn btn-outline btn-sm">Stop Audio</button>
-        </div>
+    <div class="pte-status-box">
+      <div class="pte-status-header">
+        <span>Audio Status</span>
+        <span class="muted-note" style="font-family:var(--font-mono);font-size:0.76rem;">
+          ${uiState.appData.audioRate}x | ${escapeHtml(uiState.appData.audioAccent)}${
+            showBeepInfo ? ' | BEEP' : ''
+          }${audioPlayed > 0 ? ` | ${audioPlayed}x` : ''}
+        </span>
       </div>
-      <p id="audio-play-status" class="muted-note" aria-live="polite">
-        ${canReplay ? 'Klik Putar Audio untuk mendengarkan.' : 'Mode Ujian Ketat: audio hanya boleh diputar 1 kali.'}
-      </p>
+      <div class="pte-status-row">
+        <span id="audio-play-status" aria-live="polite" style="font-weight:600;">
+          ${canReplay ? 'Current Status: Ready' : 'Current Status: Completed (Strict 1x)'}
+        </span>
+      </div>
+      <div class="pte-progress-track" aria-hidden="true">
+        <div id="audio-progress-fill" class="pte-progress-fill" style="width:${canReplay ? 0 : 100}%"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="btn-play-stimulus" class="btn btn-teal btn-sm" ${canReplay ? '' : 'disabled'}>
+          ${audioPlayed > 0 ? 'Play Again' : 'Play Audio'}
+        </button>
+        <button type="button" id="btn-stop-stimulus" class="cbt-btn-subtle">Stop</button>
+      </div>
     </div>
   `;
 }
@@ -1695,22 +2071,46 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
   const playBtn = bodyEl.querySelector('#btn-play-stimulus');
   const stopBtn = bodyEl.querySelector('#btn-stop-stimulus');
   const statusEl = bodyEl.querySelector('#audio-play-status');
+  const progressFill = bodyEl.querySelector('#audio-progress-fill');
 
   playBtn?.addEventListener('click', () => {
     if (strict && uiState.audioPlayedCount > 0) return;
     uiState.audioPlayedCount += 1;
     if (strict) playBtn.disabled = true;
-    if (statusEl) statusEl.textContent = 'Audio sedang diputar...';
+    if (statusEl) statusEl.textContent = 'Current Status: Playing...';
+
+    const rawText =
+      question.taskCode === 'SGD'
+        ? question.dialogue.map((t) => t.text).join(' ')
+        : question.situationText || question.audioTextBeforeBeep || question.spokenText || question.audioText || '';
+    const estDurationMs = Math.max(2500, (countWordsInText(rawText) / (2.5 * (Number(uiState.appData.audioRate) || 1))) * 1000);
+    const playStart = Date.now();
+    clearAudioProgressTimer();
+    if (progressFill) progressFill.style.width = '5%';
+    uiState.audioProgressTimerId = setInterval(() => {
+      if (!progressFill || !document.contains(progressFill)) {
+        clearAudioProgressTimer();
+        return;
+      }
+      const pct = Math.min(95, Math.round(((Date.now() - playStart) / estDurationMs) * 100));
+      progressFill.style.width = `${pct}%`;
+    }, 200);
 
     const opts = {
       rate: uiState.appData.audioRate,
       accent: uiState.appData.audioAccent,
       trailingBeep: question.taskCode === 'SMW' || Boolean(taskMeta.hasBeepBeforeRecord),
       onEnd: () => {
-        if (statusEl) statusEl.textContent = 'Audio selesai diputar.';
+        clearAudioProgressTimer();
+        if (progressFill) progressFill.style.width = '100%';
+        if (statusEl) statusEl.textContent = 'Current Status: Completed';
         bodyEl.querySelectorAll('.speaker-turn').forEach((el) => el.classList.remove('is-speaking'));
       },
       onError: (msg) => {
+        clearAudioProgressTimer();
+        uiState.audioPlayedCount = Math.max(0, uiState.audioPlayedCount - 1);
+        if (playBtn) playBtn.disabled = false;
+        if (progressFill) progressFill.style.width = '0%';
         if (statusEl) statusEl.textContent = msg;
       }
     };
@@ -1719,7 +2119,7 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
       audioEngine.speakDialogue(question.dialogue, {
         ...opts,
         onTurnStart: (turnIdx, turn) => {
-          if (statusEl) statusEl.textContent = `Berbicara: ${turn.speaker} (${turn.name})...`;
+          if (statusEl) statusEl.textContent = `Current Status: Playing (${turn.speaker} - ${turn.name})`;
           bodyEl.querySelectorAll('.speaker-turn').forEach((el, idx) => {
             el.classList.toggle('is-speaking', idx === turnIdx);
           });
@@ -1737,8 +2137,9 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
   });
 
   stopBtn?.addEventListener('click', () => {
+    clearAudioProgressTimer();
     audioEngine.stopTts();
-    if (statusEl) statusEl.textContent = 'Audio dihentikan.';
+    if (statusEl) statusEl.textContent = 'Current Status: Stopped';
   });
 }
 
@@ -1747,29 +2148,79 @@ function renderResultPanelHtml(question, taskMeta, res) {
   const target = Number(uiState.appData.targetScore) || 40;
   const minWhv = Number(uiState.appData.whvMinScore) || 24;
   const gse = typeof res.gseScore === 'number' ? res.gseScore : null;
+  const progressReport = computeIntegratedScoreReport(uiState.appData.attempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
   const statusBadge =
     gse === null
       ? '<span class="tag tag-navy">Unscored</span>'
-      : gse >= target
-        ? `<span class="tag tag-ok">Mencapai Target (${target}+)</span>`
-        : gse >= minWhv
-          ? `<span class="tag tag-teal">Di Atas Min WHV (${minWhv}+)</span>`
-          : `<span class="tag tag-err">Perlu Ditingkatkan</span>`;
+      : res.contentGateTriggered
+        ? '<span class="tag tag-err">Content Gate (Skor 10)</span>'
+        : gse >= target
+          ? `<span class="tag tag-ok">Mencapai Target (${target}+)</span>`
+          : gse >= minWhv
+            ? `<span class="tag tag-teal">Di Atas Min WHV (${minWhv}+)</span>`
+            : `<span class="tag tag-err">Perlu Ditingkatkan</span>`;
 
-  const traitsHtml = res.traits
-    ? `<div class="traits-grid">
-        ${Object.entries(res.traits)
-          .map(
-            ([k, v]) => `
-            <div class="trait-box">
-              <div class="muted-note" style="text-transform:uppercase;font-size:0.74rem;font-weight:700;">${escapeHtml(k)}</div>
-              <div style="font-size:1.15rem;font-weight:700;font-family:var(--font-mono);">${v}%</div>
+  const gseScaleHtml =
+    gse !== null
+      ? (() => {
+          const fillPct = Math.max(0, Math.min(100, Math.round(((gse - 10) / 80) * 100)));
+          const targetPinPct = Math.max(0, Math.min(100, Math.round(((target - 10) / 80) * 100)));
+          return `<div class="gse-scale-wrap" aria-label="Posisi skor pada skala 10 sampai 90">
+            <div class="gse-scale-bar">
+              <div class="gse-scale-fill" style="width:${fillPct}%"></div>
+              <span class="gse-scale-pin" style="left:${targetPinPct}%" title="Target ${target}"></span>
             </div>
-          `
-          )
-          .join('')}
-      </div>`
-    : '';
+            <div class="gse-scale-ticks">
+              <span>10</span>
+              <span>Target: ${target}</span>
+              <span>90 GSE</span>
+            </div>
+          </div>`;
+        })()
+      : '';
+
+  let traitsHtml = '';
+  if (Array.isArray(res.traitScores) && res.traitScores.length > 0) {
+    traitsHtml = `<div class="traits-grid">
+      ${res.traitScores
+        .map((tr) => {
+          const isNotEvaluated = Boolean(tr.notEvaluated);
+          const pct = isNotEvaluated ? 0 : Math.max(0, Math.min(100, Math.round((tr.ratio || 0) * 100)));
+          const uncounted = tr.counted === false || isNotEvaluated;
+          const note = isNotEvaluated
+            ? 'Tidak dinilai (soal tanpa key points)'
+            : tr.counted === false
+              ? 'Feedback saja (tidak dihitung: Content Gate / Form 0)'
+              : '';
+          return `
+            <div class="trait-scale-card ${uncounted ? 'is-uncounted' : ''}">
+              <div class="trait-scale-top">
+                <span class="muted-note" style="font-size:0.82rem;font-weight:700;">${escapeHtml(tr.label || tr.key)}</span>
+                <strong style="font-family:var(--font-mono);font-size:0.95rem;">${escapeHtml(tr.display || (tr.max ? `${tr.score ?? 0}/${tr.max}` : `${pct}%`))}</strong>
+              </div>
+              <div class="trait-scale-bar" aria-hidden="true">
+                <div class="trait-scale-fill" style="width:${pct}%"></div>
+              </div>
+              ${note ? `<span class="muted-note" style="font-size:0.8rem;">${escapeHtml(note)}</span>` : ''}
+            </div>
+          `;
+        })
+        .join('')}
+    </div>`;
+  } else if (res.traits) {
+    traitsHtml = `<div class="traits-grid">
+      ${Object.entries(res.traits)
+        .map(
+          ([k, v]) => `
+          <div class="trait-box">
+            <div class="muted-note" style="text-transform:uppercase;font-size:0.8rem;font-weight:700;">${escapeHtml(k)}</div>
+            <div style="font-size:1.15rem;font-weight:700;font-family:var(--font-mono);">${v === null || v === undefined ? 'N/A' : `${v}%`}</div>
+          </div>
+        `
+        )
+        .join('')}
+    </div>`;
+  }
 
   const warningsHtml =
     Array.isArray(res.warnings) && res.warnings.length
@@ -1869,10 +2320,24 @@ function renderResultPanelHtml(question, taskMeta, res) {
         }
       </div>
 
+      ${gseScaleHtml}
       ${traitsHtml}
+      ${
+        res.lowConfidence
+          ? `<div class="partial-estimate-banner"><strong>Kepercayaan Rendah:</strong> Soal ini belum memiliki key points sehingga trait Content tidak dinilai.</div>`
+          : ''
+      }
       ${warningsHtml}
       ${diffHtml}
       ${answerKeyHtml}
+
+      <div class="disclaimer-box">
+        <strong>Cakupan progres saat ini:</strong> ${progressReport.coveragePercent}% dari total bobot tipe soal${
+          progressReport.isPartialEstimate ? ' (Estimasi Parsial — belum mewakili tes penuh).' : '.'
+        }<br />
+        ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
+        <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
+      </div>
 
       ${
         uiState.geminiStatusText
@@ -1927,8 +2392,23 @@ function wireResultPanelHandlers(mountEl, question, taskMeta, res) {
 /* ============================================================================
  * VIEW 3: SIMULASI TES & PTE SCORE REPORT
  * ============================================================================ */
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function buildMockQueue(mode) {
-  const pick = (code, n) => getQuestionsByTask(code, 'all').slice(0, n);
+  const attempts = uiState.appData.attempts || {};
+  const pick = (code, n) => {
+    const all = getQuestionsByTask(code, 'all');
+    const unattempted = shuffleArray(all.filter((q) => !attempts[q.id]));
+    const attempted = shuffleArray(all.filter((q) => attempts[q.id]));
+    return [...unattempted, ...attempted].slice(0, n);
+  };
   if (mode === 'part1') {
     return [
       ...pick('RA', 2),
@@ -2081,7 +2561,11 @@ function advanceMockQuestion(question, gseScore, resultObj) {
     questionId: question.id,
     taskCode: question.taskCode,
     title: question.title,
-    gseScore: typeof gseScore === 'number' ? gseScore : 40,
+    gseScore: typeof gseScore === 'number' ? gseScore : 10,
+    ratio:
+      typeof resultObj.ratio === 'number'
+        ? resultObj.ratio
+        : Math.max(0, Math.min(1, ((typeof gseScore === 'number' ? gseScore : 10) - 10) / 80)),
     summaryId: resultObj.summaryId || '',
     warnings: Array.isArray(resultObj.warnings) ? resultObj.warnings : [],
     userAnswerText: formatMockUserAnswerText(question, uiState.draftAnswer, uiState.recordedPayload),
@@ -2094,7 +2578,10 @@ function advanceMockQuestion(question, gseScore, resultObj) {
     // Compute Mock Report from this session's results
     const mockAttempts = {};
     for (const item of sess.results) {
-      mockAttempts[item.questionId] = { lastScore: item.gseScore };
+      mockAttempts[item.questionId] = {
+        lastScore: item.gseScore,
+        lastRatio: item.ratio
+      };
     }
     const report = computeIntegratedScoreReport(mockAttempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
     const entry = {
@@ -2103,6 +2590,9 @@ function advanceMockQuestion(question, gseScore, resultObj) {
       finishedAt: new Date().toISOString(),
       overall: report.overall,
       cefr: report.cefr,
+      coverage: report.coverage,
+      coveragePercent: report.coveragePercent,
+      isPartialEstimate: report.isPartialEstimate,
       skills: report.skills,
       skillsProfile: report.skillsProfile,
       itemsCount: sess.results.length,
@@ -2125,31 +2615,14 @@ function renderSimulationView(container) {
   if (uiState.mockSession) {
     const sess = uiState.mockSession;
     const currentQ = sess.queue[sess.index];
-    const pct = Math.round(((sess.index + 1) / sess.queue.length) * 100);
 
-    container.innerHTML = `
-      <div class="audio-controls-row">
-        <div>
-          <h1>Simulasi Berjalan (${escapeHtml(sess.mode.toUpperCase())})</h1>
-          <p class="helper-text">Soal ${sess.index + 1} dari ${sess.queue.length} | Mode Ujian Ketat aktif</p>
-        </div>
-        <button type="button" id="mock-abort-btn" class="btn btn-outline btn-sm">Batalkan Simulasi</button>
-      </div>
-      <div class="bar-track" aria-label="Progres simulasi">
-        <div class="bar-fill" style="width:${pct}%"></div>
-      </div>
-      <div id="mock-card-mount"></div>
-    `;
-
-    container.querySelector('#mock-abort-btn')?.addEventListener('click', () => {
-      clearActiveTimer();
-      audioEngine.stopAll();
-      uiState.mockSession = null;
-      renderSimulationView(container);
-    });
-
+    container.innerHTML = `<div id="mock-card-mount"></div>`;
     const mount = container.querySelector('#mock-card-mount');
-    renderExamCard(mount, currentQ, { isMock: true });
+    renderExamCard(mount, currentQ, {
+      isMock: true,
+      itemIndex: sess.index,
+      totalItems: sess.queue.length
+    });
     return;
   }
 
@@ -2169,9 +2642,9 @@ function renderSimulationView(container) {
     </div>
 
     <div class="mock-grid">
-      <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+      <article class="card mock-card-recommended" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
         <div>
-          <span class="tag tag-amber">Rekomendasi Utama</span>
+          <span class="tag tag-amber">Direkomendasikan: Melintasi 4 Skill</span>
           <h2 style="margin-top:8px;">Mini Mock Test Lintas 4 Skill</h2>
           <p class="helper-text" style="margin-top:6px;">
             14 soal pilihan dari seluruh tipe inti (RA, RS, DI, SGD, RTS, SWT, FIB-DD, RO, FIB-DND, SST, FIB-L, HIW, WFD). Estimasi 20-25 menit.
@@ -2188,12 +2661,12 @@ function renderSimulationView(container) {
             11 soal gabungan Speaking (termasuk SGD &amp; RTS baru 2025) ditambah SWT dan Write Essay.
           </p>
         </div>
-        <button type="button" class="btn btn-navy" data-start-mock="part1">Mulai Part 1</button>
+        <button type="button" class="btn btn-outline" data-start-mock="part1">Mulai Part 1</button>
       </article>
 
       <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
         <div>
-          <span class="tag tag-teal">Part 2</span>
+          <span class="tag tag-navy">Part 2</span>
           <h2 style="margin-top:8px;">Sectional Mock: Reading</h2>
           <p class="helper-text" style="margin-top:6px;">
             8 soal Reading (FIB Dropdown, MCMA, Reorder Paragraph, FIB Drag-Drop, MCSA).
@@ -2204,7 +2677,7 @@ function renderSimulationView(container) {
 
       <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
         <div>
-          <span class="tag tag-teal">Part 3</span>
+          <span class="tag tag-navy">Part 3</span>
           <h2 style="margin-top:8px;">Sectional Mock: Listening</h2>
           <p class="helper-text" style="margin-top:6px;">
             10 soal Listening (SST, MCMA, FIB Type In, HCS, SMW, Highlight Incorrect Words, Write from Dictation).
@@ -2277,12 +2750,24 @@ function renderScoreReportCardHtml(report) {
   const whvMin = Number(uiState.appData.whvMinScore) || 24;
   const overall = report.overall || 10;
   const cefr = report.cefr || getCefrForScore(overall);
+  const coveragePercent =
+    typeof report.coveragePercent === 'number'
+      ? report.coveragePercent
+      : typeof report.coverage === 'number'
+        ? Math.round(report.coverage * 1000) / 10
+        : null;
+  const isPartial =
+    typeof report.isPartialEstimate === 'boolean'
+      ? report.isPartialEstimate
+      : coveragePercent === null
+        ? report.mode !== 'mini'
+        : coveragePercent < 70;
   const verdict =
     overall >= target
-      ? `Selamat! Skor melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
+      ? `Selamat! Estimasi melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
       : overall >= whvMin
         ? `Sudah melewati batas minimal WHV (${whvMin}), tinggal sedikit lagi menuju target pribadi (${target}).`
-        : `Masih di bawah batas minimal WHV (${whvMin}). Fokuskan latihan di Read Aloud, Repeat Sentence, dan Write from Dictation.`;
+        : `Masih di bawah batas minimal WHV (${whvMin}). Fokuskan latihan di Read Aloud, Repeat Sentence, Describe Image, dan Write from Dictation.`;
 
   const commSkills = [
     { key: 'listening', label: 'Listening' },
@@ -2296,18 +2781,29 @@ function renderScoreReportCardHtml(report) {
       <div class="audio-controls-row">
         <div>
           <h2>PTE Academic | Score Report Simulasi</h2>
-          <p class="muted-note">Mode: ${escapeHtml(report.mode.toUpperCase())} | Selesai: ${new Date(
-            report.finishedAt
-          ).toLocaleString('id-ID')}</p>
+          <p class="muted-note">Mode: ${escapeHtml(report.mode.toUpperCase())} | Cakupan bobot: ${
+            coveragePercent !== null ? `${coveragePercent}%` : 'Legacy'
+          } | Selesai: ${new Date(report.finishedAt).toLocaleString('id-ID')}</p>
         </div>
-        <span class="tag tag-navy">${escapeHtml(cefr.label)}</span>
+        <span class="tag ${isPartial ? 'tag-amber' : 'tag-navy'}">${
+          isPartial ? `Estimasi Parsial | CEFR ${escapeHtml(cefr.code)}` : `CEFR ${escapeHtml(cefr.code)} - ${escapeHtml(cefr.label)}`
+        }</span>
       </div>
+
+      ${
+        isPartial
+          ? `<div class="partial-estimate-banner">
+              <strong>Estimasi Parsial (${coveragePercent !== null ? `${coveragePercent}%` : '< 70%'} cakupan bobot tes):</strong>
+              Sesi ini hanya mencakup sebagian task type (di bawah 70%), sehingga angka overall di bawah ini adalah <strong>estimasi parsial berbobot</strong>, bukan padanan skor mock penuh lintas 4 skill.
+            </div>`
+          : ''
+      }
 
       <div class="report-header-grid">
         <div class="overall-score-box">
-          <span style="font-size:0.82rem;opacity:0.85;">Overall Score</span>
+          <span style="font-size:0.84rem;opacity:0.9;">${isPartial ? 'Estimasi Parsial' : 'Estimated Overall'}</span>
           <span class="overall-big">${overall}</span>
-          <span style="font-size:0.88rem;">CEFR ${escapeHtml(cefr.code)}</span>
+          <span style="font-size:0.88rem;">CEFR ${escapeHtml(cefr.code)} (${escapeHtml(cefr.label)})</span>
         </div>
 
         <div style="display:flex;flex-direction:column;gap:12px;">
@@ -2342,7 +2838,7 @@ function renderScoreReportCardHtml(report) {
                 <div class="profile-row">
                   <div>
                     <strong style="font-size:0.9rem;">${escapeHtml(area.name)}</strong>
-                    <div class="muted-note" style="font-size:0.78rem;">${escapeHtml(area.descriptionId)}</div>
+                    <div class="muted-note" style="font-size:0.84rem;">${escapeHtml(area.descriptionId)}</div>
                   </div>
                   <div class="bar-track" aria-hidden="true">
                     <div class="bar-fill" style="width:${pct}%"></div>
@@ -2423,6 +2919,11 @@ function renderScoreReportCardHtml(report) {
               </p>`
         }
       </div>
+
+      <aside class="disclaimer-box" aria-label="Disclaimer estimasi skor">
+        ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
+        <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
+      </aside>
     </section>
   `;
 }
@@ -2430,6 +2931,28 @@ function renderScoreReportCardHtml(report) {
 /* ============================================================================
  * VIEW 4: PUSAT MATERI (GUIDES, FRAMEWORKS, COLLOCATIONS, GLOSSARY, CHECKLIST)
  * ============================================================================ */
+function renderGlossaryListHtml(list) {
+  if (!list.length) {
+    return '<p class="helper-text">Tidak ditemukan istilah yang cocok. Coba kata kunci lain.</p>';
+  }
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
+    ${list
+      .map(
+        (g) => `
+        <div class="trait-box">
+          <div class="audio-controls-row">
+            <strong>${escapeHtml(g.term)}</strong>
+            <span class="tag tag-navy">${escapeHtml(g.pos)}</span>
+          </div>
+          <p class="helper-text" style="margin-top:4px;">${escapeHtml(g.meaningId)}</p>
+          <p class="muted-note" style="font-size:0.82rem;margin-top:4px;">${escapeHtml(g.definitionEn)}</p>
+        </div>
+      `
+      )
+      .join('')}
+  </div>`;
+}
+
 function renderStudyCenterView(container) {
   const tabs = [
     { id: 'guides', label: 'Panduan 23 Tipe Soal' },
@@ -2603,29 +3126,10 @@ function renderStudyCenterView(container) {
     bodyHtml = `
       <div class="card" style="display:flex;flex-direction:column;gap:14px;">
         <div>
-          <label for="glossary-search" class="field-label">Cari Istilah Resmi PTE Academic (${list.length} istilah)</label>
+          <label for="glossary-search" class="field-label">Cari Istilah Resmi PTE Academic (<span id="glossary-count">${list.length}</span> istilah)</label>
           <input id="glossary-search" type="search" class="input-field" value="${escapeHtml(uiState.glossaryQuery)}" placeholder="Ketik kata seperti cohesion, human rater, sense group, negative marking..." />
         </div>
-        ${
-          list.length === 0
-            ? '<p class="helper-text">Tidak ditemukan istilah yang cocok. Coba kata kunci lain.</p>'
-            : `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;">
-                ${list
-                  .map(
-                    (g) => `
-                    <div class="trait-box">
-                      <div class="audio-controls-row">
-                        <strong>${escapeHtml(g.term)}</strong>
-                        <span class="tag tag-navy">${escapeHtml(g.pos)}</span>
-                      </div>
-                      <p class="helper-text" style="margin-top:4px;">${escapeHtml(g.meaningId)}</p>
-                      <p class="muted-note" style="font-size:0.82rem;margin-top:4px;">${escapeHtml(g.definitionEn)}</p>
-                    </div>
-                  `
-                  )
-                  .join('')}
-              </div>`
-        }
+        <div id="glossary-results">${renderGlossaryListHtml(list)}</div>
       </div>
     `;
   } else if (uiState.materiTab === 'checklist') {
@@ -2774,12 +3278,18 @@ function renderStudyCenterView(container) {
   if (gSearch) {
     gSearch.addEventListener('input', (ev) => {
       uiState.glossaryQuery = ev.target.value;
-      renderStudyCenterView(container);
-      const nextInput = document.getElementById('glossary-search');
-      if (nextInput) {
-        nextInput.focus();
-        nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length);
-      }
+      const q = uiState.glossaryQuery.trim().toLowerCase();
+      const filtered = PTE_GLOSSARY.filter(
+        (item) =>
+          !q ||
+          item.term.toLowerCase().includes(q) ||
+          item.meaningId.toLowerCase().includes(q) ||
+          item.definitionEn.toLowerCase().includes(q)
+      );
+      const resEl = container.querySelector('#glossary-results');
+      const countEl = container.querySelector('#glossary-count');
+      if (resEl) resEl.innerHTML = renderGlossaryListHtml(filtered);
+      if (countEl) countEl.textContent = String(filtered.length);
     });
   }
 
@@ -2952,6 +3462,8 @@ function populateSettingsModal() {
   document.getElementById('set-exam-date').value = d.examDate;
   document.getElementById('set-audio-rate').value = String(d.audioRate);
   document.getElementById('set-audio-accent').value = d.audioAccent;
+  const micModeEl = document.getElementById('set-mic-mode');
+  if (micModeEl) micModeEl.value = getActiveMicCaptureMode();
   document.getElementById('set-strict-mode').checked = Boolean(d.examStrictMode);
   document.getElementById('set-gemini-key').value = d.geminiApiKey || '';
   document.getElementById('settings-save-feedback').textContent = '';
@@ -2970,7 +3482,7 @@ function triggerJsonBackupDownload() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `pte-studio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `pte-engine-backup-${new Date().toISOString().slice(0, 10)}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -2997,19 +3509,60 @@ function initApp() {
     mobileBtn.setAttribute('aria-expanded', String(open));
   });
 
-  document.getElementById('btn-theme-toggle')?.addEventListener('click', () => {
+  const openMicCheckModal = (triggerEl) => {
+    const micModeSelect = document.getElementById('mic-test-mode');
+    if (micModeSelect) {
+      micModeSelect.value = getActiveMicCaptureMode();
+      micModeSelect.disabled = false;
+    }
+    const statusEl = document.getElementById('mic-test-status');
+    const spInfo = getSpeechSupportInfo();
+    if (statusEl) {
+      statusEl.textContent = spInfo.supported
+        ? 'Siap menguji mikrofon dan pengenalan suara (SpeechRecognition tersedia).'
+        : `Peringatan: ${spInfo.reasonId} Level mikrofon tetap bisa diuji, sedangkan transkrip di browser ini memakai input manual / Self-Check 0-5.`;
+    }
+    openModalDialog('mic-modal', triggerEl);
+  };
+
+  const toggleAppTheme = () => {
     const nextTheme = uiState.appData.theme === 'dark' ? 'light' : 'dark';
     applyTheme(nextTheme);
     persistAppData({ ...uiState.appData, theme: nextTheme });
+  };
+
+  const openAppSettingsModal = (triggerEl) => {
+    populateSettingsModal();
+    openModalDialog('settings-modal', triggerEl);
+  };
+
+  const closeMobileMenu = () => {
+    if (navEl && navEl.classList.contains('is-open')) {
+      navEl.classList.remove('is-open');
+      mobileBtn?.setAttribute('aria-expanded', 'false');
+    }
+  };
+
+  document.getElementById('btn-theme-toggle')?.addEventListener('click', toggleAppTheme);
+  document.getElementById('mobile-theme-toggle')?.addEventListener('click', () => {
+    toggleAppTheme();
+    closeMobileMenu();
   });
 
   document.getElementById('btn-open-settings')?.addEventListener('click', (ev) => {
-    populateSettingsModal();
-    openModalDialog('settings-modal', ev.currentTarget);
+    openAppSettingsModal(ev.currentTarget);
+  });
+  document.getElementById('mobile-open-settings')?.addEventListener('click', (ev) => {
+    closeMobileMenu();
+    openAppSettingsModal(ev.currentTarget);
   });
 
   document.getElementById('btn-mic-check')?.addEventListener('click', (ev) => {
-    openModalDialog('mic-modal', ev.currentTarget);
+    openMicCheckModal(ev.currentTarget);
+  });
+  document.getElementById('mobile-mic-check')?.addEventListener('click', (ev) => {
+    closeMobileMenu();
+    openMicCheckModal(ev.currentTarget);
   });
 
   document.getElementById('btn-footer-export')?.addEventListener('click', triggerJsonBackupDownload);
@@ -3068,6 +3621,7 @@ function initApp() {
     const exDate = document.getElementById('set-exam-date').value || uiState.appData.examDate;
     const rate = Number(document.getElementById('set-audio-rate').value) || 1.0;
     const accent = document.getElementById('set-audio-accent').value || 'auto';
+    const micMode = document.getElementById('set-mic-mode')?.value || getActiveMicCaptureMode();
     const strict = document.getElementById('set-strict-mode').checked;
     const key = document.getElementById('set-gemini-key').value.trim();
 
@@ -3078,6 +3632,7 @@ function initApp() {
       examDate: exDate,
       audioRate: rate,
       audioAccent: accent,
+      micCaptureMode: micMode,
       examStrictMode: strict,
       geminiApiKey: key
     });
@@ -3112,16 +3667,28 @@ function initApp() {
   const startMicBtn = document.getElementById('btn-mic-test-start');
   const stopMicBtn = document.getElementById('btn-mic-test-stop');
   const micStatus = document.getElementById('mic-test-status');
+  const micModeEl = document.getElementById('mic-test-mode');
   const micBar = document.getElementById('mic-test-bar');
   const micPlaybackWrap = document.getElementById('mic-test-playback-wrap');
   const micAudioEl = document.getElementById('mic-test-audio');
   const micTransEl = document.getElementById('mic-test-transcript');
 
+  micModeEl?.addEventListener('change', (ev) => {
+    persistAppData({ ...uiState.appData, micCaptureMode: ev.target.value });
+  });
+
   startMicBtn?.addEventListener('click', async () => {
     micStatus.textContent = 'Meminta izin mikrofon...';
+    micTransEl.textContent = '';
     micPlaybackWrap.hidden = true;
     try {
+      const speechLang = uiState.appData.audioAccent === 'auto' ? 'en-US' : uiState.appData.audioAccent;
       const stopFn = await audioEngine.startRecording({
+        lang: speechLang,
+        mode: getActiveMicCaptureMode(),
+        onStatus: (statusMsg) => {
+          micStatus.textContent = statusMsg;
+        },
         onLevel: (pct) => {
           micBar.style.width = `${pct}%`;
         },
@@ -3135,6 +3702,7 @@ function initApp() {
       uiState.stopTestMicFn = stopFn;
       startMicBtn.disabled = true;
       stopMicBtn.disabled = false;
+      if (micModeEl) micModeEl.disabled = true;
       micStatus.textContent = 'Mikrofon aktif! Baca kalimat di atas, lalu klik Stop.';
     } catch (err) {
       micStatus.textContent = err.message || 'Gagal membuka mikrofon.';
@@ -3145,15 +3713,36 @@ function initApp() {
     if (!uiState.stopTestMicFn) return;
     const stopFn = uiState.stopTestMicFn;
     uiState.stopTestMicFn = null;
+    stopMicBtn.disabled = true;
+    micStatus.textContent = 'Menyelesaikan transkrip akhir...';
     const res = await stopFn();
     startMicBtn.disabled = false;
     stopMicBtn.disabled = true;
+    if (micModeEl) micModeEl.disabled = false;
     micBar.style.width = '0%';
-    micStatus.textContent = `Tes selesai (${Math.round(res.durationSec)} detik). Putar ulang untuk mengecek kejernihan suara.`;
-    micAudioEl.src = res.blobUrl;
-    micTransEl.textContent = res.transcript
+    const maxLevel = res.maxLevel || 0;
+    const hasSpeech = Boolean(res.transcript && res.transcript.trim());
+    if (hasSpeech) {
+      micStatus.textContent = `Sukses (${Math.round(res.durationSec)} detik): Mikrofon menangkap suara (level puncak ${maxLevel}%) dan transkrip otomatis berfungsi.`;
+    } else if (maxLevel > 4) {
+      micStatus.textContent = `Peringatan (${Math.round(res.durationSec)} detik): Level mic bergerak (${maxLevel}%), tetapi pengenalan suara tidak menghasilkan transkrip${
+        res.sttError ? ` — ${res.sttError}` : ''
+      }. Mode latihan akan memakai transkrip manual / Self-Check 0-5.`;
+    } else {
+      micStatus.textContent = `Peringatan (${Math.round(res.durationSec)} detik): Suara belum terdeteksi (level puncak ${maxLevel}%) dan transkrip kosong. Periksa perangkat input atau izin mikrofon.`;
+    }
+    if (res.blobUrl) {
+      micAudioEl.hidden = false;
+      micAudioEl.src = res.blobUrl;
+    } else {
+      micAudioEl.hidden = true;
+      micAudioEl.removeAttribute('src');
+    }
+    micTransEl.textContent = hasSpeech
       ? `Transkrip terdeteksi: "${res.transcript}"`
-      : 'Audio terekam (transkrip otomatis tidak tersedia di browser ini).';
+      : res.sttError
+        ? `Peringatan STT: ${res.sttError}`
+        : 'Transkrip otomatis kosong. Di Chrome/Edge desktop online, periksa koneksi & mic; di Firefox/Safari/file offline HTML, gunakan transkrip manual atau Self-Check 0-5.';
     micPlaybackWrap.hidden = false;
   });
 
