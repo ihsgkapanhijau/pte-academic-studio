@@ -2,7 +2,6 @@
 
 :root {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --bg-canvas: #eef2f6;
@@ -227,7 +226,8 @@ input:disabled {
   border-radius: var(--radius-sm);
   background: var(--teal-soft);
   color: var(--teal-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .primary-nav {
@@ -265,7 +265,8 @@ input:disabled {
 
 .nav-count {
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
@@ -489,7 +490,7 @@ p {
 }
 
 .textarea-field {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.65;
   resize: vertical;
@@ -560,7 +561,8 @@ p {
 .metric-big {
   font-size: 1.7rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--navy);
 }
 
@@ -614,7 +616,8 @@ p {
 .skill-score-num {
   font-size: 1.65rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .bar-track {
@@ -803,7 +806,8 @@ p {
   align-items: center;
   gap: 5px;
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .practice-main {
@@ -833,7 +837,8 @@ p {
   border: 1px solid var(--border-color);
   background: var(--bg-subtle);
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.84rem;
   font-weight: 600;
   padding: 8px 12px;
@@ -937,7 +942,8 @@ body.is-exam-fullscreen .app-main {
 }
 
 .cbt-item-counter {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.84rem;
   opacity: 0.94;
 }
@@ -1197,7 +1203,8 @@ body.is-exam-fullscreen .app-main {
 }
 
 .word-counter {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.88rem;
   font-weight: 700;
   padding: 4px 10px;
@@ -1341,7 +1348,7 @@ body.is-exam-fullscreen .app-main {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 0.95rem;
 }
 .ro-item-actions {
@@ -1429,7 +1436,8 @@ body.is-exam-fullscreen .app-main {
 }
 
 .gse-badge {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 1.45rem;
   font-weight: 700;
   color: var(--navy);
@@ -1618,7 +1626,8 @@ body.is-exam-fullscreen .app-main {
 .overall-big {
   font-size: 2.9rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   line-height: 1.05;
 }
 
@@ -1844,7 +1853,7 @@ body.is-exam-fullscreen .app-main {
   padding: 12px;
   border-left: 3px solid var(--amber);
   background: var(--bg-subtle);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
 }
 
 .divider {
@@ -1887,7 +1896,8 @@ body.is-exam-fullscreen .app-main {
 
 .priority-meta-inline {
   font-size: 0.82rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -1964,7 +1974,8 @@ body.is-exam-fullscreen .app-main {
   display: flex;
   justify-content: space-between;
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 
@@ -2121,5 +2132,143 @@ body.is-exam-fullscreen .app-main {
   * {
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+ * Calmer surfaces: one solid primary action per screen, sections separated by
+ * spacing and background instead of borders. The exam screen keeps its CBT look.
+ * ========================================================================== */
+:root {
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.card,
+.hero-band,
+.skill-card,
+.target-box,
+.priority-item,
+.plan-day-card {
+  border: none;
+  box-shadow: var(--surface-shadow);
+}
+
+.hero-band {
+  border-top: none;
+  align-items: start;
+  padding: 28px;
+}
+
+.hero-copy h1 {
+  margin-top: 0;
+}
+
+.hero-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--teal-text);
+}
+
+.hero-actions {
+  align-items: center;
+}
+
+.target-box {
+  box-shadow: none;
+}
+
+.skill-card:hover {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.plan-day-card {
+  background: var(--bg-subtle);
+  box-shadow: none;
+}
+
+/* Secondary buttons: soft fill, no outline, so the primary one leads */
+.btn-outline {
+  background: var(--bg-subtle);
+  border-color: transparent;
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--cbt-subbar);
+  border-color: transparent;
+}
+
+/* 30-day progress calendar */
+.plan-calendar {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  max-width: 560px;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+
+.plan-cal-cell {
+  aspect-ratio: 1 / 1;
+  min-height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.plan-cal-cell.is-partial {
+  background: var(--teal-soft);
+  color: var(--teal-text);
+}
+.plan-cal-cell.is-done {
+  background: var(--teal);
+  color: var(--teal-contrast);
+}
+.plan-cal-cell.is-today {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+.plan-cal-cell:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.footer-disclaimer {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.mock-resume-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-left: 4px solid var(--amber);
+}
+.mock-resume-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.textarea-field[readonly] {
+  background: var(--bg-subtle);
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .hero-band {
+    padding: 20px;
+  }
+  .plan-calendar {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }

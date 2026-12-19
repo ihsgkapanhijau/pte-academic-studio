@@ -634,11 +634,17 @@ test('form band boundaries for WE, SST, and SWT match Pearson limits', () => {
   assert.equal(scoreWritingQuestion(sstQ, mkWords(100)).traitScores.find((t) => t.key === 'form').ratio, 0.5);
   assert.equal(scoreWritingQuestion(sstQ, mkWords(101)).traitScores.find((t) => t.key === 'form').ratio, 0);
 
+  // SWT needs a real sentence (verb + function words), so pad with natural sentence words
+  const sentenceWords = ['although', 'the', 'study', 'shows', 'that', 'people', 'adapt', 'to', 'new', 'routines'];
+  const mkSentence = (n) =>
+    Array.from({ length: n }, (_, i) => (i === 0 ? 'Although' : sentenceWords[i % sentenceWords.length])).join(' ') + '.';
   const swtQ = { ...WRITING_QUESTIONS.find((q) => q.taskCode === 'SWT'), keyPoints: [] };
-  assert.equal(scoreWritingQuestion(swtQ, mkWords(4)).traitScores.find((t) => t.key === 'form').ratio, 0);
-  assert.equal(scoreWritingQuestion(swtQ, mkWords(5)).traitScores.find((t) => t.key === 'form').ratio, 1);
-  assert.equal(scoreWritingQuestion(swtQ, mkWords(75)).traitScores.find((t) => t.key === 'form').ratio, 1);
-  assert.equal(scoreWritingQuestion(swtQ, mkWords(76)).traitScores.find((t) => t.key === 'form').ratio, 0);
+  assert.equal(scoreWritingQuestion(swtQ, mkSentence(4)).traitScores.find((t) => t.key === 'form').ratio, 0);
+  assert.equal(scoreWritingQuestion(swtQ, mkSentence(5)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(swtQ, mkSentence(75)).traitScores.find((t) => t.key === 'form').ratio, 1);
+  assert.equal(scoreWritingQuestion(swtQ, mkSentence(76)).traitScores.find((t) => t.key === 'form').ratio, 0);
+  // A pile of keywords with no verb is not a sentence
+  assert.equal(scoreWritingQuestion(swtQ, mkWords(20)).traitScores.find((t) => t.key === 'form').ratio, 0);
   assert.equal(
     scoreWritingQuestion(swtQ, 'First complete sentence here. Second complete sentence here.')
       .traitScores.find((t) => t.key === 'form').ratio,
@@ -673,7 +679,7 @@ test('objective refinements: MCMA-L/HIW negative floor, RO dedup, WFD raw match,
   const wfdQ = LISTENING_QUESTIONS.find((q) => q.id === 'wfd-01');
   const wfdExtra = scoreObjectiveQuestion(wfdQ, `${wfdQ.audioText} extra bogus trailing words`);
   assert.ok(wfdExtra.rawScore < wfdExtra.maxScore);
-  assert.equal(wfdExtra.ratio, wfdExtra.rawScore / wfdExtra.maxScore);
+  assert.equal(wfdExtra.ratio, Number(Math.pow(wfdExtra.rawScore / wfdExtra.maxScore, 1.6).toFixed(4)));
 
   // ASQ whole-word/phrase boundary (rejects substring trap) & UK/US spelling
   const asqBoundaryQ = { id: 'asq-test-1', taskCode: 'ASQ', acceptedAnswers: ['cat'] };
@@ -820,4 +826,46 @@ test('audio-engine error mapping, secure-context support checks, and stop timeou
     else delete globalThis.navigator;
     globalThis.MediaRecorder = prevMR;
   }
+});
+
+test('scoring cannot be gamed: typed speaking, SWT keyword lists, partial WFD', () => {
+  const raQ = SPEAKING_QUESTIONS.find((q) => q.id === 'ra-01');
+  const typed = scoreSpeakingQuestion(raQ, {
+    transcript: raQ.prompt,
+    durationSec: 0,
+    activeSpeechMs: 0,
+    audioCaptured: false
+  });
+  assert.equal(typed.gseScore, null);
+  assert.equal(typed.traits.pronunciation, null);
+  assert.equal(typed.traits.oralFluency, null);
+  // An unscored typed attempt must not count toward the estimate
+  const typedReport = computeIntegratedScoreReport({ [raQ.id]: { lastScore: 0, lastRatio: null } }, ALL_QUESTIONS, PTE_TASK_TYPES);
+  assert.equal(typedReport.overall, null);
+
+  const swtQ = WRITING_QUESTIONS.find((q) => q.id === 'swt-01');
+  const salad = scoreWritingQuestion(
+    swtQ,
+    'Adjustment relocating excitement frustration communication routines clubs newcomers psychologists habits friends confidence culture workplace language barriers.'
+  );
+  assert.equal(salad.gseScore, 10);
+  const andChain = scoreWritingQuestion(
+    swtQ,
+    'Relocating and excitement and frustration and adjustment and communication and routines and clubs.'
+  );
+  assert.equal(andChain.gseScore, 10);
+  assert.ok(scoreWritingQuestion(swtQ, swtQ.modelAnswer).gseScore >= 80);
+
+  const wfdQ = LISTENING_QUESTIONS.find((q) => q.taskCode === 'WFD');
+  const words = wfdQ.audioText.split(/\s+/);
+  assert.equal(scoreObjectiveQuestion(wfdQ, wfdQ.audioText).gseScore, 90);
+  assert.ok(scoreObjectiveQuestion(wfdQ, words.slice(0, 3).join(' ')).gseScore <= 25);
+});
+
+test('backup JSON never carries the Gemini API key', () => {
+  const state = { ...createInitialAppState(), geminiApiKey: 'secret-key-123' };
+  const exported = exportAppStateJson(state);
+  assert.equal(exported.includes('secret-key-123'), false);
+  const withKey = JSON.stringify({ data: { ...state } });
+  assert.equal(importAppStateJson(withKey).state.geminiApiKey, '');
 });

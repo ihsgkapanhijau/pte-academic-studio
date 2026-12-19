@@ -265,10 +265,10 @@ export const PTE_TASK_TYPES = [
     traitsScored: ['Content', 'Pronunciation', 'Oral Fluency'],
     skillsProfileAreas: ['reproducing', 'short_speaking'],
     taskCountRange: '10-12 soal',
-    prepSeconds: 3,
+    prepSeconds: 0,
     responseSeconds: 15,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Paling banyak jumlah soalnya (10-12)! Untuk target 40+, cukup tangkap 60-80% kata lalu ucapkan dengan lancar.',
+    whvTipId: 'Jumlah soalnya paling banyak (10-12). Untuk target 40+, cukup tangkap 60-80% kata lalu ucapkan dengan lancar.',
     summaryId:
       'Mendengarkan satu kalimat pendek (3-9 detik) lalu mengulanginya persis seperti yang didengar.',
     strategyBefore: [
@@ -309,7 +309,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 25,
     responseSeconds: 40,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Mudah diprediksi! Gunakan kerangka 4 langkah yang fleksibel (judul, angka tertinggi/terendah, tren/perbandingan, kesimpulan) selama 25-35 detik.',
+    whvTipId: 'Polanya mudah ditebak. Gunakan kerangka 4 langkah yang fleksibel (judul, angka tertinggi/terendah, tren/perbandingan, kesimpulan) selama 25-35 detik.',
     summaryId:
       'Menjelaskan informasi utama dari grafik, tabel, peta, diagram proses, atau gambar dalam 40 detik.',
     strategyBefore: [
@@ -388,7 +388,7 @@ export const PTE_TASK_TYPES = [
     traitsScored: ['Accuracy'],
     skillsProfileAreas: ['single_comp'],
     taskCountRange: '5-6 soal',
-    prepSeconds: 3,
+    prepSeconds: 0,
     responseSeconds: 10,
     hasBeepBeforeRecord: false,
     whvTipId: 'Bobot kecil dan hanya menyumbang Listening. Jawab 1-3 kata saja langsung setelah pertanyaan berakhir.',
@@ -429,7 +429,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 10,
     responseSeconds: 120,
     hasBeepBeforeRecord: true,
-    whvTipId: 'Tipe baru 2025! Pastikan kamu menyebut pendapat KETIGA pembicara (Speaker 1, 2, 3) dan bagaimana mereka setuju atau berbeda pendapat.',
+    whvTipId: 'Tipe baru 2025. Sebutkan pendapat ketiga pembicara (Speaker 1, 2, 3) dan bagaimana mereka setuju atau berbeda pendapat.',
     summaryId:
       'Mendengarkan diskusi 3 orang (2.5-3 menit), lalu merangkum poin dan sikap seluruh pembicara dalam waktu maksimal 2 menit.',
     strategyBefore: [
@@ -470,7 +470,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 10,
     responseSeconds: 40,
     hasBeepBeforeRecord: true,
-    whvTipId: 'Tipe baru 2025! Cek apakah kamu bicara ke dosen/atasan (formal) atau teman (informal), lalu pakai pola: Sapaan -> Tujuan -> Detail -> Ajakan/Permintaan.',
+    whvTipId: 'Tipe baru 2025. Cek dulu apakah kamu bicara ke dosen/atasan (formal) atau teman (informal), lalu pakai pola: Sapaan -> Tujuan -> Detail -> Ajakan/Permintaan.',
     summaryId:
       'Membaca sekaligus mendengar deskripsi situasi sehari-hari/kampus (3-4 kalimat), lalu memberikan respons lisan yang tepat sesuai konteks selama 40 detik.',
     strategyBefore: [
@@ -513,7 +513,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 600,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Sangat aman untuk target 40+! Tulis TEPAT SATU KALIMAT (35-65 kata) dengan titik hanya di paling akhir. Hubungkan 2-3 ide utama pakai koma + and/while/whereas atau titik koma.',
+    whvTipId: 'Tipe yang aman untuk target 40+. Tulis tepat satu kalimat (35-65 kata) dengan titik hanya di akhir. Hubungkan 2-3 ide utama pakai koma + and/while/whereas atau titik koma.',
     summaryId:
       'Membaca teks akademik hingga 300 kata dan merangkum ide utamanya menjadi SATU kalimat utuh (5-75 kata) dalam 10 menit.',
     strategyBefore: [
@@ -523,7 +523,7 @@ export const PTE_TASK_TYPES = [
     strategyDuring: [
       'Habiskan 2 menit membaca cepat & mencatat poin utama per paragraf.',
       'Tulis 1 kalimat saja antara 35-65 kata (jangan melebihi 75 kata dan jangan kurang dari 5 kata).',
-      'Sisakan 2 menit terakhir untuk mengecek: hanya ada 1 huruf kapital di awal (kecuali nama khusus) dan HANYA SATU titik di paling akhir kalimat!'
+      'Sisakan 2 menit terakhir untuk mengecek: hanya ada 1 huruf kapital di awal (kecuali nama khusus) dan hanya satu titik di akhir kalimat.'
     ],
     languageFocus: 'Pola aman: "[Main idea 1], while [main idea 2], which ultimately leads to [conclusion/impact]."',
     zeroScoreTraps: [
@@ -595,7 +595,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 150,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Penghasil poin Reading paling besar! Fokus pada 3 saringan: Makna konteks, Tata bahasa (part of speech/tense), dan Collocation.',
+    whvTipId: 'Penyumbang poin Reading terbesar. Fokus pada 3 saringan: Makna konteks, Tata bahasa (part of speech/tense), dan Collocation.',
     summaryId:
       'Memilih kata yang tepat dari menu dropdown (4 opsi per blank) untuk melengkapi teks akademik 100-200 kata.',
     strategyBefore: [
@@ -634,7 +634,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 120,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Hati-hati NEGATIVE MARKING! Lebih baik pilih 1 jawaban yang 100% yakin benar daripada nebak opsi kedua dan skornya terpotong.',
+    whvTipId: 'Ada pengurangan nilai untuk jawaban salah (negative marking). Lebih baik pilih 1 jawaban yang 100% yakin benar daripada nebak opsi kedua dan skornya terpotong.',
     summaryId:
       'Memilih lebih dari satu jawaban yang benar berdasarkan teks bacaan hingga 350 kata.',
     strategyBefore: [
@@ -672,7 +672,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 150,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Penilaian berdasarkan pasangan berurutan (Adjacent Pairs)! Cari dulu kalimat pembuka independen (tanpa kata tunjuk "this/they/however"), lalu pasangan yang pasti bersebelahan.',
+    whvTipId: 'Penilaian berdasarkan pasangan berurutan (adjacent pairs). Cari dulu kalimat pembuka independen (tanpa kata tunjuk "this/they/however"), lalu pasangan yang pasti bersebelahan.',
     summaryId:
       'Menyusun kembali 4-5 kotak kalimat acak ke urutan paragraf yang logis di panel kanan.',
     strategyBefore: [
@@ -710,7 +710,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 120,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Sumber poin besar Reading! Isi blank yang paling jelas grammar-nya dulu (misal kata kerja lampau / kata sifat) agar pilihan kata di kotak makin sedikit.',
+    whvTipId: 'Sumber poin besar di Reading. Isi blank yang paling jelas grammar-nya dulu (misal kata kerja lampau / kata sifat) agar pilihan kata di kotak makin sedikit.',
     summaryId:
       'Menarik kata dari kotak pilihan di bawah ke bagian rumpang pada teks pendek (maksimal 80 kata). Selalu ada kata pengecoh ekstra.',
     strategyBefore: [
@@ -748,7 +748,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Jangan habiskan lebih dari 1.5 menit per soal! Jawab cepat agar waktu Reading cukup untuk FIB-DD dan FIB-DND.',
+    whvTipId: 'Usahakan tidak lebih dari 1,5 menit per soal. Jawab cepat agar waktu Reading cukup untuk FIB-DD dan FIB-DND.',
     summaryId:
       'Memilih SATU jawaban paling tepat dari 4 pilihan berdasarkan teks bacaan singkat (70-110 kata).',
     strategyBefore: [
@@ -786,7 +786,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 600,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Timer 10 menit tersendiri! Wajib 50-70 kata (ideal 56-66 kata), kalimat lengkap dengan huruf kapital di awal dan titik di akhir, serta tanpa typo.',
+    whvTipId: 'Punya timer 10 menit sendiri. Wajib 50-70 kata (ideal 56-66 kata), kalimat lengkap dengan huruf kapital di awal dan titik di akhir, serta tanpa typo.',
     summaryId:
       'Mendengarkan rekaman kuliah 60-90 detik lalu menulis ringkasan singkat sepanjang 50-70 kata.',
     strategyBefore: [
@@ -861,7 +861,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 7,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Ketik atau catat cepat sambil mengikuti kursor di teks. Setelah audio selesai, CEK akhiran -s/-ed dan ejaan karena salah 1 huruf dianggap salah!',
+    whvTipId: 'Ketik atau catat cepat sambil mengikuti kursor di teks. Setelah audio selesai, cek akhiran -s/-ed dan ejaan, karena salah satu huruf dianggap salah.',
     summaryId:
       'Mendengarkan rekaman 30-60 detik sambil mengetik kata yang hilang langsung ke dalam transkrip di layar.',
     strategyBefore: [
@@ -971,7 +971,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 7,
     responseSeconds: 60,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Perhatikan topik di instruksi dan dengarkan 2 kalimat terakhir sebelum bunyi BEEP! Biasanya ada kata transisi (however, therefore) yang memberi petunjuk.',
+    whvTipId: 'Perhatikan topik di instruksi dan dengarkan 2 kalimat terakhir sebelum bunyi beep. Biasanya ada kata transisi (however, therefore) yang memberi petunjuk.',
     summaryId:
       'Mendengarkan rekaman 20-70 detik di mana kata atau frasa paling akhir diganti bunyi BEEP, lalu memilih pelengkap yang tepat.',
     strategyBefore: [
@@ -1007,7 +1007,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 10,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Penghasil poin cepat & besar untuk Listening + Reading! Ikuti setiap kata dengan kursor mouse; ada NEGATIVE MARKING jadi klik hanya kata yang benar-benar beda.',
+    whvTipId: 'Penyumbang poin besar untuk Listening dan Reading. Ikuti setiap kata dengan kursor; ada negative marking, jadi klik hanya kata yang benar-benar beda.',
     summaryId:
       'Membaca transkrip sambil mendengar audio (15-60 detik), lalu mengklik 5-6 kata tunggal di teks yang berbeda dari suara pembicara.',
     strategyBefore: [
@@ -1017,7 +1017,7 @@ export const PTE_TASK_TYPES = [
     strategyDuring: [
       'Letakkan kursor di kata pertama sebelum 10 detik berakhir.',
       'Gerakkan kursor seiring suara pembicara dan klik SEGERA kata yang berbeda.',
-      'Jika tertinggal satu kata, jangan berhenti mencari; segera lompat mengikuti posisi pembicara saat ini. Jangan asal menebak karena salah klik memotong nilai!'
+      'Jika tertinggal satu kata, jangan berhenti mencari; segera lompat mengikuti posisi pembicara saat ini. Jangan asal menebak karena salah klik memotong nilai.'
     ],
     languageFocus: 'Perbedaan bunyi tipis seperti prefiks/sufiks (increase vs decrease, internal vs external, realistic vs unrealistic).',
     zeroScoreTraps: [
@@ -1045,7 +1045,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 7,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'RAJA SKOR PTE! Setiap kata benar bernilai 1 poin untuk Listening dan Writing. Sisakan minimal 5-6 menit untuk 3-4 soal WFD di akhir tes!',
+    whvTipId: 'Salah satu tipe paling berpengaruh. Setiap kata benar bernilai 1 poin untuk Listening dan Writing. Sisakan 5-6 menit untuk 3-4 soal WFD di akhir tes.',
     summaryId:
       'Mendengarkan satu kalimat singkat (8-13 kata) lalu mengetikkannya persis kata demi kata ke dalam kotak jawaban.',
     strategyBefore: [
@@ -1059,7 +1059,7 @@ export const PTE_TASK_TYPES = [
     ],
     languageFocus: 'Cek bentuk singular/plural, artikel, tense kata kerja, dan homofon umum.',
     zeroScoreTraps: [
-      'Kehabisan waktu di bagian Listening sebelum mencapai WFD! Selalu jaga timer Part 3 agar WFD tersisa minimal 5 menit.'
+      'Kehabisan waktu di bagian Listening sebelum mencapai WFD. Selalu jaga timer Part 3 agar WFD tersisa minimal 5 menit.'
     ],
     checklist: [
       'Saya menyisakan cukup waktu di akhir Listening untuk WFD.',

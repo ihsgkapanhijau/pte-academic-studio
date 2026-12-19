@@ -34,7 +34,7 @@ export const WHV_30DAY_PLAN = [
         title: 'Kuasai Rumus Aman Write from Dictation & SWT',
         tasks: [
           'Kerjakan 6 soal Write from Dictation menggunakan metode ketik huruf awal.',
-          'Tulis 3 soal Summarize Written Text (tepat 1 kalimat, 35-60 kata).',
+          'Tulis 3 soal Summarize Written Text (tepat 1 kalimat, 35-65 kata).',
           'Ambil Sectional Mock Part 2 atau Mini Mock pertama untuk memetakan skor awal.'
         ],
         practiceLink: 'WFD'

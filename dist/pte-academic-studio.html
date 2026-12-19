@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -19,7 +19,6 @@
 
 :root {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --bg-canvas: #eef2f6;
@@ -244,7 +243,8 @@ input:disabled {
   border-radius: var(--radius-sm);
   background: var(--teal-soft);
   color: var(--teal-text);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .primary-nav {
@@ -282,7 +282,8 @@ input:disabled {
 
 .nav-count {
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
@@ -506,7 +507,7 @@ p {
 }
 
 .textarea-field {
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.65;
   resize: vertical;
@@ -577,7 +578,8 @@ p {
 .metric-big {
   font-size: 1.7rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--navy);
 }
 
@@ -631,7 +633,8 @@ p {
 .skill-score-num {
   font-size: 1.65rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .bar-track {
@@ -820,7 +823,8 @@ p {
   align-items: center;
   gap: 5px;
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .practice-main {
@@ -850,7 +854,8 @@ p {
   border: 1px solid var(--border-color);
   background: var(--bg-subtle);
   color: var(--text-primary);
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.84rem;
   font-weight: 600;
   padding: 8px 12px;
@@ -954,7 +959,8 @@ body.is-exam-fullscreen .app-main {
 }
 
 .cbt-item-counter {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.84rem;
   opacity: 0.94;
 }
@@ -1214,7 +1220,8 @@ body.is-exam-fullscreen .app-main {
 }
 
 .word-counter {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 0.88rem;
   font-weight: 700;
   padding: 4px 10px;
@@ -1358,7 +1365,7 @@ body.is-exam-fullscreen .app-main {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
   font-size: 0.95rem;
 }
 .ro-item-actions {
@@ -1446,7 +1453,8 @@ body.is-exam-fullscreen .app-main {
 }
 
 .gse-badge {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   font-size: 1.45rem;
   font-weight: 700;
   color: var(--navy);
@@ -1635,7 +1643,8 @@ body.is-exam-fullscreen .app-main {
 .overall-big {
   font-size: 2.9rem;
   font-weight: 700;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   line-height: 1.05;
 }
 
@@ -1861,7 +1870,7 @@ body.is-exam-fullscreen .app-main {
   padding: 12px;
   border-left: 3px solid var(--amber);
   background: var(--bg-subtle);
-  font-family: var(--font-serif);
+  font-family: var(--font-sans);
 }
 
 .divider {
@@ -1904,7 +1913,8 @@ body.is-exam-fullscreen .app-main {
 
 .priority-meta-inline {
   font-size: 0.82rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
   white-space: nowrap;
 }
@@ -1981,7 +1991,8 @@ body.is-exam-fullscreen .app-main {
   display: flex;
   justify-content: space-between;
   font-size: 0.8rem;
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
 }
 
@@ -2140,6 +2151,144 @@ body.is-exam-fullscreen .app-main {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+ * Calmer surfaces: one solid primary action per screen, sections separated by
+ * spacing and background instead of borders. The exam screen keeps its CBT look.
+ * ========================================================================== */
+:root {
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.card,
+.hero-band,
+.skill-card,
+.target-box,
+.priority-item,
+.plan-day-card {
+  border: none;
+  box-shadow: var(--surface-shadow);
+}
+
+.hero-band {
+  border-top: none;
+  align-items: start;
+  padding: 28px;
+}
+
+.hero-copy h1 {
+  margin-top: 0;
+}
+
+.hero-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--teal-text);
+}
+
+.hero-actions {
+  align-items: center;
+}
+
+.target-box {
+  box-shadow: none;
+}
+
+.skill-card:hover {
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.plan-day-card {
+  background: var(--bg-subtle);
+  box-shadow: none;
+}
+
+/* Secondary buttons: soft fill, no outline, so the primary one leads */
+.btn-outline {
+  background: var(--bg-subtle);
+  border-color: transparent;
+}
+.btn-outline:hover:not(:disabled) {
+  background: var(--cbt-subbar);
+  border-color: transparent;
+}
+
+/* 30-day progress calendar */
+.plan-calendar {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+  max-width: 560px;
+  gap: 6px;
+  margin: 4px 0 14px;
+}
+
+.plan-cal-cell {
+  aspect-ratio: 1 / 1;
+  min-height: 32px;
+  border: none;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.plan-cal-cell.is-partial {
+  background: var(--teal-soft);
+  color: var(--teal-text);
+}
+.plan-cal-cell.is-done {
+  background: var(--teal);
+  color: var(--teal-contrast);
+}
+.plan-cal-cell.is-today {
+  outline: 2px solid var(--amber);
+  outline-offset: 1px;
+}
+.plan-cal-cell:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.footer-disclaimer {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.mock-resume-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-left: 4px solid var(--amber);
+}
+.mock-resume-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.textarea-field[readonly] {
+  background: var(--bg-subtle);
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .hero-band {
+    padding: 20px;
+  }
+  .plan-calendar {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
     </style>
   </head>
   <body>
@@ -2217,6 +2366,7 @@ body.is-exam-fullscreen .app-main {
           <strong>PTE Engine: Belajar PTE Academic</strong> disusun mengikuti format PTE Academic edisi 2025 (proyek belajar independen, tidak berafiliasi dengan Pearson).
           Seluruh progres tersimpan lokal di browser ini.
         </p>
+        <p id="footer-disclaimer" class="footer-disclaimer"></p>
         <div class="footer-actions">
           <button type="button" id="btn-footer-export" class="text-btn">Backup JSON</button>
           <button type="button" id="btn-footer-materials" class="text-btn">Panduan Hari H</button>
@@ -2630,10 +2780,10 @@ const PTE_TASK_TYPES = [
     traitsScored: ['Content', 'Pronunciation', 'Oral Fluency'],
     skillsProfileAreas: ['reproducing', 'short_speaking'],
     taskCountRange: '10-12 soal',
-    prepSeconds: 3,
+    prepSeconds: 0,
     responseSeconds: 15,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Paling banyak jumlah soalnya (10-12)! Untuk target 40+, cukup tangkap 60-80% kata lalu ucapkan dengan lancar.',
+    whvTipId: 'Jumlah soalnya paling banyak (10-12). Untuk target 40+, cukup tangkap 60-80% kata lalu ucapkan dengan lancar.',
     summaryId:
       'Mendengarkan satu kalimat pendek (3-9 detik) lalu mengulanginya persis seperti yang didengar.',
     strategyBefore: [
@@ -2674,7 +2824,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 25,
     responseSeconds: 40,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Mudah diprediksi! Gunakan kerangka 4 langkah yang fleksibel (judul, angka tertinggi/terendah, tren/perbandingan, kesimpulan) selama 25-35 detik.',
+    whvTipId: 'Polanya mudah ditebak. Gunakan kerangka 4 langkah yang fleksibel (judul, angka tertinggi/terendah, tren/perbandingan, kesimpulan) selama 25-35 detik.',
     summaryId:
       'Menjelaskan informasi utama dari grafik, tabel, peta, diagram proses, atau gambar dalam 40 detik.',
     strategyBefore: [
@@ -2753,7 +2903,7 @@ const PTE_TASK_TYPES = [
     traitsScored: ['Accuracy'],
     skillsProfileAreas: ['single_comp'],
     taskCountRange: '5-6 soal',
-    prepSeconds: 3,
+    prepSeconds: 0,
     responseSeconds: 10,
     hasBeepBeforeRecord: false,
     whvTipId: 'Bobot kecil dan hanya menyumbang Listening. Jawab 1-3 kata saja langsung setelah pertanyaan berakhir.',
@@ -2794,7 +2944,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 10,
     responseSeconds: 120,
     hasBeepBeforeRecord: true,
-    whvTipId: 'Tipe baru 2025! Pastikan kamu menyebut pendapat KETIGA pembicara (Speaker 1, 2, 3) dan bagaimana mereka setuju atau berbeda pendapat.',
+    whvTipId: 'Tipe baru 2025. Sebutkan pendapat ketiga pembicara (Speaker 1, 2, 3) dan bagaimana mereka setuju atau berbeda pendapat.',
     summaryId:
       'Mendengarkan diskusi 3 orang (2.5-3 menit), lalu merangkum poin dan sikap seluruh pembicara dalam waktu maksimal 2 menit.',
     strategyBefore: [
@@ -2835,7 +2985,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 10,
     responseSeconds: 40,
     hasBeepBeforeRecord: true,
-    whvTipId: 'Tipe baru 2025! Cek apakah kamu bicara ke dosen/atasan (formal) atau teman (informal), lalu pakai pola: Sapaan -> Tujuan -> Detail -> Ajakan/Permintaan.',
+    whvTipId: 'Tipe baru 2025. Cek dulu apakah kamu bicara ke dosen/atasan (formal) atau teman (informal), lalu pakai pola: Sapaan -> Tujuan -> Detail -> Ajakan/Permintaan.',
     summaryId:
       'Membaca sekaligus mendengar deskripsi situasi sehari-hari/kampus (3-4 kalimat), lalu memberikan respons lisan yang tepat sesuai konteks selama 40 detik.',
     strategyBefore: [
@@ -2878,7 +3028,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 600,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Sangat aman untuk target 40+! Tulis TEPAT SATU KALIMAT (35-65 kata) dengan titik hanya di paling akhir. Hubungkan 2-3 ide utama pakai koma + and/while/whereas atau titik koma.',
+    whvTipId: 'Tipe yang aman untuk target 40+. Tulis tepat satu kalimat (35-65 kata) dengan titik hanya di akhir. Hubungkan 2-3 ide utama pakai koma + and/while/whereas atau titik koma.',
     summaryId:
       'Membaca teks akademik hingga 300 kata dan merangkum ide utamanya menjadi SATU kalimat utuh (5-75 kata) dalam 10 menit.',
     strategyBefore: [
@@ -2888,7 +3038,7 @@ const PTE_TASK_TYPES = [
     strategyDuring: [
       'Habiskan 2 menit membaca cepat & mencatat poin utama per paragraf.',
       'Tulis 1 kalimat saja antara 35-65 kata (jangan melebihi 75 kata dan jangan kurang dari 5 kata).',
-      'Sisakan 2 menit terakhir untuk mengecek: hanya ada 1 huruf kapital di awal (kecuali nama khusus) dan HANYA SATU titik di paling akhir kalimat!'
+      'Sisakan 2 menit terakhir untuk mengecek: hanya ada 1 huruf kapital di awal (kecuali nama khusus) dan hanya satu titik di akhir kalimat.'
     ],
     languageFocus: 'Pola aman: "[Main idea 1], while [main idea 2], which ultimately leads to [conclusion/impact]."',
     zeroScoreTraps: [
@@ -2960,7 +3110,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 150,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Penghasil poin Reading paling besar! Fokus pada 3 saringan: Makna konteks, Tata bahasa (part of speech/tense), dan Collocation.',
+    whvTipId: 'Penyumbang poin Reading terbesar. Fokus pada 3 saringan: Makna konteks, Tata bahasa (part of speech/tense), dan Collocation.',
     summaryId:
       'Memilih kata yang tepat dari menu dropdown (4 opsi per blank) untuk melengkapi teks akademik 100-200 kata.',
     strategyBefore: [
@@ -2999,7 +3149,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 120,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Hati-hati NEGATIVE MARKING! Lebih baik pilih 1 jawaban yang 100% yakin benar daripada nebak opsi kedua dan skornya terpotong.',
+    whvTipId: 'Ada pengurangan nilai untuk jawaban salah (negative marking). Lebih baik pilih 1 jawaban yang 100% yakin benar daripada nebak opsi kedua dan skornya terpotong.',
     summaryId:
       'Memilih lebih dari satu jawaban yang benar berdasarkan teks bacaan hingga 350 kata.',
     strategyBefore: [
@@ -3037,7 +3187,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 150,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Penilaian berdasarkan pasangan berurutan (Adjacent Pairs)! Cari dulu kalimat pembuka independen (tanpa kata tunjuk "this/they/however"), lalu pasangan yang pasti bersebelahan.',
+    whvTipId: 'Penilaian berdasarkan pasangan berurutan (adjacent pairs). Cari dulu kalimat pembuka independen (tanpa kata tunjuk "this/they/however"), lalu pasangan yang pasti bersebelahan.',
     summaryId:
       'Menyusun kembali 4-5 kotak kalimat acak ke urutan paragraf yang logis di panel kanan.',
     strategyBefore: [
@@ -3075,7 +3225,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 120,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Sumber poin besar Reading! Isi blank yang paling jelas grammar-nya dulu (misal kata kerja lampau / kata sifat) agar pilihan kata di kotak makin sedikit.',
+    whvTipId: 'Sumber poin besar di Reading. Isi blank yang paling jelas grammar-nya dulu (misal kata kerja lampau / kata sifat) agar pilihan kata di kotak makin sedikit.',
     summaryId:
       'Menarik kata dari kotak pilihan di bawah ke bagian rumpang pada teks pendek (maksimal 80 kata). Selalu ada kata pengecoh ekstra.',
     strategyBefore: [
@@ -3113,7 +3263,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Jangan habiskan lebih dari 1.5 menit per soal! Jawab cepat agar waktu Reading cukup untuk FIB-DD dan FIB-DND.',
+    whvTipId: 'Usahakan tidak lebih dari 1,5 menit per soal. Jawab cepat agar waktu Reading cukup untuk FIB-DD dan FIB-DND.',
     summaryId:
       'Memilih SATU jawaban paling tepat dari 4 pilihan berdasarkan teks bacaan singkat (70-110 kata).',
     strategyBefore: [
@@ -3151,7 +3301,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 600,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Timer 10 menit tersendiri! Wajib 50-70 kata (ideal 56-66 kata), kalimat lengkap dengan huruf kapital di awal dan titik di akhir, serta tanpa typo.',
+    whvTipId: 'Punya timer 10 menit sendiri. Wajib 50-70 kata (ideal 56-66 kata), kalimat lengkap dengan huruf kapital di awal dan titik di akhir, serta tanpa typo.',
     summaryId:
       'Mendengarkan rekaman kuliah 60-90 detik lalu menulis ringkasan singkat sepanjang 50-70 kata.',
     strategyBefore: [
@@ -3226,7 +3376,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 7,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Ketik atau catat cepat sambil mengikuti kursor di teks. Setelah audio selesai, CEK akhiran -s/-ed dan ejaan karena salah 1 huruf dianggap salah!',
+    whvTipId: 'Ketik atau catat cepat sambil mengikuti kursor di teks. Setelah audio selesai, cek akhiran -s/-ed dan ejaan, karena salah satu huruf dianggap salah.',
     summaryId:
       'Mendengarkan rekaman 30-60 detik sambil mengetik kata yang hilang langsung ke dalam transkrip di layar.',
     strategyBefore: [
@@ -3336,7 +3486,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 7,
     responseSeconds: 60,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Perhatikan topik di instruksi dan dengarkan 2 kalimat terakhir sebelum bunyi BEEP! Biasanya ada kata transisi (however, therefore) yang memberi petunjuk.',
+    whvTipId: 'Perhatikan topik di instruksi dan dengarkan 2 kalimat terakhir sebelum bunyi beep. Biasanya ada kata transisi (however, therefore) yang memberi petunjuk.',
     summaryId:
       'Mendengarkan rekaman 20-70 detik di mana kata atau frasa paling akhir diganti bunyi BEEP, lalu memilih pelengkap yang tepat.',
     strategyBefore: [
@@ -3372,7 +3522,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 10,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Penghasil poin cepat & besar untuk Listening + Reading! Ikuti setiap kata dengan kursor mouse; ada NEGATIVE MARKING jadi klik hanya kata yang benar-benar beda.',
+    whvTipId: 'Penyumbang poin besar untuk Listening dan Reading. Ikuti setiap kata dengan kursor; ada negative marking, jadi klik hanya kata yang benar-benar beda.',
     summaryId:
       'Membaca transkrip sambil mendengar audio (15-60 detik), lalu mengklik 5-6 kata tunggal di teks yang berbeda dari suara pembicara.',
     strategyBefore: [
@@ -3382,7 +3532,7 @@ const PTE_TASK_TYPES = [
     strategyDuring: [
       'Letakkan kursor di kata pertama sebelum 10 detik berakhir.',
       'Gerakkan kursor seiring suara pembicara dan klik SEGERA kata yang berbeda.',
-      'Jika tertinggal satu kata, jangan berhenti mencari; segera lompat mengikuti posisi pembicara saat ini. Jangan asal menebak karena salah klik memotong nilai!'
+      'Jika tertinggal satu kata, jangan berhenti mencari; segera lompat mengikuti posisi pembicara saat ini. Jangan asal menebak karena salah klik memotong nilai.'
     ],
     languageFocus: 'Perbedaan bunyi tipis seperti prefiks/sufiks (increase vs decrease, internal vs external, realistic vs unrealistic).',
     zeroScoreTraps: [
@@ -3410,7 +3560,7 @@ const PTE_TASK_TYPES = [
     prepSeconds: 7,
     responseSeconds: 90,
     hasBeepBeforeRecord: false,
-    whvTipId: 'RAJA SKOR PTE! Setiap kata benar bernilai 1 poin untuk Listening dan Writing. Sisakan minimal 5-6 menit untuk 3-4 soal WFD di akhir tes!',
+    whvTipId: 'Salah satu tipe paling berpengaruh. Setiap kata benar bernilai 1 poin untuk Listening dan Writing. Sisakan 5-6 menit untuk 3-4 soal WFD di akhir tes.',
     summaryId:
       'Mendengarkan satu kalimat singkat (8-13 kata) lalu mengetikkannya persis kata demi kata ke dalam kotak jawaban.',
     strategyBefore: [
@@ -3424,7 +3574,7 @@ const PTE_TASK_TYPES = [
     ],
     languageFocus: 'Cek bentuk singular/plural, artikel, tense kata kerja, dan homofon umum.',
     zeroScoreTraps: [
-      'Kehabisan waktu di bagian Listening sebelum mencapai WFD! Selalu jaga timer Part 3 agar WFD tersisa minimal 5 menit.'
+      'Kehabisan waktu di bagian Listening sebelum mencapai WFD. Selalu jaga timer Part 3 agar WFD tersisa minimal 5 menit.'
     ],
     checklist: [
       'Saya menyisakan cukup waktu di akhir Listening untuk WFD.',
@@ -7828,7 +7978,7 @@ const WHV_30DAY_PLAN = [
         title: 'Kuasai Rumus Aman Write from Dictation & SWT',
         tasks: [
           'Kerjakan 6 soal Write from Dictation menggunakan metode ketik huruf awal.',
-          'Tulis 3 soal Summarize Written Text (tepat 1 kalimat, 35-60 kata).',
+          'Tulis 3 soal Summarize Written Text (tepat 1 kalimat, 35-65 kata).',
           'Ambil Sectional Mock Part 2 atau Mini Mock pertama untuk memetakan skor awal.'
         ],
         practiceLink: 'WFD'
@@ -8617,6 +8767,9 @@ function clampScoreValue(val, min, max) {
   return Math.max(min, Math.min(max, val));
 }
 
+// WFD partial-credit curve exponent (ratio ** 1.6): 11/11 -> 90, 10/11 -> 79, 8/11 -> 58, 3/11 -> 20
+const WFD_CURVE_EXPONENT = 1.6;
+
 function ratioToGse(ratio) {
   const safe = clampScoreValue(Number.isFinite(ratio) ? ratio : 0, 0, 1);
   return Math.round(10 + safe * 80);
@@ -8900,7 +9053,10 @@ function scoreObjectiveQuestion(question, userAnswer) {
   if (code === 'WFD') {
     const text = String(userAnswer || '');
     const diff = computeWordDiff(question.audioText, text);
-    const ratio = diff.accuracyRatio;
+    // Pearson scores WFD per correct word, and the item feeds Listening and Writing heavily.
+    // A linear map gave 32 GSE for 3/11 words; a convex curve keeps near-perfect answers high
+    // while partial recall earns proportionally less toward the estimate.
+    const ratio = Number(Math.pow(diff.accuracyRatio, WFD_CURVE_EXPONENT).toFixed(4));
     return {
       rawScore: diff.effectiveScore,
       maxScore: diff.totalExpected,
@@ -9070,7 +9226,95 @@ function computeKeywordCoverage(keyPoints, userText) {
   };
 }
 
-function makeTraitEntry(key, label, ratio, max, { counted = true, notEvaluated = false, customDisplay = null } = {}) {
+/*
+ * SWT sentence-quality heuristics (zero-dependency):
+ * A real one-sentence summary carries function words (articles, prepositions, conjunctions)
+ * and at least one finite verb. A pile of keywords has neither, so it must not earn
+ * Content/Grammar credit just because the keywords appear.
+ */
+const SWT_FUNCTION_WORDS = new Set([
+  'a', 'an', 'the', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'into', 'over', 'under',
+  'about', 'through', 'between', 'during', 'without', 'within', 'across', 'after', 'before', 'than',
+  'and', 'or', 'but', 'nor', 'so', 'yet', 'as', 'if', 'that', 'which', 'who', 'whom', 'whose', 'when',
+  'while', 'where', 'although', 'though', 'because', 'since', 'whereas', 'unless', 'despite', 'not',
+  'this', 'these', 'those', 'their', 'its', 'it', 'they', 'them', 'his', 'her', 'our', 'we', 'such',
+  'both', 'many', 'most', 'more', 'some', 'other', 'also', 'how', 'what', 'can', 'could', 'will',
+  'would', 'should', 'may', 'might', 'must', 'is', 'are', 'was', 'were', 'be', 'been', 'being',
+  'has', 'have', 'had', 'do', 'does', 'did'
+]);
+
+const SWT_COMMON_VERBS = new Set([
+  'is', 'are', 'was', 'were', 'be', 'been', 'has', 'have', 'had', 'do', 'does', 'did', 'can', 'could',
+  'will', 'would', 'should', 'may', 'might', 'must', 'shall',
+  'show', 'shows', 'suggest', 'suggests', 'indicate', 'indicates', 'argue', 'argues', 'explain', 'explains',
+  'help', 'helps', 'make', 'makes', 'cause', 'causes', 'lead', 'leads', 'led', 'reduce', 'reduces',
+  'increase', 'increases', 'improve', 'improves', 'become', 'becomes', 'became', 'remain', 'remains',
+  'require', 'requires', 'allow', 'allows', 'need', 'needs', 'provide', 'provides', 'create', 'creates',
+  'depend', 'depends', 'affect', 'affects', 'face', 'faces', 'feel', 'feels', 'felt', 'find', 'finds',
+  'found', 'keep', 'keeps', 'kept', 'learn', 'learns', 'grow', 'grows', 'grew', 'offer', 'offers',
+  'rely', 'relies', 'risk', 'risks', 'shift', 'shifts', 'struggle', 'struggles', 'adapt', 'adapts',
+  'overcome', 'overcomes', 'support', 'supports', 'enable', 'enables', 'boost', 'boosts', 'lower',
+  'lowers', 'raise', 'raises', 'protect', 'protects', 'benefit', 'benefits', 'claim', 'claims',
+  'believe', 'believes', 'emphasize', 'emphasizes', 'emphasise', 'emphasises', 'describe', 'describes',
+  'tend', 'tends', 'seem', 'seems', 'contribute', 'contributes', 'result', 'results', 'involve',
+  'involves', 'mean', 'means', 'meant', 'take', 'takes', 'took', 'give', 'gives', 'gave', 'get', 'gets',
+  'got', 'use', 'uses', 'work', 'works', 'change', 'changes', 'replace', 'replaces', 'fade', 'fades',
+  'develop', 'develops', 'build', 'builds', 'built', 'join', 'joins', 'blend', 'blends', 'accelerate',
+  'accelerates', 'encourage', 'encourages', 'prevent', 'prevents', 'threaten', 'threatens', 'drive',
+  'drives', 'drove', 'come', 'comes', 'came', 'go', 'goes', 'went', 'see', 'sees', 'saw', 'say', 'says',
+  'said', 'think', 'thinks', 'thought', 'know', 'knows', 'knew', 'let', 'lets', 'put', 'puts', 'set', 'sets'
+]);
+
+function hasLikelyFiniteVerb(tokens) {
+  return tokens.some(
+    (t) =>
+      SWT_COMMON_VERBS.has(t) ||
+      (t.length > 4 && /ed$/.test(t)) ||
+      (t.length > 5 && /(?:izes|ises|ifies|ates)$/.test(t))
+  );
+}
+
+// Splits the source passage into paragraphs and maps each keyPoint to the paragraph(s) it comes from,
+// so Content can reward covering the passage's main ideas rather than raw keyword count.
+function computeMainIdeaCoverage(question, matchedKeyPoints) {
+  const paragraphs = String(question.prompt || '')
+    .split(/\n\s*\n/)
+    .map((p) => tokenizeText(p))
+    .filter((p) => p.length > 0);
+  if (paragraphs.length < 2) return null;
+  const ideaParagraphs = new Set();
+  const coveredParagraphs = new Set();
+  for (const kw of question.keyPoints || []) {
+    const kwTokens = tokenizeText(kw);
+    if (kwTokens.length === 0) continue;
+    paragraphs.forEach((pTokens, idx) => {
+      if (tokenSubarrayMatch(pTokens, kwTokens)) {
+        ideaParagraphs.add(idx);
+        if (matchedKeyPoints.includes(kw)) coveredParagraphs.add(idx);
+      }
+    });
+  }
+  if (ideaParagraphs.size === 0) return null;
+  return coveredParagraphs.size / ideaParagraphs.size;
+}
+
+function findOverusedWords(tokens) {
+  const counts = new Map();
+  for (const t of tokens) {
+    if (['a', 'an', 'the', 'of', 'to', 'in'].includes(t)) continue;
+    counts.set(t, (counts.get(t) || 0) + 1);
+  }
+  const limit = Math.max(3, Math.ceil(tokens.length * 0.12));
+  return [...counts.entries()].filter(([w, n]) => n > limit || (n >= 3 && !SWT_FUNCTION_WORDS.has(w))).map(([w]) => w);
+}
+
+function makeTraitEntry(
+  key,
+  label,
+  ratio,
+  max,
+  { counted = true, notEvaluated = false, customDisplay = null, note = null } = {}
+) {
   if (notEvaluated || ratio === null || ratio === undefined) {
     return {
       key,
@@ -9080,7 +9324,8 @@ function makeTraitEntry(key, label, ratio, max, { counted = true, notEvaluated =
       ratio: null,
       counted: false,
       notEvaluated: true,
-      display: customDisplay || 'Tidak dinilai'
+      display: customDisplay || 'Tidak dinilai',
+      note
     };
   }
   const safeRatio = clampScoreValue(ratio, 0, 1);
@@ -9094,7 +9339,8 @@ function makeTraitEntry(key, label, ratio, max, { counted = true, notEvaluated =
     ratio: safeRatio,
     counted,
     notEvaluated: false,
-    display
+    display,
+    note
   };
 }
 
@@ -9150,6 +9396,15 @@ function scoreWritingQuestion(question, userText) {
       };
     }
 
+    // Sentence-quality signals: finite verb, share of function words, keyword stuffing, repetition
+    const hasVerb = hasLikelyFiniteVerb(tokens);
+    const functionWordRatio = tokens.length > 0 ? tokens.filter((t) => SWT_FUNCTION_WORDS.has(t)).length / tokens.length : 0;
+    const matchedKeyTokens = new Set((coverage.matched || []).flatMap((kw) => tokenizeText(kw)));
+    const keywordDensity =
+      tokens.length > 0 ? tokens.filter((t) => [...matchedKeyTokens].some((k) => areSpellingEquivalent(t, k))).length / tokens.length : 0;
+    const overusedWords = findOverusedWords(tokens);
+    const looksLikeKeywordList = functionWordRatio < 0.06 || (!hasVerb && (functionWordRatio < 0.15 || keywordDensity > 0.35));
+
     let formRatio = 1;
     if (allCaps) {
       formRatio = 0;
@@ -9160,6 +9415,11 @@ function scoreWritingQuestion(question, userText) {
     } else if (sentenceCount !== 1) {
       formRatio = 0;
       warnings.push(`Jebakan Skor 0: Terdeteksi ${sentenceCount} kalimat. SWT wajib tepat SATU kalimat utuh.`);
+    } else if (looksLikeKeywordList) {
+      formRatio = 0;
+      warnings.push(
+        'Jebakan Skor 0: Jawaban terbaca seperti daftar kata kunci, bukan satu kalimat utuh (tidak ada kata kerja/kata penghubung yang cukup).'
+      );
     } else if (!/[.]$/.test(text)) {
       formRatio = 0.6;
       warnings.push('Akhiri kalimat ringkasan dengan satu tanda titik (.).');
@@ -9169,10 +9429,35 @@ function scoreWritingQuestion(question, userText) {
       warnings.push('Ringkasan agak terlalu pendek; target nyaman 35-65 kata agar cakupan ide kuat.');
     }
 
-    const rawContentRatio = coverage.notEvaluated ? null : coverage.ratio;
+    // Content = half keyword coverage, half main-idea coverage (one idea per source paragraph)
+    let rawContentRatio = coverage.notEvaluated ? null : coverage.ratio;
+    if (rawContentRatio !== null) {
+      const mainIdeaRatio = computeMainIdeaCoverage(question, coverage.matched || []);
+      if (mainIdeaRatio !== null) {
+        rawContentRatio = clampScoreValue(rawContentRatio * 0.5 + mainIdeaRatio * 0.5, 0, 1);
+        if (mainIdeaRatio < 1) {
+          warnings.push('Belum semua ide utama tiap paragraf masuk ke ringkasan.');
+        }
+      }
+      if (keywordDensity > 0.4 || !hasVerb) {
+        rawContentRatio = Math.min(rawContentRatio, 0.5);
+      }
+    }
+
     const startsCapital = /^[A-Z]/.test(text) ? 0.5 : 0.1;
-    const grammarRatio = clampScoreValue(startsCapital + (connectorHits > 0 ? 0.45 : 0.2), 0, 1);
-    const vocabRatio = clampScoreValue(uniqueRatio * 0.9 + (connectorHits >= 2 ? 0.2 : 0.05), 0, 1);
+    let grammarRatio = clampScoreValue(startsCapital + (connectorHits > 0 ? 0.45 : 0.2), 0, 1);
+    if (!hasVerb) {
+      grammarRatio = 0;
+      warnings.push('Grammar: tidak terdeteksi kata kerja utama, jadi belum terbaca sebagai kalimat lengkap.');
+    } else if (functionWordRatio < 0.12) {
+      grammarRatio = Math.min(grammarRatio, 0.5);
+    }
+
+    let vocabRatio = clampScoreValue(uniqueRatio * 0.9 + (connectorHits >= 2 ? 0.2 : 0.05), 0, 1);
+    if (overusedWords.length > 0) {
+      vocabRatio = clampScoreValue(vocabRatio - 0.3 * overusedWords.length, 0, 1);
+      warnings.push(`Vocabulary: kata diulang berlebihan (${overusedWords.join(', ')}). Pakai sinonim atau parafrase.`);
+    }
 
     if (formRatio === 0) {
       const gatedTraits = [
@@ -9531,7 +9816,8 @@ function scoreSpeakingQuestion(question, payload) {
     longestPauseMs = 0,
     activeSpeechMs = 0,
     avgConfidence = 0.78,
-    selfCheckScore = null
+    selfCheckScore = null,
+    audioCaptured = true
   } = payload || {};
 
   if (question.taskCode === 'PI') {
@@ -9610,6 +9896,40 @@ function scoreSpeakingQuestion(question, payload) {
     } else if (selfRatio !== null) {
       contentRatio = selfRatio;
     }
+  }
+
+  // Typed transcript without any recording: Pronunciation & Oral Fluency cannot be judged from text,
+  // so the item stays unscored (excluded from the estimate) and Content is shown as feedback only.
+  if (audioCaptured === false && spokenWords > 0) {
+    const typedContentDisplay =
+      question.taskCode === 'RA' && diff ? `${diff.matchedCount}/${diff.totalExpected} kata` : null;
+    const noAudioNote = 'Tidak dinilai (tidak ada rekaman suara)';
+    const typedTraits = [
+      makeTraitEntry('content', 'Content', contentNotEvaluated ? null : contentRatio, maxima.content, {
+        counted: false,
+        notEvaluated: contentNotEvaluated,
+        customDisplay: typedContentDisplay,
+        note: contentNotEvaluated ? null : 'Cek isi teks saja (tidak masuk skor)'
+      }),
+      makeTraitEntry('pronunciation', 'Pronunciation', null, maxima.pronunciation, { notEvaluated: true, note: noAudioNote }),
+      makeTraitEntry('oralFluency', 'Oral Fluency', null, maxima.oralFluency, { notEvaluated: true, note: noAudioNote })
+    ];
+    const typedWarning =
+      'Belum ada rekaman suara. Speaking dinilai dari suaramu, jadi jawaban yang cuma diketik tidak diberi skor dan tidak masuk estimasi. Rekam jawabanmu dulu, atau pakai Self-Check 0-5 dengan kotak transkrip dikosongkan.';
+    return {
+      isScored: false,
+      typedOnly: true,
+      ratio: null,
+      gseScore: null,
+      wpm: null,
+      pauseCount: 0,
+      traitScores: typedTraits,
+      traits: traitPctMap(typedTraits),
+      diff,
+      coverage,
+      warnings: [typedWarning],
+      summaryId: 'Transkrip diketik tanpa rekaman: tidak diberi skor Speaking.'
+    };
   }
 
   let pronunciationRatio = 0;
@@ -9756,7 +10076,8 @@ function resolveAttemptRatio(attempt) {
   if (typeof attempt.lastRatio === 'number' && Number.isFinite(attempt.lastRatio)) {
     return clampScoreValue(attempt.lastRatio, 0, 1);
   }
-  if (typeof attempt.lastScore === 'number' && Number.isFinite(attempt.lastScore)) {
+  // GSE is never below 10; a lastScore of 0 is the "not scored yet" placeholder (e.g. typed speaking practice)
+  if (typeof attempt.lastScore === 'number' && Number.isFinite(attempt.lastScore) && attempt.lastScore >= 10) {
     return clampScoreValue((attempt.lastScore - 10) / 80, 0, 1);
   }
   return null;
@@ -11067,11 +11388,13 @@ function toggleQuestionBookmark(state, questionId) {
 }
 
 function exportAppStateJson(state) {
+  // Secrets stay on this device: the Gemini API key is never written into a backup file
+  const { geminiApiKey: _omitKey, ...safeState } = state || {};
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
       app: 'PTE Engine: Belajar PTE Academic',
-      data: state
+      data: safeState
     },
     null,
     2
@@ -11092,11 +11415,12 @@ function importAppStateJson(rawText) {
   }
 
   const base = createInitialAppState();
+  const { geminiApiKey: _ignoredKey, ...candidateWithoutKey } = candidate;
   return {
     ok: true,
     state: {
       ...base,
-      ...candidate,
+      ...candidateWithoutKey,
       version: 2,
       attempts: candidate.attempts && typeof candidate.attempts === 'object' ? candidate.attempts : {},
       bookmarks: Array.isArray(candidate.bookmarks) ? candidate.bookmarks : [],
@@ -11333,7 +11657,8 @@ const uiState = {
   // Mistake book filter
   mistakeFilter: 'all',
   // Mock test state
-  mockSession: null, // { mode, queue, index, startedAt, sectionSecondsLeft, results: [] }
+  mockSession: null, // { mode, queue, index, startedAt, sectionSecondsLeft, results: [], paused, pausedState }
+  sessionContext: 'practice', // which screen owns draftAnswer/timer/recording: practice | mock
   mockReport: null,
   // Mic modal state
   stopTestMicFn: null
@@ -11473,6 +11798,11 @@ function updateMistakeCounterBadge() {
 }
 
 function switchView(viewName, { taskCode = null, questionId = null, materiTab = null } = {}) {
+  // Leaving a running mock through the nav pauses it, so its draft and time left are kept
+  if (uiState.mockSession && !uiState.mockSession.paused && uiState.currentView === 'simulasi' && viewName !== 'simulasi') {
+    const sess = uiState.mockSession;
+    pauseMockSession(sess.queue[sess.index]);
+  }
   clearActiveTimer();
   audioEngine.stopAll();
   uiState.currentView = viewName;
@@ -11519,7 +11849,7 @@ function renderCurrentView() {
   const container = document.getElementById('view-container');
   if (!container) return;
 
-  const isMockActive = uiState.currentView === 'simulasi' && Boolean(uiState.mockSession);
+  const isMockActive = uiState.currentView === 'simulasi' && Boolean(uiState.mockSession) && !uiState.mockSession.paused;
   document.body.classList.toggle('is-exam-fullscreen', isMockActive);
 
   if (uiState.currentView === 'beranda') {
@@ -11540,7 +11870,7 @@ function renderCurrentView() {
     banner.className = 'resume-mock-banner';
     banner.innerHTML = `
       <div>
-        <strong>Simulasi Terjeda (${escapeHtml(sess.mode.toUpperCase())})</strong>
+        <strong>Simulasi Terjeda (${escapeHtml(mockModeLabel(sess.mode))})</strong>
         <span class="helper-text" style="margin-left:8px;">Soal ${sess.index + 1} dari ${sess.queue.length}</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -11549,12 +11879,12 @@ function renderCurrentView() {
       </div>
     `;
     container.prepend(banner);
-    banner.querySelector('#banner-resume-mock')?.addEventListener('click', () => switchView('simulasi'));
+    banner.querySelector('#banner-resume-mock')?.addEventListener('click', () => {
+      resumeMockSession();
+      switchView('simulasi');
+    });
     banner.querySelector('#banner-abort-mock')?.addEventListener('click', () => {
-      clearActiveTimer();
-      clearAudioProgressTimer();
-      audioEngine.stopAll();
-      uiState.mockSession = null;
+      discardMockSession();
       renderCurrentView();
     });
   }
@@ -11570,6 +11900,7 @@ function renderDashboardView(container) {
   const targetCefr = getCefrForScore(data.targetScore);
 
   const highImpactTasks = PTE_TASK_TYPES.filter((t) => t.impactLevel === 'high' || t.isNew2025);
+  const nextStep = getNextPlanStep(data);
   const activeWeekObj = WHV_30DAY_PLAN.find((w) => w.week === uiState.activePlanWeek) || WHV_30DAY_PLAN[0];
 
   const skillCardsHtml = [
@@ -11591,7 +11922,7 @@ function renderDashboardView(container) {
             </div>
             <div class="empty-action-row">
               <p class="helper-text">Belum ada soal ${sk.label} yang dinilai pada progres saat ini.</p>
-              <button type="button" class="btn btn-outline btn-sm" data-jump-task="${sk.firstTask}">Mulai ${sk.firstTask}</button>
+              <button type="button" class="text-btn" data-jump-task="${sk.firstTask}">Latih ${sk.firstTask}</button>
             </div>
             <p class="muted-note">${sk.hint}</p>
           </article>
@@ -11632,15 +11963,15 @@ function renderDashboardView(container) {
   container.innerHTML = `
     <section class="hero-band">
       <div class="hero-copy">
-        <h1>PTE Engine: Belajar PTE Academic</h1>
+        <p class="hero-eyebrow">${daysLeft >= 0 ? `${daysLeft} hari lagi menuju tes` : 'Tanggal tes sudah lewat'}</p>
+        <h1>Latihan PTE Academic, satu hari satu langkah</h1>
         <p class="helper-text">
-          Disusun mengikuti format PTE Academic edisi 2025 (proyek belajar independen, tidak berafiliasi dengan Pearson) untuk persiapan 30 hari menuju target pribadi <strong>${data.targetScore}+</strong> (aman di atas batas minimal WHV <strong>${data.whvMinScore}</strong>).
-          Mencakup seluruh 23 tipe soal: 22 tipe dinilai ditambah Personal Introduction (tidak dinilai).
+          Semua 23 tipe soal format 2025, roadmap 30 hari menuju target <strong>${data.targetScore}</strong>, dan simulasi bergaya ruang tes komputer.
         </p>
         <div class="hero-actions">
-          <button type="button" id="dash-start-ra" class="btn btn-primary">Mulai Latihan Read Aloud</button>
-          <button type="button" id="dash-open-materi" class="btn btn-outline">Buka Pusat Materi</button>
-          <button type="button" id="dash-open-mock" class="btn btn-outline">Simulasi Mini Mock</button>
+          <button type="button" id="dash-continue" class="btn btn-primary">${escapeHtml(nextStep.label)}</button>
+          <button type="button" id="dash-open-mock" class="text-btn">Coba simulasi</button>
+          <button type="button" id="dash-open-materi" class="text-btn">Pusat Materi</button>
         </div>
       </div>
 
@@ -11655,24 +11986,27 @@ function renderDashboardView(container) {
                     ${report.isPartialEstimate ? '<span class="tag tag-amber">Estimasi Parsial &lt; 70%</span> ' : ''}
                     CEFR ${report.cefr.code} (${report.totalAttemptedScored ?? report.totalAttempted} soal dinilai)
                   </span>`
-                : `<span class="muted-note">Kerjakan minimal 1 soal dinilai untuk mulai menghitung estimasi bobot Pearson.</span>
-                   <button type="button" id="dash-empty-action" class="btn btn-outline btn-sm" style="margin-top:6px;align-self:flex-start;">Mulai Soal Pertama</button>`
+                : `<span class="muted-note">Estimasi muncul setelah kamu mengerjakan soal yang dinilai.</span>`
             }
           </div>
           <div class="metric-pair">
-            <span class="metric-label">Target Pribadi / WHV Min</span>
+            <span class="metric-label">Target / batas WHV</span>
             <span class="metric-big">${data.targetScore} <small style="font-size:0.9rem;color:var(--text-muted)">/ min ${data.whvMinScore}</small></span>
             <span class="muted-note">CEFR ${targetCefr.code} | ${daysLeft >= 0 ? `${daysLeft} hari menuju tes` : 'Jadwal tes terlewat'}</span>
           </div>
         </div>
-        <div>
-          <span class="field-label">Pilih Cepat Target Skor:</span>
-          <div class="preset-strip">
+        <div class="form-row">
+          <label for="dash-target-select" class="field-label">Ganti target</label>
+          <select id="dash-target-select" class="inline-select">
             ${SCORE_PRESETS.map(
-              (p) =>
-                `<button type="button" class="preset-btn ${data.targetScore === p.score ? 'is-selected' : ''}" data-preset-score="${p.score}">${escapeHtml(p.label)}</button>`
+              (p) => `<option value="${p.score}" ${data.targetScore === p.score ? 'selected' : ''}>${escapeHtml(p.label)}</option>`
             ).join('')}
-          </div>
+            ${
+              SCORE_PRESETS.some((p) => p.score === data.targetScore)
+                ? ''
+                : `<option value="${data.targetScore}" selected>Target sendiri (${data.targetScore})</option>`
+            }
+          </select>
         </div>
       </aside>
     </section>
@@ -11725,6 +12059,8 @@ function renderDashboardView(container) {
           <span class="tag tag-navy">${countCompletedPlanTasks()} / ${countTotalPlanTasks()} selesai</span>
         </div>
 
+        ${renderPlanCalendarHtml(data, daysLeft)}
+
         <div class="week-tabs" role="tablist" aria-label="Pilih minggu belajar">
           ${WHV_30DAY_PLAN.map(
             (w) =>
@@ -11762,15 +12098,12 @@ function renderDashboardView(container) {
         </div>
       </div>
     </section>
-
-    <aside class="disclaimer-box" aria-label="Catatan estimasi skor">
-      ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
-      <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
-    </aside>
   `;
 
-  container.querySelector('#dash-start-ra')?.addEventListener('click', () => switchView('latihan', { taskCode: 'RA' }));
-  container.querySelector('#dash-empty-action')?.addEventListener('click', () => switchView('latihan', { taskCode: 'RA' }));
+  container.querySelector('#dash-continue')?.addEventListener('click', () => {
+    if (nextStep.week) uiState.activePlanWeek = nextStep.week;
+    switchView('latihan', { taskCode: nextStep.taskCode });
+  });
   container.querySelector('#dash-toggle-priority')?.addEventListener('click', () => {
     uiState.priorityExpanded = !uiState.priorityExpanded;
     renderDashboardView(container);
@@ -11778,12 +12111,10 @@ function renderDashboardView(container) {
   container.querySelector('#dash-open-materi')?.addEventListener('click', () => switchView('materi'));
   container.querySelector('#dash-open-mock')?.addEventListener('click', () => switchView('simulasi'));
 
-  container.querySelectorAll('[data-preset-score]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextTarget = Number(btn.dataset.presetScore);
-      persistAppData({ ...uiState.appData, targetScore: nextTarget });
-      renderDashboardView(container);
-    });
+  container.querySelector('#dash-target-select')?.addEventListener('change', (ev) => {
+    const nextTarget = Number(ev.target.value);
+    persistAppData({ ...uiState.appData, targetScore: nextTarget });
+    renderDashboardView(container);
   });
 
   container.querySelectorAll('[data-jump-task]').forEach((btn) => {
@@ -11799,6 +12130,13 @@ function renderDashboardView(container) {
 
   wireTablistKeyboard(container, '[data-plan-week]');
 
+  container.querySelectorAll('[data-cal-week]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.activePlanWeek = Number(btn.dataset.calWeek);
+      renderDashboardView(container);
+    });
+  });
+
   container.querySelectorAll('[data-plan-key]').forEach((chk) => {
     chk.addEventListener('change', () => {
       const nextPlan = { ...uiState.appData.planDone, [chk.dataset.planKey]: chk.checked };
@@ -11806,6 +12144,57 @@ function renderDashboardView(container) {
       renderDashboardView(container);
     });
   });
+}
+
+// "Hari 1-2" -> [1, 2], "Hari 30" -> [30]
+function parsePlanDayRange(dayLabel) {
+  const nums = String(dayLabel || '').match(/\d+/g) || [];
+  const start = Number(nums[0]);
+  const end = Number(nums[1] || nums[0]);
+  if (!Number.isFinite(start)) return [];
+  const out = [];
+  for (let d = start; d <= end; d++) out.push(d);
+  return out;
+}
+
+function getPlanDayStatus(dayItem, planDone) {
+  const doneCount = dayItem.tasks.filter((_, idx) => planDone[`${dayItem.id}_${idx}`]).length;
+  if (doneCount === 0) return 'todo';
+  return doneCount === dayItem.tasks.length ? 'done' : 'partial';
+}
+
+function getNextPlanStep(data) {
+  for (const week of WHV_30DAY_PLAN) {
+    for (const dayItem of week.days) {
+      if (getPlanDayStatus(dayItem, data.planDone || {}) !== 'done') {
+        return { label: `Lanjut ${dayItem.day}: latihan ${dayItem.practiceLink}`, taskCode: dayItem.practiceLink, week: week.week };
+      }
+    }
+  }
+  return { label: 'Latihan bebas', taskCode: 'RA', week: null };
+}
+
+// 30 cells, one per day of the plan: filled when that day's checklist is done, outlined for today
+function renderPlanCalendarHtml(data, daysLeft) {
+  const todayIdx = Number.isFinite(daysLeft) ? 31 - daysLeft : null;
+  const cells = [];
+  for (const week of WHV_30DAY_PLAN) {
+    for (const dayItem of week.days) {
+      const status = getPlanDayStatus(dayItem, data.planDone || {});
+      for (const d of parsePlanDayRange(dayItem.day)) {
+        cells[d] = { d, status, week: week.week, title: dayItem.title };
+      }
+    }
+  }
+  const items = [];
+  for (let d = 1; d <= 30; d++) {
+    const c = cells[d] || { d, status: 'todo', week: Math.min(4, Math.ceil(d / 7.5)), title: '' };
+    const label = `Hari ${d}${c.title ? `: ${c.title}` : ''} (${c.status === 'done' ? 'selesai' : c.status === 'partial' ? 'sebagian' : 'belum'})`;
+    items.push(
+      `<button type="button" class="plan-cal-cell is-${c.status} ${todayIdx === d ? 'is-today' : ''}" data-cal-week="${c.week}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${d}</button>`
+    );
+  }
+  return `<div class="plan-calendar" aria-label="Kalender progres 30 hari">${items.join('')}</div>`;
 }
 
 function countTotalPlanTasks() {
@@ -11829,6 +12218,11 @@ function renderPracticeView(container) {
       uiState.activeQuestionId = activeQ.id;
       resetQuestionSession(activeQ);
     }
+  }
+  // Coming back from a (paused) mock: never reuse the mock's draft, timer or recording
+  if (activeQ && uiState.sessionContext !== 'practice') {
+    uiState.sessionContext = 'practice';
+    resetQuestionSession(activeQ);
   }
 
   const sections = [
@@ -11947,6 +12341,7 @@ function renderPracticeView(container) {
     btn.addEventListener('click', () => {
       uiState.mobileSidebarOpen = false;
       switchView('latihan', { taskCode: btn.dataset.selectTask });
+      scrollToActiveQuestion();
     });
   });
 
@@ -12038,9 +12433,13 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
           >
             ${uiState.scratchpadOpen ? 'Close Noteboard' : 'Erasable Noteboard'}
           </button>
-          <button type="button" id="sim-start-timer" class="cbt-btn-subtle">
-            ${uiState.timerIntervalId ? 'Reset Timer' : 'Start Timer'}
-          </button>
+          ${
+            isMock
+              ? ''
+              : `<button type="button" id="sim-start-timer" class="cbt-btn-subtle">
+                  ${uiState.timerIntervalId ? 'Ulang timer' : 'Mulai timer'}
+                </button>`
+          }
         </div>
       </div>
 
@@ -12065,11 +12464,11 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
         </div>
         <div class="cbt-bottom-actions">
           <button type="button" id="cbt-primary-submit" class="btn btn-primary" ${uiState.isSubmitting ? 'disabled' : ''}>
-            ${isMock ? 'Next &rarr;' : isSpeaking ? 'Check Score' : 'Check Answer'}
+            ${isMock ? 'Next &rarr;' : isSpeaking ? 'Cek skor' : 'Cek jawaban'}
           </button>
           ${
             !isMock
-              ? `<button type="button" id="sim-next-question" class="btn btn-navy">Next Question &rarr;</button>`
+              ? `<button type="button" id="sim-next-question" class="btn btn-outline">Soal berikutnya &rarr;</button>`
               : ''
           }
         </div>
@@ -12104,10 +12503,10 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
   });
 
   mountEl.querySelector('#cbt-save-exit')?.addEventListener('click', () => {
-    clearActiveTimer();
-    clearAudioProgressTimer();
-    audioEngine.stopAll();
-    uiState.mockSession = null;
+    if (uiState.speakingStage === 'recording' && typeof uiState._stopSpeakingRecFn === 'function') {
+      uiState._stopSpeakingRecFn();
+    }
+    pauseMockSession(question);
     document.body.classList.remove('is-exam-fullscreen');
     renderSimulationView(document.getElementById('view-container'));
   });
@@ -12149,12 +12548,13 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
         const textVal = String(
           uiState.draftAnswer || mountEl.querySelector('#sp-transcript-input')?.value || ''
         ).trim();
+        // No recording: never invent duration/confidence for a typed transcript
         const basePayload = uiState.recordedPayload || {
-          durationSec: 15,
+          durationSec: 0,
           pauseCount: 0,
           longestPauseMs: 0,
-          activeSpeechMs: textVal ? 6000 : 0,
-          avgConfidence: 0.8
+          activeSpeechMs: 0,
+          audioCaptured: false
         };
         const result = scoreSpeakingQuestion(question, {
           ...basePayload,
@@ -12190,7 +12590,7 @@ function startCountdownTimer(mountEl, onExpire = null, onTick = null) {
   const pill = mountEl.querySelector('#sim-timer-display');
   if (pill) pill.textContent = formatClock(uiState.timerSecondsLeft);
   const timerBtn = mountEl.querySelector('#sim-start-timer');
-  if (timerBtn) timerBtn.textContent = 'Reset Timer';
+  if (timerBtn) timerBtn.textContent = 'Ulang timer';
   if (onTick) onTick(uiState.timerSecondsLeft);
 
   uiState.timerIntervalId = setInterval(() => {
@@ -12235,7 +12635,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
   let stimulusHtml = '';
   if (question.taskCode === 'PI' || question.taskCode === 'RA') {
     const textDisplay =
-      question.taskCode === 'RA' && uiState.senseGroupPreview && Array.isArray(question.senseGroups)
+      question.taskCode === 'RA' && !isMock && uiState.senseGroupPreview && Array.isArray(question.senseGroups)
         ? question.senseGroups.map((ch) => `<span class="sense-group-chunk">${escapeHtml(ch)}</span>`).join(' ')
         : escapeHtml(question.prompt);
 
@@ -12249,7 +12649,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
       </div>
       <div class="academic-passage">${textDisplay}</div>
       ${
-        question.taskCode === 'RA'
+        question.taskCode === 'RA' && !isMock
           ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" id="sp-toggle-sense" class="btn btn-outline btn-sm">
                 ${uiState.senseGroupPreview ? 'Sembunyikan Sense Groups' : 'Tampilkan Sense Groups (Panduan Jeda)'}
@@ -12362,15 +12762,23 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
 
       <div class="speaking-flow-bar">
         <div class="speaking-primary-flow" role="group" aria-label="Alur berurutan Speaking">
-          <button type="button" id="sp-btn-prep" class="btn btn-outline btn-sm" ${
-            uiState.speakingStage === 'recording' ? 'disabled' : ''
-          }>1. Prep (${taskMeta.prepSeconds}s)</button>
-          <button type="button" id="sp-btn-record" class="btn btn-primary btn-sm" ${
-            uiState.speakingStage === 'recording' ? 'disabled' : ''
-          }>2. Rekam</button>
+          ${
+            isMock || taskMeta.prepSeconds <= 0
+              ? ''
+              : `<button type="button" id="sp-btn-prep" class="btn btn-outline btn-sm" ${
+                  uiState.speakingStage === 'recording' ? 'disabled' : ''
+                }>Persiapan (${taskMeta.prepSeconds} dtk)</button>`
+          }
+          ${
+            isMock
+              ? ''
+              : `<button type="button" id="sp-btn-record" class="btn btn-primary btn-sm" ${
+                  uiState.speakingStage === 'recording' ? 'disabled' : ''
+                }>Rekam</button>`
+          }
           <button type="button" id="sp-btn-stop" class="btn btn-navy btn-sm" ${
             uiState.speakingStage !== 'recording' ? 'disabled' : ''
-          }>3. Selesai Rekam</button>
+          }>${isMock ? 'Stop' : 'Selesai rekam'}</button>
         </div>
       </div>
 
@@ -12423,24 +12831,32 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     <div>
       <label for="sp-transcript-input" class="field-label">
         ${
-          speechInfo.supported
-            ? 'Transkrip Suara (Otomatis via Chrome/Edge atau edit manual sebelum dinilai):'
-            : 'Transkrip Jawaban Manual (wajib diisi jika memakai penilaian berbasis teks, atau gunakan Self-Check 0-5):'
+          isMock
+            ? 'Transkrip Suara (otomatis dari rekaman, tidak bisa diedit saat Simulasi):'
+            : speechInfo.supported
+              ? 'Transkrip Suara (Otomatis via Chrome/Edge atau edit manual sebelum dinilai):'
+              : 'Transkrip Jawaban Manual (untuk cek isi; skor Speaking butuh rekaman suara atau Self-Check 0-5):'
         }
       </label>
       <textarea
         id="sp-transcript-input"
         rows="3"
         class="textarea-field"
+        ${isMock ? 'readonly aria-readonly="true"' : ''}
         placeholder="${
-          speechInfo.supported
-            ? 'Saat merekam di Chrome/Edge desktop online, transkrip muncul di sini. Kamu juga bisa mengetik atau mengedit teksnya.'
-            : 'Browser ini tidak mendukung transkrip otomatis live. Ketik apa yang kamu ucapkan di sini atau pilih Self-Check 0-5 di bawah.'
+          isMock
+            ? 'Transkrip muncul otomatis saat kamu merekam.'
+            : speechInfo.supported
+              ? 'Saat merekam di Chrome/Edge desktop online, transkrip muncul di sini. Kamu juga bisa mengetik atau mengedit teksnya.'
+              : 'Browser ini tidak mendukung transkrip otomatis live. Ketik apa yang kamu ucapkan di sini atau pilih Self-Check 0-5 di bawah.'
         }"
       >${escapeHtml(typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : payload?.transcript || '')}</textarea>
     </div>
 
-    <div class="speaking-secondary-tools">
+    ${
+      isMock
+        ? ''
+        : `<div class="speaking-secondary-tools">
       <label for="sp-self-check" class="muted-note">Self-Check 0-5 (fallback jika mic/STT tidak tersedia):</label>
       <select id="sp-self-check" class="inline-select" style="margin:0;">
         <option value="">Otomatis dari suara &amp; transkrip</option>
@@ -12451,7 +12867,8 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         <option value="1">1 / 5 - Sangat terbata / isi minimal</option>
         <option value="0">0 / 5 - Tidak menjawab / tidak relevan</option>
       </select>
-    </div>
+    </div>`
+    }
   `;
 
   if (question.taskCode === 'DI') {
@@ -12502,7 +12919,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     if (trRes.ok && trRes.transcript) {
       uiState.draftAnswer = trRes.transcript;
       if (uiState.recordedPayload) uiState.recordedPayload.transcript = trRes.transcript;
-      uiState.speakingNotice = 'Transkrip via Gemini selesai. Kamu bisa mengedit teksnya sebelum klik Hitung Skor.';
+      uiState.speakingNotice = 'Transkrip via Gemini selesai. Kamu bisa mengedit teksnya sebelum klik Cek skor.';
     } else {
       uiState.speakingNotice = trRes.error || 'Gagal mentranskrip audio lewat Gemini lokal.';
     }
@@ -12516,7 +12933,20 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     });
   });
 
-  wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+  // Mock: like the real test, recording follows the audio automatically (prep and beep where the task has them)
+  wireAudioPlayerButton(bodyEl, question, taskMeta, {
+    strict,
+    onAudioEnd: () => {
+      if (!isMock || uiState.speakingStage !== 'ready') return;
+      if (taskMeta.prepSeconds > 0) {
+        startPrepFlow();
+      } else if (taskMeta.hasBeepBeforeRecord) {
+        audioEngine.playBeep(300, 880).then(() => startRecFlow());
+      } else {
+        startRecFlow();
+      }
+    }
+  });
 
   const startRecFlow = async () => {
     const errEl = bodyEl.querySelector('#sp-mic-error');
@@ -12661,10 +13091,12 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
   });
 
   if (isMock && uiState.speakingStage === 'ready' && !uiState.timerIntervalId) {
-    if (taskMeta.prepSeconds > 0) {
+    if (hasAudioStimulus) {
+      if (uiState.audioPlayedCount === 0) bodyEl.querySelector('#btn-play-stimulus')?.click();
+    } else if (taskMeta.prepSeconds > 0) {
       startPrepFlow();
     } else {
-      startCountdownTimer(mountEl);
+      startRecFlow();
     }
   }
 }
@@ -12953,7 +13385,7 @@ function renderReadingTaskBody(bodyEl, mountEl, question) {
                       <div class="ro-item" draggable="true" data-ro-drag="${id}">
                         <span>${escapeHtml(s.text)}</span>
                         <div class="ro-item-actions">
-                          <button type="button" class="btn btn-outline btn-sm" data-ro-to-target="${id}">Pindah ke Kanan</button>
+                          <button type="button" class="btn btn-outline btn-sm" data-ro-to-target="${id}">Pindah ke Target</button>
                         </div>
                       </div>
                     `;
@@ -12966,7 +13398,7 @@ function renderReadingTaskBody(bodyEl, mountEl, question) {
           <h3>Target (Urutan Jawabanmu)</h3>
           ${
             stateObj.targetIds.length === 0
-              ? '<p class="muted-note">Belum ada kalimat dipilih. Klik "Pindah ke Kanan" atau tarik kotak ke sini.</p>'
+              ? '<p class="muted-note">Belum ada kalimat dipilih. Klik "Pindah ke Target" atau tarik kotak ke sini.</p>'
               : stateObj.targetIds
                   .map((id, idx) => {
                     const s = sentenceMap.get(id);
@@ -13277,7 +13709,7 @@ function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
     <div class="pte-status-box">
       <div class="pte-status-header">
         <span>Audio Status</span>
-        <span class="muted-note" style="font-family:var(--font-mono);font-size:0.76rem;">
+        <span class="muted-note" style="font-variant-numeric:tabular-nums;font-size:0.76rem;">
           ${uiState.appData.audioRate}x | ${escapeHtml(uiState.appData.audioAccent)}${
             showBeepInfo ? ' | BEEP' : ''
           }${audioPlayed > 0 ? ` | ${audioPlayed}x` : ''}
@@ -13301,7 +13733,7 @@ function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
   `;
 }
 
-function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
+function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict, onAudioEnd = null }) {
   const playBtn = bodyEl.querySelector('#btn-play-stimulus');
   const stopBtn = bodyEl.querySelector('#btn-stop-stimulus');
   const statusEl = bodyEl.querySelector('#audio-play-status');
@@ -13339,6 +13771,7 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
         if (progressFill) progressFill.style.width = '100%';
         if (statusEl) statusEl.textContent = 'Current Status: Completed';
         bodyEl.querySelectorAll('.speaker-turn').forEach((el) => el.classList.remove('is-speaking'));
+        if (typeof onAudioEnd === 'function') onAudioEnd();
       },
       onError: (msg) => {
         clearAudioProgressTimer();
@@ -13380,7 +13813,6 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
 /* ---------------- RESULT PANEL & OPTIONAL GEMINI REVIEW ---------------- */
 function renderResultPanelHtml(question, taskMeta, res) {
   const target = Number(uiState.appData.targetScore) || 40;
-  const minWhv = Number(uiState.appData.whvMinScore) || 24;
   const gse = typeof res.gseScore === 'number' ? res.gseScore : null;
   const progressReport = computeIntegratedScoreReport(uiState.appData.attempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
   const statusBadge =
@@ -13388,11 +13820,8 @@ function renderResultPanelHtml(question, taskMeta, res) {
       ? '<span class="tag tag-navy">Unscored</span>'
       : res.contentGateTriggered
         ? '<span class="tag tag-err">Content Gate (Skor 10)</span>'
-        : gse >= target
-          ? `<span class="tag tag-ok">Mencapai Target (${target}+)</span>`
-          : gse >= minWhv
-            ? `<span class="tag tag-teal">Di Atas Min WHV (${minWhv}+)</span>`
-            : `<span class="tag tag-err">Perlu Ditingkatkan</span>`;
+        : // One item is not an overall score, so no per-question "pass"/WHV label
+          '<span class="tag tag-navy">Estimasi per soal</span>';
 
   const gseScaleHtml =
     gse !== null
@@ -13421,16 +13850,18 @@ function renderResultPanelHtml(question, taskMeta, res) {
           const isNotEvaluated = Boolean(tr.notEvaluated);
           const pct = isNotEvaluated ? 0 : Math.max(0, Math.min(100, Math.round((tr.ratio || 0) * 100)));
           const uncounted = tr.counted === false || isNotEvaluated;
-          const note = isNotEvaluated
-            ? 'Tidak dinilai (soal tanpa key points)'
-            : tr.counted === false
-              ? 'Feedback saja (tidak dihitung: Content Gate / Form 0)'
-              : '';
+          const note = tr.note
+            ? tr.note
+            : isNotEvaluated
+              ? 'Tidak dinilai (soal tanpa key points)'
+              : tr.counted === false
+                ? 'Feedback saja (tidak dihitung: Content Gate / Form 0)'
+                : '';
           return `
             <div class="trait-scale-card ${uncounted ? 'is-uncounted' : ''}">
               <div class="trait-scale-top">
                 <span class="muted-note" style="font-size:0.82rem;font-weight:700;">${escapeHtml(tr.label || tr.key)}</span>
-                <strong style="font-family:var(--font-mono);font-size:0.95rem;">${escapeHtml(tr.display || (tr.max ? `${tr.score ?? 0}/${tr.max}` : `${pct}%`))}</strong>
+                <strong style="font-variant-numeric:tabular-nums;font-size:0.95rem;">${escapeHtml(tr.display || (tr.max ? `${tr.score ?? 0}/${tr.max}` : `${pct}%`))}</strong>
               </div>
               <div class="trait-scale-bar" aria-hidden="true">
                 <div class="trait-scale-fill" style="width:${pct}%"></div>
@@ -13448,7 +13879,7 @@ function renderResultPanelHtml(question, taskMeta, res) {
           ([k, v]) => `
           <div class="trait-box">
             <div class="muted-note" style="text-transform:uppercase;font-size:0.8rem;font-weight:700;">${escapeHtml(k)}</div>
-            <div style="font-size:1.15rem;font-weight:700;font-family:var(--font-mono);">${v === null || v === undefined ? 'N/A' : `${v}%`}</div>
+            <div style="font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;">${v === null || v === undefined ? 'N/A' : `${v}%`}</div>
           </div>
         `
         )
@@ -13568,9 +13999,7 @@ function renderResultPanelHtml(question, taskMeta, res) {
       <div class="disclaimer-box">
         <strong>Cakupan progres saat ini:</strong> ${progressReport.coveragePercent}% dari total bobot tipe soal${
           progressReport.isPartialEstimate ? ' (Estimasi Parsial — belum mewakili tes penuh).' : '.'
-        }<br />
-        ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
-        <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
+        }
       </div>
 
       ${
@@ -13635,6 +14064,18 @@ function shuffleArray(arr) {
   return copy;
 }
 
+const MOCK_MODE_LABELS = {
+  mini: 'Mini Mock',
+  part1: 'Part 1',
+  part2: 'Part 2',
+  part3: 'Part 3',
+  full: 'Full Mock'
+};
+
+function mockModeLabel(mode) {
+  return MOCK_MODE_LABELS[mode] || String(mode || '').toUpperCase();
+}
+
 function buildMockQueue(mode) {
   const attempts = uiState.appData.attempts || {};
   const pick = (code, n) => {
@@ -13675,6 +14116,10 @@ function buildMockQueue(mode) {
       ...pick('WFD', 2)
     ];
   }
+  if (mode === 'full') {
+    // Full mock: every task type in test order, at the low end of Pearson's item range (about 2 hours)
+    return PTE_TASK_TYPES.flatMap((t) => pick(t.code, parseInt(t.taskCountRange, 10) || 1));
+  }
   // Mini Mock (~25 mins cross-section)
   return [
     ...pick('RA', 1),
@@ -13700,11 +14145,95 @@ function startMockSession(mode) {
     queue,
     index: 0,
     startedAt: new Date().toISOString(),
-    results: []
+    results: [],
+    paused: false,
+    pausedState: null
   };
   uiState.mockReport = null;
+  uiState.sessionContext = 'mock';
   resetQuestionSession(queue[0]);
+  persistPausedMock();
   renderCurrentView();
+}
+
+// Saved copy of an unfinished mock so Save & Exit (or closing the tab) can be resumed later
+function persistPausedMock() {
+  const sess = uiState.mockSession;
+  const pausedMock = sess
+    ? {
+        mode: sess.mode,
+        queueIds: sess.queue.map((q) => q.id),
+        index: sess.index,
+        startedAt: sess.startedAt,
+        results: sess.results,
+        pausedState: sess.pausedState || null
+      }
+    : null;
+  persistAppData({ ...uiState.appData, pausedMock });
+}
+
+function restorePausedMockFromStorage() {
+  const saved = uiState.appData.pausedMock;
+  if (!saved || !Array.isArray(saved.queueIds)) return;
+  const queue = saved.queueIds.map((id) => QUESTION_MAP.get(id)).filter(Boolean);
+  if (queue.length !== saved.queueIds.length || saved.index >= queue.length) {
+    uiState.appData = { ...uiState.appData, pausedMock: null };
+    return;
+  }
+  uiState.mockSession = {
+    mode: saved.mode,
+    queue,
+    index: saved.index,
+    startedAt: saved.startedAt,
+    results: Array.isArray(saved.results) ? saved.results : [],
+    paused: true,
+    pausedState: saved.pausedState || null
+  };
+}
+
+function pauseMockSession(question) {
+  const sess = uiState.mockSession;
+  clearActiveTimer();
+  clearAudioProgressTimer();
+  audioEngine.stopAll();
+  if (!sess) return;
+  const taskMeta = TASK_META_MAP.get(question.taskCode);
+  const isSpeakingItem = taskMeta?.section === 'speaking';
+  sess.paused = true;
+  // Speaking items restart on resume (a recording cannot be continued); other items keep the draft and time left
+  sess.pausedState = isSpeakingItem
+    ? null
+    : {
+        questionId: question.id,
+        draftAnswer: JSON.parse(JSON.stringify(uiState.draftAnswer ?? null)),
+        timerSecondsLeft: uiState.timerSecondsLeft
+      };
+  persistPausedMock();
+}
+
+function resumeMockSession() {
+  const sess = uiState.mockSession;
+  if (!sess) return;
+  const currentQ = sess.queue[sess.index];
+  sess.paused = false;
+  uiState.sessionContext = 'mock';
+  resetQuestionSession(currentQ);
+  const saved = sess.pausedState;
+  if (saved && saved.questionId === currentQ.id) {
+    uiState.draftAnswer = saved.draftAnswer;
+    if (typeof saved.timerSecondsLeft === 'number' && saved.timerSecondsLeft > 0) {
+      uiState.timerSecondsLeft = saved.timerSecondsLeft;
+    }
+  }
+  sess.pausedState = null;
+}
+
+function discardMockSession() {
+  clearActiveTimer();
+  clearAudioProgressTimer();
+  audioEngine.stopAll();
+  uiState.mockSession = null;
+  persistPausedMock();
 }
 
 function formatMockUserAnswerText(question, draftAnswer, recordedPayload) {
@@ -13833,7 +14362,7 @@ function advanceMockQuestion(question, gseScore, resultObj) {
       items: sess.results
     };
     const nextHistory = [entry, ...(uiState.appData.mockHistory || [])].slice(0, 15);
-    persistAppData({ ...uiState.appData, mockHistory: nextHistory });
+    persistAppData({ ...uiState.appData, mockHistory: nextHistory, pausedMock: null });
     uiState.mockSession = null;
     uiState.mockReport = entry;
     renderCurrentView();
@@ -13842,13 +14371,17 @@ function advanceMockQuestion(question, gseScore, resultObj) {
 
   const nextQ = sess.queue[sess.index];
   resetQuestionSession(nextQ);
+  persistPausedMock();
   renderCurrentView();
 }
 
 function renderSimulationView(container) {
-  if (uiState.mockSession) {
+  if (uiState.mockSession && !uiState.mockSession.paused) {
     const sess = uiState.mockSession;
     const currentQ = sess.queue[sess.index];
+    if (uiState.sessionContext !== 'mock') {
+      resumeMockSession();
+    }
 
     container.innerHTML = `<div id="mock-card-mount"></div>`;
     const mount = container.querySelector('#mock-card-mount');
@@ -13875,6 +14408,21 @@ function renderSimulationView(container) {
       </p>
     </div>
 
+    ${
+      uiState.mockSession && uiState.mockSession.paused
+        ? `<div class="card mock-resume-card">
+            <div>
+              <h2>Simulasi belum selesai</h2>
+              <p class="helper-text">${escapeHtml(mockModeLabel(uiState.mockSession.mode))}, soal ${uiState.mockSession.index + 1} dari ${uiState.mockSession.queue.length}. Jawaban yang sudah dikirim tetap tersimpan.</p>
+            </div>
+            <div class="mock-resume-actions">
+              <button type="button" class="btn btn-primary" id="sim-resume-mock">Lanjutkan simulasi</button>
+              <button type="button" class="cbt-btn-subtle" id="sim-discard-mock">Buang</button>
+            </div>
+          </div>`
+        : ''
+    }
+
     <div class="mock-grid">
       <article class="card mock-card-recommended" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
         <div>
@@ -13885,6 +14433,17 @@ function renderSimulationView(container) {
           </p>
         </div>
         <button type="button" class="btn btn-primary" data-start-mock="mini">Mulai Mini Mock</button>
+      </article>
+
+      <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+        <div>
+          <span class="tag tag-navy">Tes lengkap</span>
+          <h2 style="margin-top:8px;">Full Mock: Part 1 sampai 3</h2>
+          <p class="helper-text" style="margin-top:6px;">
+            66 soal dari 23 tipe dengan urutan dan jumlah seperti tes asli, sekitar 2 jam. Bisa disimpan di tengah jalan lalu dilanjutkan.
+          </p>
+        </div>
+        <button type="button" class="btn btn-outline" data-start-mock="full">Mulai Full Mock</button>
       </article>
 
       <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
@@ -13937,7 +14496,7 @@ function renderSimulationView(container) {
                   });
                   return `<button type="button" class="preset-btn ${isSel ? 'is-selected' : ''}" data-select-mock-report="${escapeHtml(
                     h.id
-                  )}">#${i + 1} ${escapeHtml(h.mode.toUpperCase())} (${h.overall ?? '--'}) | ${escapeHtml(dt)}</button>`;
+                  )}">#${i + 1} ${escapeHtml(mockModeLabel(h.mode))} (${h.overall ?? '--'}) | ${escapeHtml(dt)}</button>`;
                 })
                 .join('')}
             </div>
@@ -13958,7 +14517,24 @@ function renderSimulationView(container) {
   `;
 
   container.querySelectorAll('[data-start-mock]').forEach((btn) => {
-    btn.addEventListener('click', () => startMockSession(btn.dataset.startMock));
+    btn.addEventListener('click', () => {
+      if (
+        uiState.mockSession &&
+        !window.confirm('Ada simulasi yang belum selesai. Mulai simulasi baru dan buang yang lama?')
+      ) {
+        return;
+      }
+      startMockSession(btn.dataset.startMock);
+    });
+  });
+
+  container.querySelector('#sim-resume-mock')?.addEventListener('click', () => {
+    resumeMockSession();
+    renderCurrentView();
+  });
+  container.querySelector('#sim-discard-mock')?.addEventListener('click', () => {
+    discardMockSession();
+    renderCurrentView();
   });
 
   container.querySelectorAll('[data-select-mock-report]').forEach((btn) => {
@@ -13998,7 +14574,7 @@ function renderScoreReportCardHtml(report) {
         : coveragePercent < 70;
   const verdict =
     overall >= target
-      ? `Selamat! Estimasi melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
+      ? `Estimasi sudah melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
       : overall >= whvMin
         ? `Sudah melewati batas minimal WHV (${whvMin}), tinggal sedikit lagi menuju target pribadi (${target}).`
         : `Masih di bawah batas minimal WHV (${whvMin}). Fokuskan latihan di Read Aloud, Repeat Sentence, Describe Image, dan Write from Dictation.`;
@@ -14015,7 +14591,7 @@ function renderScoreReportCardHtml(report) {
       <div class="audio-controls-row">
         <div>
           <h2>PTE Academic | Score Report Simulasi</h2>
-          <p class="muted-note">Mode: ${escapeHtml(report.mode.toUpperCase())} | Cakupan bobot: ${
+          <p class="muted-note">Mode: ${escapeHtml(mockModeLabel(report.mode))} | Cakupan bobot: ${
             coveragePercent !== null ? `${coveragePercent}%` : 'Legacy'
           } | Selesai: ${new Date(report.finishedAt).toLocaleString('id-ID')}</p>
         </div>
@@ -14050,7 +14626,7 @@ function renderScoreReportCardHtml(report) {
                 (sk) => `
                 <div class="trait-box">
                   <div class="muted-note">${sk.label}</div>
-                  <div style="font-size:1.35rem;font-weight:700;font-family:var(--font-mono);">
+                  <div style="font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;">
                     ${report.skills[sk.key] !== null ? report.skills[sk.key] : '--'}
                   </div>
                 </div>
@@ -14077,7 +14653,7 @@ function renderScoreReportCardHtml(report) {
                   <div class="bar-track" aria-hidden="true">
                     <div class="bar-fill" style="width:${pct}%"></div>
                   </div>
-                  <span style="font-family:var(--font-mono);font-weight:700;text-align:right;">
+                  <span style="font-variant-numeric:tabular-nums;font-weight:700;text-align:right;">
                     ${typeof sc === 'number' ? sc : '--'}
                   </span>
                 </div>
@@ -14154,10 +14730,6 @@ function renderScoreReportCardHtml(report) {
         }
       </div>
 
-      <aside class="disclaimer-box" aria-label="Disclaimer estimasi skor">
-        ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
-        <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
-      </aside>
     </section>
   `;
 }
@@ -14710,6 +15282,14 @@ function populateSettingsModal() {
   }
 }
 
+// After picking a task lower in the sidebar, bring the question itself into view
+function scrollToActiveQuestion() {
+  const target = document.querySelector('.exam-surface') || document.getElementById('view-container');
+  if (!target) return;
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
 function triggerJsonBackupDownload() {
   const jsonStr = exportAppStateJson(uiState.appData);
   const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -14725,6 +15305,9 @@ function triggerJsonBackupDownload() {
 
 function initApp() {
   applyTheme(uiState.appData.theme);
+  const footerDisclaimer = document.getElementById('footer-disclaimer');
+  if (footerDisclaimer) footerDisclaimer.textContent = SCORE_DISCLAIMER_ID;
+  restorePausedMockFromStorage();
   updateMistakeCounterBadge();
 
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -14888,7 +15471,8 @@ function initApp() {
         fb.textContent = parsed.error;
         return;
       }
-      persistAppData(parsed.state);
+      // The API key never travels in a backup file; keep the one saved on this device
+      persistAppData({ ...parsed.state, geminiApiKey: uiState.appData.geminiApiKey || '' });
       applyTheme(parsed.state.theme);
       fb.textContent = 'Backup berhasil dipulihkan.';
       renderCurrentView();
@@ -14937,7 +15521,7 @@ function initApp() {
       startMicBtn.disabled = true;
       stopMicBtn.disabled = false;
       if (micModeEl) micModeEl.disabled = true;
-      micStatus.textContent = 'Mikrofon aktif! Baca kalimat di atas, lalu klik Stop.';
+      micStatus.textContent = 'Mikrofon aktif. Baca kalimat di atas, lalu klik Stop.';
     } catch (err) {
       micStatus.textContent = err.message || 'Gagal membuka mikrofon.';
     }

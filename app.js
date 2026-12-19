@@ -3,7 +3,6 @@
 import {
   PTE_PARTS,
   PTE_TASK_TYPES,
-  SCORE_DISCLAIMER_EN,
   SCORE_DISCLAIMER_ID,
   SCORE_PRESETS,
   SKILLS_PROFILE_AREAS
@@ -99,7 +98,8 @@ const uiState = {
   // Mistake book filter
   mistakeFilter: 'all',
   // Mock test state
-  mockSession: null, // { mode, queue, index, startedAt, sectionSecondsLeft, results: [] }
+  mockSession: null, // { mode, queue, index, startedAt, sectionSecondsLeft, results: [], paused, pausedState }
+  sessionContext: 'practice', // which screen owns draftAnswer/timer/recording: practice | mock
   mockReport: null,
   // Mic modal state
   stopTestMicFn: null
@@ -239,6 +239,11 @@ function updateMistakeCounterBadge() {
 }
 
 function switchView(viewName, { taskCode = null, questionId = null, materiTab = null } = {}) {
+  // Leaving a running mock through the nav pauses it, so its draft and time left are kept
+  if (uiState.mockSession && !uiState.mockSession.paused && uiState.currentView === 'simulasi' && viewName !== 'simulasi') {
+    const sess = uiState.mockSession;
+    pauseMockSession(sess.queue[sess.index]);
+  }
   clearActiveTimer();
   audioEngine.stopAll();
   uiState.currentView = viewName;
@@ -285,7 +290,7 @@ function renderCurrentView() {
   const container = document.getElementById('view-container');
   if (!container) return;
 
-  const isMockActive = uiState.currentView === 'simulasi' && Boolean(uiState.mockSession);
+  const isMockActive = uiState.currentView === 'simulasi' && Boolean(uiState.mockSession) && !uiState.mockSession.paused;
   document.body.classList.toggle('is-exam-fullscreen', isMockActive);
 
   if (uiState.currentView === 'beranda') {
@@ -306,7 +311,7 @@ function renderCurrentView() {
     banner.className = 'resume-mock-banner';
     banner.innerHTML = `
       <div>
-        <strong>Simulasi Terjeda (${escapeHtml(sess.mode.toUpperCase())})</strong>
+        <strong>Simulasi Terjeda (${escapeHtml(mockModeLabel(sess.mode))})</strong>
         <span class="helper-text" style="margin-left:8px;">Soal ${sess.index + 1} dari ${sess.queue.length}</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -315,12 +320,12 @@ function renderCurrentView() {
       </div>
     `;
     container.prepend(banner);
-    banner.querySelector('#banner-resume-mock')?.addEventListener('click', () => switchView('simulasi'));
+    banner.querySelector('#banner-resume-mock')?.addEventListener('click', () => {
+      resumeMockSession();
+      switchView('simulasi');
+    });
     banner.querySelector('#banner-abort-mock')?.addEventListener('click', () => {
-      clearActiveTimer();
-      clearAudioProgressTimer();
-      audioEngine.stopAll();
-      uiState.mockSession = null;
+      discardMockSession();
       renderCurrentView();
     });
   }
@@ -336,6 +341,7 @@ function renderDashboardView(container) {
   const targetCefr = getCefrForScore(data.targetScore);
 
   const highImpactTasks = PTE_TASK_TYPES.filter((t) => t.impactLevel === 'high' || t.isNew2025);
+  const nextStep = getNextPlanStep(data);
   const activeWeekObj = WHV_30DAY_PLAN.find((w) => w.week === uiState.activePlanWeek) || WHV_30DAY_PLAN[0];
 
   const skillCardsHtml = [
@@ -357,7 +363,7 @@ function renderDashboardView(container) {
             </div>
             <div class="empty-action-row">
               <p class="helper-text">Belum ada soal ${sk.label} yang dinilai pada progres saat ini.</p>
-              <button type="button" class="btn btn-outline btn-sm" data-jump-task="${sk.firstTask}">Mulai ${sk.firstTask}</button>
+              <button type="button" class="text-btn" data-jump-task="${sk.firstTask}">Latih ${sk.firstTask}</button>
             </div>
             <p class="muted-note">${sk.hint}</p>
           </article>
@@ -398,15 +404,15 @@ function renderDashboardView(container) {
   container.innerHTML = `
     <section class="hero-band">
       <div class="hero-copy">
-        <h1>PTE Engine: Belajar PTE Academic</h1>
+        <p class="hero-eyebrow">${daysLeft >= 0 ? `${daysLeft} hari lagi menuju tes` : 'Tanggal tes sudah lewat'}</p>
+        <h1>Latihan PTE Academic, satu hari satu langkah</h1>
         <p class="helper-text">
-          Disusun mengikuti format PTE Academic edisi 2025 (proyek belajar independen, tidak berafiliasi dengan Pearson) untuk persiapan 30 hari menuju target pribadi <strong>${data.targetScore}+</strong> (aman di atas batas minimal WHV <strong>${data.whvMinScore}</strong>).
-          Mencakup seluruh 23 tipe soal: 22 tipe dinilai ditambah Personal Introduction (tidak dinilai).
+          Semua 23 tipe soal format 2025, roadmap 30 hari menuju target <strong>${data.targetScore}</strong>, dan simulasi bergaya ruang tes komputer.
         </p>
         <div class="hero-actions">
-          <button type="button" id="dash-start-ra" class="btn btn-primary">Mulai Latihan Read Aloud</button>
-          <button type="button" id="dash-open-materi" class="btn btn-outline">Buka Pusat Materi</button>
-          <button type="button" id="dash-open-mock" class="btn btn-outline">Simulasi Mini Mock</button>
+          <button type="button" id="dash-continue" class="btn btn-primary">${escapeHtml(nextStep.label)}</button>
+          <button type="button" id="dash-open-mock" class="text-btn">Coba simulasi</button>
+          <button type="button" id="dash-open-materi" class="text-btn">Pusat Materi</button>
         </div>
       </div>
 
@@ -421,24 +427,27 @@ function renderDashboardView(container) {
                     ${report.isPartialEstimate ? '<span class="tag tag-amber">Estimasi Parsial &lt; 70%</span> ' : ''}
                     CEFR ${report.cefr.code} (${report.totalAttemptedScored ?? report.totalAttempted} soal dinilai)
                   </span>`
-                : `<span class="muted-note">Kerjakan minimal 1 soal dinilai untuk mulai menghitung estimasi bobot Pearson.</span>
-                   <button type="button" id="dash-empty-action" class="btn btn-outline btn-sm" style="margin-top:6px;align-self:flex-start;">Mulai Soal Pertama</button>`
+                : `<span class="muted-note">Estimasi muncul setelah kamu mengerjakan soal yang dinilai.</span>`
             }
           </div>
           <div class="metric-pair">
-            <span class="metric-label">Target Pribadi / WHV Min</span>
+            <span class="metric-label">Target / batas WHV</span>
             <span class="metric-big">${data.targetScore} <small style="font-size:0.9rem;color:var(--text-muted)">/ min ${data.whvMinScore}</small></span>
             <span class="muted-note">CEFR ${targetCefr.code} | ${daysLeft >= 0 ? `${daysLeft} hari menuju tes` : 'Jadwal tes terlewat'}</span>
           </div>
         </div>
-        <div>
-          <span class="field-label">Pilih Cepat Target Skor:</span>
-          <div class="preset-strip">
+        <div class="form-row">
+          <label for="dash-target-select" class="field-label">Ganti target</label>
+          <select id="dash-target-select" class="inline-select">
             ${SCORE_PRESETS.map(
-              (p) =>
-                `<button type="button" class="preset-btn ${data.targetScore === p.score ? 'is-selected' : ''}" data-preset-score="${p.score}">${escapeHtml(p.label)}</button>`
+              (p) => `<option value="${p.score}" ${data.targetScore === p.score ? 'selected' : ''}>${escapeHtml(p.label)}</option>`
             ).join('')}
-          </div>
+            ${
+              SCORE_PRESETS.some((p) => p.score === data.targetScore)
+                ? ''
+                : `<option value="${data.targetScore}" selected>Target sendiri (${data.targetScore})</option>`
+            }
+          </select>
         </div>
       </aside>
     </section>
@@ -491,6 +500,8 @@ function renderDashboardView(container) {
           <span class="tag tag-navy">${countCompletedPlanTasks()} / ${countTotalPlanTasks()} selesai</span>
         </div>
 
+        ${renderPlanCalendarHtml(data, daysLeft)}
+
         <div class="week-tabs" role="tablist" aria-label="Pilih minggu belajar">
           ${WHV_30DAY_PLAN.map(
             (w) =>
@@ -528,15 +539,12 @@ function renderDashboardView(container) {
         </div>
       </div>
     </section>
-
-    <aside class="disclaimer-box" aria-label="Catatan estimasi skor">
-      ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
-      <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
-    </aside>
   `;
 
-  container.querySelector('#dash-start-ra')?.addEventListener('click', () => switchView('latihan', { taskCode: 'RA' }));
-  container.querySelector('#dash-empty-action')?.addEventListener('click', () => switchView('latihan', { taskCode: 'RA' }));
+  container.querySelector('#dash-continue')?.addEventListener('click', () => {
+    if (nextStep.week) uiState.activePlanWeek = nextStep.week;
+    switchView('latihan', { taskCode: nextStep.taskCode });
+  });
   container.querySelector('#dash-toggle-priority')?.addEventListener('click', () => {
     uiState.priorityExpanded = !uiState.priorityExpanded;
     renderDashboardView(container);
@@ -544,12 +552,10 @@ function renderDashboardView(container) {
   container.querySelector('#dash-open-materi')?.addEventListener('click', () => switchView('materi'));
   container.querySelector('#dash-open-mock')?.addEventListener('click', () => switchView('simulasi'));
 
-  container.querySelectorAll('[data-preset-score]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextTarget = Number(btn.dataset.presetScore);
-      persistAppData({ ...uiState.appData, targetScore: nextTarget });
-      renderDashboardView(container);
-    });
+  container.querySelector('#dash-target-select')?.addEventListener('change', (ev) => {
+    const nextTarget = Number(ev.target.value);
+    persistAppData({ ...uiState.appData, targetScore: nextTarget });
+    renderDashboardView(container);
   });
 
   container.querySelectorAll('[data-jump-task]').forEach((btn) => {
@@ -565,6 +571,13 @@ function renderDashboardView(container) {
 
   wireTablistKeyboard(container, '[data-plan-week]');
 
+  container.querySelectorAll('[data-cal-week]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      uiState.activePlanWeek = Number(btn.dataset.calWeek);
+      renderDashboardView(container);
+    });
+  });
+
   container.querySelectorAll('[data-plan-key]').forEach((chk) => {
     chk.addEventListener('change', () => {
       const nextPlan = { ...uiState.appData.planDone, [chk.dataset.planKey]: chk.checked };
@@ -572,6 +585,57 @@ function renderDashboardView(container) {
       renderDashboardView(container);
     });
   });
+}
+
+// "Hari 1-2" -> [1, 2], "Hari 30" -> [30]
+function parsePlanDayRange(dayLabel) {
+  const nums = String(dayLabel || '').match(/\d+/g) || [];
+  const start = Number(nums[0]);
+  const end = Number(nums[1] || nums[0]);
+  if (!Number.isFinite(start)) return [];
+  const out = [];
+  for (let d = start; d <= end; d++) out.push(d);
+  return out;
+}
+
+function getPlanDayStatus(dayItem, planDone) {
+  const doneCount = dayItem.tasks.filter((_, idx) => planDone[`${dayItem.id}_${idx}`]).length;
+  if (doneCount === 0) return 'todo';
+  return doneCount === dayItem.tasks.length ? 'done' : 'partial';
+}
+
+function getNextPlanStep(data) {
+  for (const week of WHV_30DAY_PLAN) {
+    for (const dayItem of week.days) {
+      if (getPlanDayStatus(dayItem, data.planDone || {}) !== 'done') {
+        return { label: `Lanjut ${dayItem.day}: latihan ${dayItem.practiceLink}`, taskCode: dayItem.practiceLink, week: week.week };
+      }
+    }
+  }
+  return { label: 'Latihan bebas', taskCode: 'RA', week: null };
+}
+
+// 30 cells, one per day of the plan: filled when that day's checklist is done, outlined for today
+function renderPlanCalendarHtml(data, daysLeft) {
+  const todayIdx = Number.isFinite(daysLeft) ? 31 - daysLeft : null;
+  const cells = [];
+  for (const week of WHV_30DAY_PLAN) {
+    for (const dayItem of week.days) {
+      const status = getPlanDayStatus(dayItem, data.planDone || {});
+      for (const d of parsePlanDayRange(dayItem.day)) {
+        cells[d] = { d, status, week: week.week, title: dayItem.title };
+      }
+    }
+  }
+  const items = [];
+  for (let d = 1; d <= 30; d++) {
+    const c = cells[d] || { d, status: 'todo', week: Math.min(4, Math.ceil(d / 7.5)), title: '' };
+    const label = `Hari ${d}${c.title ? `: ${c.title}` : ''} (${c.status === 'done' ? 'selesai' : c.status === 'partial' ? 'sebagian' : 'belum'})`;
+    items.push(
+      `<button type="button" class="plan-cal-cell is-${c.status} ${todayIdx === d ? 'is-today' : ''}" data-cal-week="${c.week}" title="${escapeHtml(label)}" aria-label="${escapeHtml(label)}">${d}</button>`
+    );
+  }
+  return `<div class="plan-calendar" aria-label="Kalender progres 30 hari">${items.join('')}</div>`;
 }
 
 function countTotalPlanTasks() {
@@ -595,6 +659,11 @@ function renderPracticeView(container) {
       uiState.activeQuestionId = activeQ.id;
       resetQuestionSession(activeQ);
     }
+  }
+  // Coming back from a (paused) mock: never reuse the mock's draft, timer or recording
+  if (activeQ && uiState.sessionContext !== 'practice') {
+    uiState.sessionContext = 'practice';
+    resetQuestionSession(activeQ);
   }
 
   const sections = [
@@ -713,6 +782,7 @@ function renderPracticeView(container) {
     btn.addEventListener('click', () => {
       uiState.mobileSidebarOpen = false;
       switchView('latihan', { taskCode: btn.dataset.selectTask });
+      scrollToActiveQuestion();
     });
   });
 
@@ -804,9 +874,13 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
           >
             ${uiState.scratchpadOpen ? 'Close Noteboard' : 'Erasable Noteboard'}
           </button>
-          <button type="button" id="sim-start-timer" class="cbt-btn-subtle">
-            ${uiState.timerIntervalId ? 'Reset Timer' : 'Start Timer'}
-          </button>
+          ${
+            isMock
+              ? ''
+              : `<button type="button" id="sim-start-timer" class="cbt-btn-subtle">
+                  ${uiState.timerIntervalId ? 'Ulang timer' : 'Mulai timer'}
+                </button>`
+          }
         </div>
       </div>
 
@@ -831,11 +905,11 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
         </div>
         <div class="cbt-bottom-actions">
           <button type="button" id="cbt-primary-submit" class="btn btn-primary" ${uiState.isSubmitting ? 'disabled' : ''}>
-            ${isMock ? 'Next &rarr;' : isSpeaking ? 'Check Score' : 'Check Answer'}
+            ${isMock ? 'Next &rarr;' : isSpeaking ? 'Cek skor' : 'Cek jawaban'}
           </button>
           ${
             !isMock
-              ? `<button type="button" id="sim-next-question" class="btn btn-navy">Next Question &rarr;</button>`
+              ? `<button type="button" id="sim-next-question" class="btn btn-outline">Soal berikutnya &rarr;</button>`
               : ''
           }
         </div>
@@ -870,10 +944,10 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
   });
 
   mountEl.querySelector('#cbt-save-exit')?.addEventListener('click', () => {
-    clearActiveTimer();
-    clearAudioProgressTimer();
-    audioEngine.stopAll();
-    uiState.mockSession = null;
+    if (uiState.speakingStage === 'recording' && typeof uiState._stopSpeakingRecFn === 'function') {
+      uiState._stopSpeakingRecFn();
+    }
+    pauseMockSession(question);
     document.body.classList.remove('is-exam-fullscreen');
     renderSimulationView(document.getElementById('view-container'));
   });
@@ -915,12 +989,13 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
         const textVal = String(
           uiState.draftAnswer || mountEl.querySelector('#sp-transcript-input')?.value || ''
         ).trim();
+        // No recording: never invent duration/confidence for a typed transcript
         const basePayload = uiState.recordedPayload || {
-          durationSec: 15,
+          durationSec: 0,
           pauseCount: 0,
           longestPauseMs: 0,
-          activeSpeechMs: textVal ? 6000 : 0,
-          avgConfidence: 0.8
+          activeSpeechMs: 0,
+          audioCaptured: false
         };
         const result = scoreSpeakingQuestion(question, {
           ...basePayload,
@@ -956,7 +1031,7 @@ function startCountdownTimer(mountEl, onExpire = null, onTick = null) {
   const pill = mountEl.querySelector('#sim-timer-display');
   if (pill) pill.textContent = formatClock(uiState.timerSecondsLeft);
   const timerBtn = mountEl.querySelector('#sim-start-timer');
-  if (timerBtn) timerBtn.textContent = 'Reset Timer';
+  if (timerBtn) timerBtn.textContent = 'Ulang timer';
   if (onTick) onTick(uiState.timerSecondsLeft);
 
   uiState.timerIntervalId = setInterval(() => {
@@ -1001,7 +1076,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
   let stimulusHtml = '';
   if (question.taskCode === 'PI' || question.taskCode === 'RA') {
     const textDisplay =
-      question.taskCode === 'RA' && uiState.senseGroupPreview && Array.isArray(question.senseGroups)
+      question.taskCode === 'RA' && !isMock && uiState.senseGroupPreview && Array.isArray(question.senseGroups)
         ? question.senseGroups.map((ch) => `<span class="sense-group-chunk">${escapeHtml(ch)}</span>`).join(' ')
         : escapeHtml(question.prompt);
 
@@ -1015,7 +1090,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
       </div>
       <div class="academic-passage">${textDisplay}</div>
       ${
-        question.taskCode === 'RA'
+        question.taskCode === 'RA' && !isMock
           ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" id="sp-toggle-sense" class="btn btn-outline btn-sm">
                 ${uiState.senseGroupPreview ? 'Sembunyikan Sense Groups' : 'Tampilkan Sense Groups (Panduan Jeda)'}
@@ -1128,15 +1203,23 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
 
       <div class="speaking-flow-bar">
         <div class="speaking-primary-flow" role="group" aria-label="Alur berurutan Speaking">
-          <button type="button" id="sp-btn-prep" class="btn btn-outline btn-sm" ${
-            uiState.speakingStage === 'recording' ? 'disabled' : ''
-          }>1. Prep (${taskMeta.prepSeconds}s)</button>
-          <button type="button" id="sp-btn-record" class="btn btn-primary btn-sm" ${
-            uiState.speakingStage === 'recording' ? 'disabled' : ''
-          }>2. Rekam</button>
+          ${
+            isMock || taskMeta.prepSeconds <= 0
+              ? ''
+              : `<button type="button" id="sp-btn-prep" class="btn btn-outline btn-sm" ${
+                  uiState.speakingStage === 'recording' ? 'disabled' : ''
+                }>Persiapan (${taskMeta.prepSeconds} dtk)</button>`
+          }
+          ${
+            isMock
+              ? ''
+              : `<button type="button" id="sp-btn-record" class="btn btn-primary btn-sm" ${
+                  uiState.speakingStage === 'recording' ? 'disabled' : ''
+                }>Rekam</button>`
+          }
           <button type="button" id="sp-btn-stop" class="btn btn-navy btn-sm" ${
             uiState.speakingStage !== 'recording' ? 'disabled' : ''
-          }>3. Selesai Rekam</button>
+          }>${isMock ? 'Stop' : 'Selesai rekam'}</button>
         </div>
       </div>
 
@@ -1189,24 +1272,32 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     <div>
       <label for="sp-transcript-input" class="field-label">
         ${
-          speechInfo.supported
-            ? 'Transkrip Suara (Otomatis via Chrome/Edge atau edit manual sebelum dinilai):'
-            : 'Transkrip Jawaban Manual (wajib diisi jika memakai penilaian berbasis teks, atau gunakan Self-Check 0-5):'
+          isMock
+            ? 'Transkrip Suara (otomatis dari rekaman, tidak bisa diedit saat Simulasi):'
+            : speechInfo.supported
+              ? 'Transkrip Suara (Otomatis via Chrome/Edge atau edit manual sebelum dinilai):'
+              : 'Transkrip Jawaban Manual (untuk cek isi; skor Speaking butuh rekaman suara atau Self-Check 0-5):'
         }
       </label>
       <textarea
         id="sp-transcript-input"
         rows="3"
         class="textarea-field"
+        ${isMock ? 'readonly aria-readonly="true"' : ''}
         placeholder="${
-          speechInfo.supported
-            ? 'Saat merekam di Chrome/Edge desktop online, transkrip muncul di sini. Kamu juga bisa mengetik atau mengedit teksnya.'
-            : 'Browser ini tidak mendukung transkrip otomatis live. Ketik apa yang kamu ucapkan di sini atau pilih Self-Check 0-5 di bawah.'
+          isMock
+            ? 'Transkrip muncul otomatis saat kamu merekam.'
+            : speechInfo.supported
+              ? 'Saat merekam di Chrome/Edge desktop online, transkrip muncul di sini. Kamu juga bisa mengetik atau mengedit teksnya.'
+              : 'Browser ini tidak mendukung transkrip otomatis live. Ketik apa yang kamu ucapkan di sini atau pilih Self-Check 0-5 di bawah.'
         }"
       >${escapeHtml(typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : payload?.transcript || '')}</textarea>
     </div>
 
-    <div class="speaking-secondary-tools">
+    ${
+      isMock
+        ? ''
+        : `<div class="speaking-secondary-tools">
       <label for="sp-self-check" class="muted-note">Self-Check 0-5 (fallback jika mic/STT tidak tersedia):</label>
       <select id="sp-self-check" class="inline-select" style="margin:0;">
         <option value="">Otomatis dari suara &amp; transkrip</option>
@@ -1217,7 +1308,8 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         <option value="1">1 / 5 - Sangat terbata / isi minimal</option>
         <option value="0">0 / 5 - Tidak menjawab / tidak relevan</option>
       </select>
-    </div>
+    </div>`
+    }
   `;
 
   if (question.taskCode === 'DI') {
@@ -1268,7 +1360,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     if (trRes.ok && trRes.transcript) {
       uiState.draftAnswer = trRes.transcript;
       if (uiState.recordedPayload) uiState.recordedPayload.transcript = trRes.transcript;
-      uiState.speakingNotice = 'Transkrip via Gemini selesai. Kamu bisa mengedit teksnya sebelum klik Hitung Skor.';
+      uiState.speakingNotice = 'Transkrip via Gemini selesai. Kamu bisa mengedit teksnya sebelum klik Cek skor.';
     } else {
       uiState.speakingNotice = trRes.error || 'Gagal mentranskrip audio lewat Gemini lokal.';
     }
@@ -1282,7 +1374,20 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     });
   });
 
-  wireAudioPlayerButton(bodyEl, question, taskMeta, { strict });
+  // Mock: like the real test, recording follows the audio automatically (prep and beep where the task has them)
+  wireAudioPlayerButton(bodyEl, question, taskMeta, {
+    strict,
+    onAudioEnd: () => {
+      if (!isMock || uiState.speakingStage !== 'ready') return;
+      if (taskMeta.prepSeconds > 0) {
+        startPrepFlow();
+      } else if (taskMeta.hasBeepBeforeRecord) {
+        audioEngine.playBeep(300, 880).then(() => startRecFlow());
+      } else {
+        startRecFlow();
+      }
+    }
+  });
 
   const startRecFlow = async () => {
     const errEl = bodyEl.querySelector('#sp-mic-error');
@@ -1427,10 +1532,12 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
   });
 
   if (isMock && uiState.speakingStage === 'ready' && !uiState.timerIntervalId) {
-    if (taskMeta.prepSeconds > 0) {
+    if (hasAudioStimulus) {
+      if (uiState.audioPlayedCount === 0) bodyEl.querySelector('#btn-play-stimulus')?.click();
+    } else if (taskMeta.prepSeconds > 0) {
       startPrepFlow();
     } else {
-      startCountdownTimer(mountEl);
+      startRecFlow();
     }
   }
 }
@@ -1719,7 +1826,7 @@ function renderReadingTaskBody(bodyEl, mountEl, question) {
                       <div class="ro-item" draggable="true" data-ro-drag="${id}">
                         <span>${escapeHtml(s.text)}</span>
                         <div class="ro-item-actions">
-                          <button type="button" class="btn btn-outline btn-sm" data-ro-to-target="${id}">Pindah ke Kanan</button>
+                          <button type="button" class="btn btn-outline btn-sm" data-ro-to-target="${id}">Pindah ke Target</button>
                         </div>
                       </div>
                     `;
@@ -1732,7 +1839,7 @@ function renderReadingTaskBody(bodyEl, mountEl, question) {
           <h3>Target (Urutan Jawabanmu)</h3>
           ${
             stateObj.targetIds.length === 0
-              ? '<p class="muted-note">Belum ada kalimat dipilih. Klik "Pindah ke Kanan" atau tarik kotak ke sini.</p>'
+              ? '<p class="muted-note">Belum ada kalimat dipilih. Klik "Pindah ke Target" atau tarik kotak ke sini.</p>'
               : stateObj.targetIds
                   .map((id, idx) => {
                     const s = sentenceMap.get(id);
@@ -2043,7 +2150,7 @@ function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
     <div class="pte-status-box">
       <div class="pte-status-header">
         <span>Audio Status</span>
-        <span class="muted-note" style="font-family:var(--font-mono);font-size:0.76rem;">
+        <span class="muted-note" style="font-variant-numeric:tabular-nums;font-size:0.76rem;">
           ${uiState.appData.audioRate}x | ${escapeHtml(uiState.appData.audioAccent)}${
             showBeepInfo ? ' | BEEP' : ''
           }${audioPlayed > 0 ? ` | ${audioPlayed}x` : ''}
@@ -2067,7 +2174,7 @@ function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
   `;
 }
 
-function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
+function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict, onAudioEnd = null }) {
   const playBtn = bodyEl.querySelector('#btn-play-stimulus');
   const stopBtn = bodyEl.querySelector('#btn-stop-stimulus');
   const statusEl = bodyEl.querySelector('#audio-play-status');
@@ -2105,6 +2212,7 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
         if (progressFill) progressFill.style.width = '100%';
         if (statusEl) statusEl.textContent = 'Current Status: Completed';
         bodyEl.querySelectorAll('.speaker-turn').forEach((el) => el.classList.remove('is-speaking'));
+        if (typeof onAudioEnd === 'function') onAudioEnd();
       },
       onError: (msg) => {
         clearAudioProgressTimer();
@@ -2146,7 +2254,6 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict }) {
 /* ---------------- RESULT PANEL & OPTIONAL GEMINI REVIEW ---------------- */
 function renderResultPanelHtml(question, taskMeta, res) {
   const target = Number(uiState.appData.targetScore) || 40;
-  const minWhv = Number(uiState.appData.whvMinScore) || 24;
   const gse = typeof res.gseScore === 'number' ? res.gseScore : null;
   const progressReport = computeIntegratedScoreReport(uiState.appData.attempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
   const statusBadge =
@@ -2154,11 +2261,8 @@ function renderResultPanelHtml(question, taskMeta, res) {
       ? '<span class="tag tag-navy">Unscored</span>'
       : res.contentGateTriggered
         ? '<span class="tag tag-err">Content Gate (Skor 10)</span>'
-        : gse >= target
-          ? `<span class="tag tag-ok">Mencapai Target (${target}+)</span>`
-          : gse >= minWhv
-            ? `<span class="tag tag-teal">Di Atas Min WHV (${minWhv}+)</span>`
-            : `<span class="tag tag-err">Perlu Ditingkatkan</span>`;
+        : // One item is not an overall score, so no per-question "pass"/WHV label
+          '<span class="tag tag-navy">Estimasi per soal</span>';
 
   const gseScaleHtml =
     gse !== null
@@ -2187,16 +2291,18 @@ function renderResultPanelHtml(question, taskMeta, res) {
           const isNotEvaluated = Boolean(tr.notEvaluated);
           const pct = isNotEvaluated ? 0 : Math.max(0, Math.min(100, Math.round((tr.ratio || 0) * 100)));
           const uncounted = tr.counted === false || isNotEvaluated;
-          const note = isNotEvaluated
-            ? 'Tidak dinilai (soal tanpa key points)'
-            : tr.counted === false
-              ? 'Feedback saja (tidak dihitung: Content Gate / Form 0)'
-              : '';
+          const note = tr.note
+            ? tr.note
+            : isNotEvaluated
+              ? 'Tidak dinilai (soal tanpa key points)'
+              : tr.counted === false
+                ? 'Feedback saja (tidak dihitung: Content Gate / Form 0)'
+                : '';
           return `
             <div class="trait-scale-card ${uncounted ? 'is-uncounted' : ''}">
               <div class="trait-scale-top">
                 <span class="muted-note" style="font-size:0.82rem;font-weight:700;">${escapeHtml(tr.label || tr.key)}</span>
-                <strong style="font-family:var(--font-mono);font-size:0.95rem;">${escapeHtml(tr.display || (tr.max ? `${tr.score ?? 0}/${tr.max}` : `${pct}%`))}</strong>
+                <strong style="font-variant-numeric:tabular-nums;font-size:0.95rem;">${escapeHtml(tr.display || (tr.max ? `${tr.score ?? 0}/${tr.max}` : `${pct}%`))}</strong>
               </div>
               <div class="trait-scale-bar" aria-hidden="true">
                 <div class="trait-scale-fill" style="width:${pct}%"></div>
@@ -2214,7 +2320,7 @@ function renderResultPanelHtml(question, taskMeta, res) {
           ([k, v]) => `
           <div class="trait-box">
             <div class="muted-note" style="text-transform:uppercase;font-size:0.8rem;font-weight:700;">${escapeHtml(k)}</div>
-            <div style="font-size:1.15rem;font-weight:700;font-family:var(--font-mono);">${v === null || v === undefined ? 'N/A' : `${v}%`}</div>
+            <div style="font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums;">${v === null || v === undefined ? 'N/A' : `${v}%`}</div>
           </div>
         `
         )
@@ -2334,9 +2440,7 @@ function renderResultPanelHtml(question, taskMeta, res) {
       <div class="disclaimer-box">
         <strong>Cakupan progres saat ini:</strong> ${progressReport.coveragePercent}% dari total bobot tipe soal${
           progressReport.isPartialEstimate ? ' (Estimasi Parsial — belum mewakili tes penuh).' : '.'
-        }<br />
-        ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
-        <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
+        }
       </div>
 
       ${
@@ -2401,6 +2505,18 @@ function shuffleArray(arr) {
   return copy;
 }
 
+const MOCK_MODE_LABELS = {
+  mini: 'Mini Mock',
+  part1: 'Part 1',
+  part2: 'Part 2',
+  part3: 'Part 3',
+  full: 'Full Mock'
+};
+
+function mockModeLabel(mode) {
+  return MOCK_MODE_LABELS[mode] || String(mode || '').toUpperCase();
+}
+
 function buildMockQueue(mode) {
   const attempts = uiState.appData.attempts || {};
   const pick = (code, n) => {
@@ -2441,6 +2557,10 @@ function buildMockQueue(mode) {
       ...pick('WFD', 2)
     ];
   }
+  if (mode === 'full') {
+    // Full mock: every task type in test order, at the low end of Pearson's item range (about 2 hours)
+    return PTE_TASK_TYPES.flatMap((t) => pick(t.code, parseInt(t.taskCountRange, 10) || 1));
+  }
   // Mini Mock (~25 mins cross-section)
   return [
     ...pick('RA', 1),
@@ -2466,11 +2586,95 @@ function startMockSession(mode) {
     queue,
     index: 0,
     startedAt: new Date().toISOString(),
-    results: []
+    results: [],
+    paused: false,
+    pausedState: null
   };
   uiState.mockReport = null;
+  uiState.sessionContext = 'mock';
   resetQuestionSession(queue[0]);
+  persistPausedMock();
   renderCurrentView();
+}
+
+// Saved copy of an unfinished mock so Save & Exit (or closing the tab) can be resumed later
+function persistPausedMock() {
+  const sess = uiState.mockSession;
+  const pausedMock = sess
+    ? {
+        mode: sess.mode,
+        queueIds: sess.queue.map((q) => q.id),
+        index: sess.index,
+        startedAt: sess.startedAt,
+        results: sess.results,
+        pausedState: sess.pausedState || null
+      }
+    : null;
+  persistAppData({ ...uiState.appData, pausedMock });
+}
+
+function restorePausedMockFromStorage() {
+  const saved = uiState.appData.pausedMock;
+  if (!saved || !Array.isArray(saved.queueIds)) return;
+  const queue = saved.queueIds.map((id) => QUESTION_MAP.get(id)).filter(Boolean);
+  if (queue.length !== saved.queueIds.length || saved.index >= queue.length) {
+    uiState.appData = { ...uiState.appData, pausedMock: null };
+    return;
+  }
+  uiState.mockSession = {
+    mode: saved.mode,
+    queue,
+    index: saved.index,
+    startedAt: saved.startedAt,
+    results: Array.isArray(saved.results) ? saved.results : [],
+    paused: true,
+    pausedState: saved.pausedState || null
+  };
+}
+
+function pauseMockSession(question) {
+  const sess = uiState.mockSession;
+  clearActiveTimer();
+  clearAudioProgressTimer();
+  audioEngine.stopAll();
+  if (!sess) return;
+  const taskMeta = TASK_META_MAP.get(question.taskCode);
+  const isSpeakingItem = taskMeta?.section === 'speaking';
+  sess.paused = true;
+  // Speaking items restart on resume (a recording cannot be continued); other items keep the draft and time left
+  sess.pausedState = isSpeakingItem
+    ? null
+    : {
+        questionId: question.id,
+        draftAnswer: JSON.parse(JSON.stringify(uiState.draftAnswer ?? null)),
+        timerSecondsLeft: uiState.timerSecondsLeft
+      };
+  persistPausedMock();
+}
+
+function resumeMockSession() {
+  const sess = uiState.mockSession;
+  if (!sess) return;
+  const currentQ = sess.queue[sess.index];
+  sess.paused = false;
+  uiState.sessionContext = 'mock';
+  resetQuestionSession(currentQ);
+  const saved = sess.pausedState;
+  if (saved && saved.questionId === currentQ.id) {
+    uiState.draftAnswer = saved.draftAnswer;
+    if (typeof saved.timerSecondsLeft === 'number' && saved.timerSecondsLeft > 0) {
+      uiState.timerSecondsLeft = saved.timerSecondsLeft;
+    }
+  }
+  sess.pausedState = null;
+}
+
+function discardMockSession() {
+  clearActiveTimer();
+  clearAudioProgressTimer();
+  audioEngine.stopAll();
+  uiState.mockSession = null;
+  persistPausedMock();
 }
 
 function formatMockUserAnswerText(question, draftAnswer, recordedPayload) {
@@ -2599,7 +2803,7 @@ function advanceMockQuestion(question, gseScore, resultObj) {
       items: sess.results
     };
     const nextHistory = [entry, ...(uiState.appData.mockHistory || [])].slice(0, 15);
-    persistAppData({ ...uiState.appData, mockHistory: nextHistory });
+    persistAppData({ ...uiState.appData, mockHistory: nextHistory, pausedMock: null });
     uiState.mockSession = null;
     uiState.mockReport = entry;
     renderCurrentView();
@@ -2608,13 +2812,17 @@ function advanceMockQuestion(question, gseScore, resultObj) {
 
   const nextQ = sess.queue[sess.index];
   resetQuestionSession(nextQ);
+  persistPausedMock();
   renderCurrentView();
 }
 
 function renderSimulationView(container) {
-  if (uiState.mockSession) {
+  if (uiState.mockSession && !uiState.mockSession.paused) {
     const sess = uiState.mockSession;
     const currentQ = sess.queue[sess.index];
+    if (uiState.sessionContext !== 'mock') {
+      resumeMockSession();
+    }
 
     container.innerHTML = `<div id="mock-card-mount"></div>`;
     const mount = container.querySelector('#mock-card-mount');
@@ -2641,6 +2849,21 @@ function renderSimulationView(container) {
       </p>
     </div>
 
+    ${
+      uiState.mockSession && uiState.mockSession.paused
+        ? `<div class="card mock-resume-card">
+            <div>
+              <h2>Simulasi belum selesai</h2>
+              <p class="helper-text">${escapeHtml(mockModeLabel(uiState.mockSession.mode))}, soal ${uiState.mockSession.index + 1} dari ${uiState.mockSession.queue.length}. Jawaban yang sudah dikirim tetap tersimpan.</p>
+            </div>
+            <div class="mock-resume-actions">
+              <button type="button" class="btn btn-primary" id="sim-resume-mock">Lanjutkan simulasi</button>
+              <button type="button" class="cbt-btn-subtle" id="sim-discard-mock">Buang</button>
+            </div>
+          </div>`
+        : ''
+    }
+
     <div class="mock-grid">
       <article class="card mock-card-recommended" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
         <div>
@@ -2651,6 +2874,17 @@ function renderSimulationView(container) {
           </p>
         </div>
         <button type="button" class="btn btn-primary" data-start-mock="mini">Mulai Mini Mock</button>
+      </article>
+
+      <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
+        <div>
+          <span class="tag tag-navy">Tes lengkap</span>
+          <h2 style="margin-top:8px;">Full Mock: Part 1 sampai 3</h2>
+          <p class="helper-text" style="margin-top:6px;">
+            66 soal dari 23 tipe dengan urutan dan jumlah seperti tes asli, sekitar 2 jam. Bisa disimpan di tengah jalan lalu dilanjutkan.
+          </p>
+        </div>
+        <button type="button" class="btn btn-outline" data-start-mock="full">Mulai Full Mock</button>
       </article>
 
       <article class="card" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
@@ -2703,7 +2937,7 @@ function renderSimulationView(container) {
                   });
                   return `<button type="button" class="preset-btn ${isSel ? 'is-selected' : ''}" data-select-mock-report="${escapeHtml(
                     h.id
-                  )}">#${i + 1} ${escapeHtml(h.mode.toUpperCase())} (${h.overall ?? '--'}) | ${escapeHtml(dt)}</button>`;
+                  )}">#${i + 1} ${escapeHtml(mockModeLabel(h.mode))} (${h.overall ?? '--'}) | ${escapeHtml(dt)}</button>`;
                 })
                 .join('')}
             </div>
@@ -2724,7 +2958,24 @@ function renderSimulationView(container) {
   `;
 
   container.querySelectorAll('[data-start-mock]').forEach((btn) => {
-    btn.addEventListener('click', () => startMockSession(btn.dataset.startMock));
+    btn.addEventListener('click', () => {
+      if (
+        uiState.mockSession &&
+        !window.confirm('Ada simulasi yang belum selesai. Mulai simulasi baru dan buang yang lama?')
+      ) {
+        return;
+      }
+      startMockSession(btn.dataset.startMock);
+    });
+  });
+
+  container.querySelector('#sim-resume-mock')?.addEventListener('click', () => {
+    resumeMockSession();
+    renderCurrentView();
+  });
+  container.querySelector('#sim-discard-mock')?.addEventListener('click', () => {
+    discardMockSession();
+    renderCurrentView();
   });
 
   container.querySelectorAll('[data-select-mock-report]').forEach((btn) => {
@@ -2764,7 +3015,7 @@ function renderScoreReportCardHtml(report) {
         : coveragePercent < 70;
   const verdict =
     overall >= target
-      ? `Selamat! Estimasi melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
+      ? `Estimasi sudah melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
       : overall >= whvMin
         ? `Sudah melewati batas minimal WHV (${whvMin}), tinggal sedikit lagi menuju target pribadi (${target}).`
         : `Masih di bawah batas minimal WHV (${whvMin}). Fokuskan latihan di Read Aloud, Repeat Sentence, Describe Image, dan Write from Dictation.`;
@@ -2781,7 +3032,7 @@ function renderScoreReportCardHtml(report) {
       <div class="audio-controls-row">
         <div>
           <h2>PTE Academic | Score Report Simulasi</h2>
-          <p class="muted-note">Mode: ${escapeHtml(report.mode.toUpperCase())} | Cakupan bobot: ${
+          <p class="muted-note">Mode: ${escapeHtml(mockModeLabel(report.mode))} | Cakupan bobot: ${
             coveragePercent !== null ? `${coveragePercent}%` : 'Legacy'
           } | Selesai: ${new Date(report.finishedAt).toLocaleString('id-ID')}</p>
         </div>
@@ -2816,7 +3067,7 @@ function renderScoreReportCardHtml(report) {
                 (sk) => `
                 <div class="trait-box">
                   <div class="muted-note">${sk.label}</div>
-                  <div style="font-size:1.35rem;font-weight:700;font-family:var(--font-mono);">
+                  <div style="font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;">
                     ${report.skills[sk.key] !== null ? report.skills[sk.key] : '--'}
                   </div>
                 </div>
@@ -2843,7 +3094,7 @@ function renderScoreReportCardHtml(report) {
                   <div class="bar-track" aria-hidden="true">
                     <div class="bar-fill" style="width:${pct}%"></div>
                   </div>
-                  <span style="font-family:var(--font-mono);font-weight:700;text-align:right;">
+                  <span style="font-variant-numeric:tabular-nums;font-weight:700;text-align:right;">
                     ${typeof sc === 'number' ? sc : '--'}
                   </span>
                 </div>
@@ -2920,10 +3171,6 @@ function renderScoreReportCardHtml(report) {
         }
       </div>
 
-      <aside class="disclaimer-box" aria-label="Disclaimer estimasi skor">
-        ${escapeHtml(SCORE_DISCLAIMER_ID)}<br />
-        <span class="muted-note">${escapeHtml(SCORE_DISCLAIMER_EN)}</span>
-      </aside>
     </section>
   `;
 }
@@ -3476,6 +3723,14 @@ function populateSettingsModal() {
   }
 }
 
+// After picking a task lower in the sidebar, bring the question itself into view
+function scrollToActiveQuestion() {
+  const target = document.querySelector('.exam-surface') || document.getElementById('view-container');
+  if (!target) return;
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+}
+
 function triggerJsonBackupDownload() {
   const jsonStr = exportAppStateJson(uiState.appData);
   const blob = new Blob([jsonStr], { type: 'application/json' });
@@ -3491,6 +3746,9 @@ function triggerJsonBackupDownload() {
 
 function initApp() {
   applyTheme(uiState.appData.theme);
+  const footerDisclaimer = document.getElementById('footer-disclaimer');
+  if (footerDisclaimer) footerDisclaimer.textContent = SCORE_DISCLAIMER_ID;
+  restorePausedMockFromStorage();
   updateMistakeCounterBadge();
 
   document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -3654,7 +3912,8 @@ function initApp() {
         fb.textContent = parsed.error;
         return;
       }
-      persistAppData(parsed.state);
+      // The API key never travels in a backup file; keep the one saved on this device
+      persistAppData({ ...parsed.state, geminiApiKey: uiState.appData.geminiApiKey || '' });
       applyTheme(parsed.state.theme);
       fb.textContent = 'Backup berhasil dipulihkan.';
       renderCurrentView();
@@ -3703,7 +3962,7 @@ function initApp() {
       startMicBtn.disabled = true;
       stopMicBtn.disabled = false;
       if (micModeEl) micModeEl.disabled = true;
-      micStatus.textContent = 'Mikrofon aktif! Baca kalimat di atas, lalu klik Stop.';
+      micStatus.textContent = 'Mikrofon aktif. Baca kalimat di atas, lalu klik Stop.';
     } catch (err) {
       micStatus.textContent = err.message || 'Gagal membuka mikrofon.';
     }
