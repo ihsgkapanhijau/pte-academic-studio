@@ -1511,5 +1511,516 @@ export const SPEAKING_QUESTIONS = [
       'Register akrab tapi tegas: soroti 3 tanda bahaya (tanpa survei lokasi, harga tidak masuk akal, minta gift card) lalu sarankan cek situs resmi.',
     modelAnswer:
       'Hold on before sending that 900-dollar transfer tonight. Refusing an in-person inspection and asking for gift card codes are classic rental scam red flags, especially when the rent is far below normal market rates. Please do not pay anything yet. Let us inspect verified listings through legitimate real estate agencies tomorrow instead.'
+  },
+  {
+    id: 'ra-17',
+    taskCode: 'RA',
+    title: 'Coral Reef Restoration Nurseries',
+    difficulty: 'lanjut',
+    topic: 'Marine Science',
+    prompt:
+      'Marine biologists now grow fragments of living coral on underwater frames before transplanting them onto damaged reefs. Because each fragment is cut from a heat-tolerant parent colony, restored patches recover more quickly after bleaching events. Although the method cannot replace cutting global emissions, it buys valuable time for fragile coastal ecosystems and the communities that depend on them.',
+    senseGroups: [
+      'Marine biologists now grow fragments of living coral / on underwater frames',
+      'before transplanting them onto damaged reefs.',
+      'Because each fragment is cut from a heat-tolerant parent colony,',
+      'restored patches recover more quickly / after bleaching events.',
+      'Although the method cannot replace cutting global emissions,',
+      'it buys valuable time for fragile coastal ecosystems / and the communities that depend on them.'
+    ],
+    explanationId:
+      'Teks panjang (sekitar 60 kata) seperti ujian asli. Jeda di koma setelah "colony" dan "emissions", lalu jaga tempo stabil di frasa panjang terakhir.',
+    modelAnswer:
+      'Marine biologists now grow fragments of living coral on underwater frames before transplanting them onto damaged reefs. Because each fragment is cut from a heat-tolerant parent colony, restored patches recover more quickly after bleaching events. Although the method cannot replace cutting global emissions, it buys valuable time for fragile coastal ecosystems and the communities that depend on them.'
+  },
+  {
+    id: 'ra-18',
+    taskCode: 'RA',
+    title: 'Open Textbooks in Higher Education',
+    difficulty: 'menengah',
+    topic: 'Education',
+    prompt:
+      'Many universities have started replacing expensive printed textbooks with open digital resources that students can download at no cost. Early evaluations suggest that pass rates remain stable or even improve, largely because every student can access the reading from the first week. Lecturers also appreciate being able to update chapters whenever new research appears.',
+    senseGroups: [
+      'Many universities have started replacing expensive printed textbooks',
+      'with open digital resources / that students can download at no cost.',
+      'Early evaluations suggest that pass rates remain stable or even improve,',
+      'largely because every student can access the reading / from the first week.',
+      'Lecturers also appreciate being able to update chapters / whenever new research appears.'
+    ],
+    explanationId:
+      'Perhatikan kata "evaluations", "largely", dan "appreciate". Turunkan intonasi di akhir tiap kalimat, jangan berhenti di tengah frasa "at no cost".',
+    modelAnswer:
+      'Many universities have started replacing expensive printed textbooks with open digital resources that students can download at no cost. Early evaluations suggest that pass rates remain stable or even improve, largely because every student can access the reading from the first week. Lecturers also appreciate being able to update chapters whenever new research appears.'
+  },
+  {
+    id: 'ra-19',
+    taskCode: 'RA',
+    title: 'Sleep and Memory Consolidation',
+    difficulty: 'lanjut',
+    topic: 'Neuroscience',
+    prompt:
+      'During deep sleep, the brain replays patterns of activity recorded while we were awake, gradually transferring new information from short-term storage into long-term memory. Researchers have found that students who sleep for a full night after studying recall significantly more vocabulary than classmates who stay awake revising, even when both groups spend the same total time on the material.',
+    senseGroups: [
+      'During deep sleep, / the brain replays patterns of activity / recorded while we were awake,',
+      'gradually transferring new information / from short-term storage into long-term memory.',
+      'Researchers have found that students who sleep for a full night after studying',
+      'recall significantly more vocabulary / than classmates who stay awake revising,',
+      'even when both groups spend the same total time / on the material.'
+    ],
+    explanationId:
+      'Kalimat kedua panjang dengan perbandingan "more ... than". Ambil napas sebelum "even when" supaya tidak tersendat di akhir.',
+    modelAnswer:
+      'During deep sleep, the brain replays patterns of activity recorded while we were awake, gradually transferring new information from short-term storage into long-term memory. Researchers have found that students who sleep for a full night after studying recall significantly more vocabulary than classmates who stay awake revising, even when both groups spend the same total time on the material.'
+  },
+  {
+    id: 'ra-20',
+    taskCode: 'RA',
+    title: 'Regional Airports and Local Economies',
+    difficulty: 'menengah',
+    topic: 'Economics',
+    prompt:
+      'Small regional airports often struggle to cover their operating costs, yet local governments continue to fund them. Supporters argue that reliable flights attract tourism, allow specialists to visit remote hospitals, and help farmers send fresh produce to city markets. Critics reply that the same money could improve roads and train services used by far more residents.',
+    senseGroups: [
+      'Small regional airports often struggle to cover their operating costs,',
+      'yet local governments continue to fund them.',
+      'Supporters argue that reliable flights attract tourism, / allow specialists to visit remote hospitals,',
+      'and help farmers send fresh produce / to city markets.',
+      'Critics reply that the same money could improve roads and train services / used by far more residents.'
+    ],
+    explanationId:
+      'Ada daftar tiga manfaat yang dipisah koma. Beri jeda pendek di tiap koma dan beri tekanan pada kata kontras "yet" dan "Critics".',
+    modelAnswer:
+      'Small regional airports often struggle to cover their operating costs, yet local governments continue to fund them. Supporters argue that reliable flights attract tourism, allow specialists to visit remote hospitals, and help farmers send fresh produce to city markets. Critics reply that the same money could improve roads and train services used by far more residents.'
+  },
+  {
+    id: 'rl-09',
+    taskCode: 'RL',
+    title: 'How Vaccines Train the Immune System',
+    difficulty: 'lanjut',
+    topic: 'Medicine',
+    topicCue: 'Listen to a lecture on immunology.',
+    audioText:
+      'Today I want to explain why vaccines work, because the idea is simpler than many people assume. When a virus enters the body for the first time, the immune system needs several days to recognise it and produce the right antibodies. During that delay the virus multiplies, which is why we feel ill. A vaccine gives the immune system a safe preview. It contains either a weakened virus, a harmless piece of its surface, or genetic instructions that let our own cells build that piece. The body responds by creating antibodies and, more importantly, memory cells. If the real virus arrives later, those memory cells react within hours rather than days, so the infection is usually stopped early or remains mild. This is also why some vaccines need booster doses: memory fades over time, and a second exposure reminds the immune system what to look for. Finally, when most people in a community are protected, the virus struggles to spread, which shields those who cannot be vaccinated.',
+    keyPoints: ['immune system', 'antibodies', 'preview', 'memory cells', 'booster', 'community'],
+    explanationId:
+      'Kuliah sekitar 90 detik seperti ujian asli. Tangkap alurnya: masalah (imun butuh beberapa hari), cara kerja vaksin (pratinjau aman), hasil (sel memori bereaksi dalam hitungan jam), booster, dan perlindungan komunitas.',
+    modelAnswer:
+      'The lecture explains how vaccines work. Normally the immune system needs several days to recognise a new virus, so the virus multiplies and we become ill. A vaccine provides a safe preview, using a weakened virus, a harmless surface piece, or genetic instructions. The body then makes antibodies and memory cells that react within hours if the real virus appears. Booster doses refresh fading memory, and high vaccination rates protect the whole community, including people who cannot be vaccinated.'
+  },
+  {
+    id: 'rl-10',
+    taskCode: 'RL',
+    title: 'Why Languages Borrow Words',
+    difficulty: 'menengah',
+    topic: 'Linguistics',
+    topicCue: 'Listen to a lecture about language contact.',
+    audioText:
+      'Every language in the world borrows words from its neighbours, and linguists study these loanwords to understand history. Borrowing usually happens for one of two reasons. The first is need: when a community meets a new object or idea, it often takes the name along with the thing itself. English borrowed words like tea, banana, and algebra in exactly this way. The second reason is prestige. If one group holds political or cultural power, other speakers may adopt its vocabulary even when they already have perfectly good words of their own. After the Norman conquest, for example, English speakers began using French words for food, law, and government. Over time, borrowed words are adapted to local pronunciation and grammar until most speakers no longer notice their foreign origin. That is why a careful look at a dictionary can reveal centuries of trade routes, invasions, and cultural exchange.',
+    keyPoints: ['borrowing', 'loanwords', 'need', 'prestige', 'norman', 'pronunciation', 'history'],
+    explanationId:
+      'Dua alasan peminjaman kata (kebutuhan dan prestise), masing-masing dengan contoh, lalu proses adaptasi dan kesimpulan bahwa kamus menyimpan jejak sejarah.',
+    modelAnswer:
+      'The speaker explains that all languages borrow words and that these loanwords reveal history. Borrowing happens first out of need, when a new object or idea arrives with its name, as with tea or algebra in English. The second reason is prestige, such as English adopting French terms for food and law after the Norman conquest. Borrowed words are gradually adapted to local pronunciation, so dictionaries record centuries of trade and cultural contact.'
+  },
+  {
+    id: 'rl-11',
+    taskCode: 'RL',
+    title: 'The Hidden Cost of Fast Fashion',
+    difficulty: 'menengah',
+    topic: 'Sustainability',
+    topicCue: 'Listen to a lecture on the clothing industry.',
+    audioText:
+      'Over the past twenty years, the number of garments produced worldwide has roughly doubled, while the average time each item is worn has fallen sharply. This model, often called fast fashion, depends on low prices and constantly changing collections. The environmental cost is easy to overlook. Growing cotton requires large amounts of water, and synthetic fabrics such as polyester are made from oil and shed tiny plastic fibres every time they are washed. Most discarded clothing ends up in landfill or is burned, because blended fabrics are difficult to recycle. There is also a social cost, since the pressure to cut prices often falls on factory workers. Some brands now offer repair services or take back used garments, and a few governments are considering making producers responsible for collecting old clothes. Researchers stress, however, that the most effective change is simply buying fewer items and keeping them longer.',
+    keyPoints: ['fast fashion', 'water', 'polyester', 'plastic fibres', 'landfill', 'workers', 'fewer'],
+    explanationId:
+      'Catat tren (produksi naik, masa pakai turun), dampak lingkungan (air, serat plastik, TPA), dampak sosial (pekerja), dan solusi (perbaikan, tanggung jawab produsen, membeli lebih sedikit).',
+    modelAnswer:
+      'The lecture describes fast fashion, where clothing production has doubled while garments are worn for less time. Its environmental costs include heavy water use for cotton, polyester that sheds plastic fibres, and discarded clothes that go to landfill because blends are hard to recycle. Factory workers also bear the pressure of low prices. Repair and take-back schemes help, but researchers say the best solution is buying fewer clothes and keeping them longer.'
+  },
+  {
+    id: 'rl-12',
+    taskCode: 'RL',
+    title: 'How Bridges Handle Wind',
+    difficulty: 'lanjut',
+    topic: 'Civil Engineering',
+    topicCue: 'Listen to an engineering lecture about long bridges.',
+    audioText:
+      'When engineers design a long suspension bridge, the weight of traffic is rarely the hardest problem. The real challenge is wind. A steady breeze flowing past the deck can create small swirling currents, called vortices, that push the structure up and down in a regular rhythm. If that rhythm matches the natural frequency of the bridge, the movement grows larger with every cycle. This effect, known as resonance, famously destroyed a bridge in the United States in the nineteen forties. Modern designers prevent it in three main ways. First, they test scale models in wind tunnels before construction begins. Second, they shape the deck like an aircraft wing so that air flows smoothly around it instead of breaking into vortices. Third, they install heavy dampers that absorb energy whenever the deck starts to sway. Thanks to these measures, today’s longest bridges can safely withstand storms that would have been unthinkable a century ago.',
+    keyPoints: ['wind', 'vortices', 'resonance', 'wind tunnels', 'deck', 'dampers', 'storms'],
+    explanationId:
+      'Struktur kuliah: masalah utama (angin, bukan beban), mekanisme (vorteks dan resonansi), contoh sejarah, lalu tiga solusi (uji terowongan angin, bentuk dek seperti sayap, damper).',
+    modelAnswer:
+      'The lecture explains that wind, rather than traffic, is the main challenge for long suspension bridges. Wind creates vortices that move the deck rhythmically, and if this matches the bridge’s natural frequency, resonance makes the motion grow, as in a famous collapse in the nineteen forties. Engineers now prevent this by testing models in wind tunnels, shaping decks like aircraft wings, and fitting dampers, so modern bridges can withstand severe storms.'
+  },
+  {
+    id: 'sgd-09',
+    taskCode: 'SGD',
+    title: 'Group Projects Versus Individual Assessment',
+    difficulty: 'menengah',
+    topic: 'Education',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Daniel',
+        role: 'Course Coordinator',
+        text: 'I am thinking of making the group project worth half of the final grade next semester. Employers keep telling us graduates need stronger teamwork skills, and a large project is the most realistic way to practise them.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Aisha',
+        role: 'Student Representative',
+        text: 'Students like teamwork, but many complain that one or two people end up doing most of the work while everyone receives the same mark. If the weight goes up to fifty percent, that unfairness becomes much more serious.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Tomás',
+        role: 'Assessment Advisor',
+        text: 'Both points are valid. One option is peer evaluation: each member privately rates the contribution of the others, and individual marks are adjusted. We could also add a short individual reflection so students explain their own role.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Aisha',
+        role: 'Student Representative',
+        text: 'If peer ratings and a reflection are included, I think students would accept a bigger project, perhaps forty percent rather than fifty.'
+      }
+    ],
+    keyPoints: ['group project', 'teamwork', 'unfairness', 'same mark', 'peer evaluation', 'reflection', 'forty percent'],
+    explanationId:
+      'Rangkum posisi tiap orang: Daniel ingin bobot 50% demi kerja tim, Aisha khawatir soal pembagian kerja yang tidak adil, Tomás mengusulkan penilaian antar teman dan refleksi individu, lalu kompromi 40%.',
+    modelAnswer:
+      'The speakers discussed increasing the weight of a group project. Daniel wanted it to count for half the final grade because employers value teamwork. Aisha warned that some students do most of the work while everyone gets the same mark, so a higher weight would worsen this unfairness. Tomás suggested peer evaluation and an individual reflection to adjust marks. Aisha then agreed that students might accept a forty percent project with these safeguards.'
+  },
+  {
+    id: 'sgd-10',
+    taskCode: 'SGD',
+    title: 'Four-Day Working Week Trial',
+    difficulty: 'lanjut',
+    topic: 'Workplace',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Grace',
+        role: 'Human Resources Manager',
+        text: 'Several staff members have asked about a four-day week with the same pay. Other firms that tried it report lower sick leave and better retention, so I would like to propose a six-month trial for our office teams.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Omar',
+        role: 'Customer Service Lead',
+        text: 'My concern is our clients. They expect replies five days a week, and if my whole team is away on Fridays, response times will suffer. A trial that ignores customer service would create problems quickly.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Helen',
+        role: 'Finance Director',
+        text: 'Financially it could work if productivity stays the same, but we need clear measures before we start, such as output per person and client satisfaction scores. Otherwise we will not know whether the trial succeeded.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Omar',
+        role: 'Customer Service Lead',
+        text: 'If people take different days off so someone always covers the phones, and we track response times, I could support it.'
+      }
+    ],
+    keyPoints: ['four-day', 'sick leave', 'retention', 'clients', 'response times', 'productivity', 'measures', 'different days'],
+    explanationId:
+      'Grace mengusulkan uji coba karena manfaat kesehatan dan retensi, Omar khawatir layanan pelanggan, Helen menuntut ukuran keberhasilan yang jelas, dan akhirnya Omar setuju jika hari libur digilir.',
+    modelAnswer:
+      'The group discussed trialling a four-day working week. Grace proposed a six-month trial, noting that other companies saw lower sick leave and better staff retention. Omar worried that clients would face slower response times if his team were absent on Fridays. Helen said it could be affordable if productivity held steady, but insisted on clear measures such as output and client satisfaction. Omar finally agreed to support the trial if staff took different days off and response times were monitored.'
+  },
+  {
+    id: 'sgd-11',
+    taskCode: 'SGD',
+    title: 'Banning Phones in Secondary Schools',
+    difficulty: 'menengah',
+    topic: 'Education',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Ruth',
+        role: 'School Principal',
+        text: 'Teachers report that phones distract students in class and during breaks, and some bullying now happens through group chats. I am considering a full ban from the start to the end of the school day.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Kenji',
+        role: 'Parent Representative',
+        text: 'Many parents rely on phones to contact their children, especially those who travel long distances by public transport. A complete ban worries families who need to reach their kids quickly in an emergency.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Lucia',
+        role: 'Digital Learning Teacher',
+        text: 'I also use phones for some lessons, for example quick quizzes and recording science experiments. Instead of a total ban, students could keep phones in lockers and teachers could allow them for specific learning activities.'
+      },
+      {
+        speaker: 'Speaker 1',
+        name: 'Ruth',
+        role: 'School Principal',
+        text: 'Lockers would address safety concerns, because phones stay on site. Let us try that approach for one term and ask parents for feedback.'
+      }
+    ],
+    keyPoints: ['phones', 'distract', 'bullying', 'ban', 'parents', 'emergency', 'lessons', 'lockers'],
+    explanationId:
+      'Ruth ingin larangan total karena gangguan dan perundungan, Kenji khawatir soal keadaan darurat, Lucia memakai ponsel untuk belajar dan mengusulkan loker, lalu Ruth setuju mencoba loker selama satu semester.',
+    modelAnswer:
+      'The speakers debated banning phones in a secondary school. Ruth, the principal, wanted a full-day ban because phones distract students and enable bullying through group chats. Kenji explained that parents need to contact children in an emergency, especially those using public transport. Lucia noted that phones support some lessons and proposed storing them in lockers, with use allowed for specific activities. Ruth accepted the locker idea for a one-term trial and planned to gather parent feedback.'
+  },
+  {
+    id: 'sgd-12',
+    taskCode: 'SGD',
+    title: 'Solar Panels on the Community Centre',
+    difficulty: 'dasar',
+    topic: 'Energy',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Peter',
+        role: 'Committee Chair',
+        text: 'Our electricity bills have risen by almost a third this year. I suggest we install solar panels on the community centre roof, since it faces north and gets sun all day.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Nadia',
+        role: 'Treasurer',
+        text: 'The savings sound attractive, but the installation would use most of our reserve fund. If the roof also needs repairs, we could face a much larger bill than expected.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Sam',
+        role: 'Volunteer Builder',
+        text: 'I inspected the roof last month and it is in good condition. There is also a council grant that covers forty percent of the cost for community buildings, which would protect most of the reserve.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Nadia',
+        role: 'Treasurer',
+        text: 'With the grant, the payback period becomes much shorter. In that case I am happy to support the application.'
+      }
+    ],
+    keyPoints: ['electricity bills', 'solar panels', 'roof', 'reserve fund', 'repairs', 'grant', 'forty percent'],
+    explanationId:
+      'Peter mengusulkan panel surya karena tagihan naik, Nadia khawatir dana cadangan habis, Sam memastikan atap baik dan ada hibah 40%, lalu Nadia setuju.',
+    modelAnswer:
+      'The group discussed installing solar panels on the community centre. Peter suggested the idea because electricity bills had risen by almost a third and the roof receives sun all day. Nadia worried that the installation would consume the reserve fund, especially if roof repairs were needed. Sam reported that the roof was in good condition and mentioned a council grant covering forty percent of the cost. Nadia then agreed to support applying for the grant.'
+  },
+  {
+    id: 'rs-21',
+    taskCode: 'RS',
+    title: 'Tutorial Room Change',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'This week the statistics tutorial will be held in room twelve.',
+    explanationId: 'Kalimat 11 kata. Ingat angka "twelve" di akhir dan keterangan waktu di awal.',
+    modelAnswer: 'This week the statistics tutorial will be held in room twelve.'
+  },
+  {
+    id: 'rs-22',
+    taskCode: 'RS',
+    title: 'Borrowing Laptops',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'Students can borrow laptops from the help desk for up to three days.',
+    explanationId: 'Dua potongan: "Students can borrow laptops from the help desk" / "for up to three days".',
+    modelAnswer: 'Students can borrow laptops from the help desk for up to three days.'
+  },
+  {
+    id: 'rs-23',
+    taskCode: 'RS',
+    title: 'Survey Response Rate',
+    difficulty: 'menengah',
+    topic: 'Research',
+    audioText: 'The survey response rate was much lower than the research team expected.',
+    explanationId: 'Struktur perbandingan "much lower than ... expected". Jangan lupakan kata "much".',
+    modelAnswer: 'The survey response rate was much lower than the research team expected.'
+  },
+  {
+    id: 'rs-24',
+    taskCode: 'RS',
+    title: 'Reading List Update',
+    difficulty: 'dasar',
+    topic: 'Academic',
+    audioText: 'Please check the online reading list before the first lecture next week.',
+    explanationId: 'Kalimat perintah dengan dua keterangan waktu di belakang.',
+    modelAnswer: 'Please check the online reading list before the first lecture next week.'
+  },
+  {
+    id: 'rs-25',
+    taskCode: 'RS',
+    title: 'Climate Data Interpretation',
+    difficulty: 'lanjut',
+    topic: 'Environment',
+    audioText: 'Long-term climate records show that average temperatures have risen in every decade.',
+    explanationId: 'Kata majemuk "long-term" dan bentuk perfect "have risen". Jaga ritme di frasa terakhir.',
+    modelAnswer: 'Long-term climate records show that average temperatures have risen in every decade.'
+  },
+  {
+    id: 'rs-26',
+    taskCode: 'RS',
+    title: 'Group Presentation Order',
+    difficulty: 'menengah',
+    topic: 'Academic',
+    audioText: 'Each group will present its findings in alphabetical order on Thursday morning.',
+    explanationId: 'Perhatikan "its findings" dan "alphabetical order", dua frasa yang sering terlewat.',
+    modelAnswer: 'Each group will present its findings in alphabetical order on Thursday morning.'
+  },
+  {
+    id: 'rs-27',
+    taskCode: 'RS',
+    title: 'Scholarship Applications',
+    difficulty: 'menengah',
+    topic: 'Campus',
+    audioText: 'Applications for the international scholarship close at the end of the month.',
+    explanationId: 'Subjek panjang "Applications for the international scholarship" lalu kata kerja "close".',
+    modelAnswer: 'Applications for the international scholarship close at the end of the month.'
+  },
+  {
+    id: 'rs-28',
+    taskCode: 'RS',
+    title: 'Experimental Variables',
+    difficulty: 'lanjut',
+    topic: 'Science',
+    audioText: 'Researchers must control every variable that could influence the outcome of the experiment.',
+    explanationId: 'Kalimat 13 kata dengan klausa relatif "that could influence". Ingat "every" dan "outcome".',
+    modelAnswer: 'Researchers must control every variable that could influence the outcome of the experiment.'
+  },
+  {
+    id: 'rs-29',
+    taskCode: 'RS',
+    title: 'Library Quiet Zones',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'Mobile phones should be switched to silent in the quiet study areas.',
+    explanationId: 'Bentuk pasif "should be switched". Tangkap "quiet study areas" di akhir.',
+    modelAnswer: 'Mobile phones should be switched to silent in the quiet study areas.'
+  },
+  {
+    id: 'rs-30',
+    taskCode: 'RS',
+    title: 'Economic Policy Debate',
+    difficulty: 'lanjut',
+    topic: 'Economics',
+    audioText: 'Economists disagree about whether higher interest rates will slow inflation this year.',
+    explanationId: 'Struktur "disagree about whether ..." dengan frasa "higher interest rates". Jaga urutan kata.',
+    modelAnswer: 'Economists disagree about whether higher interest rates will slow inflation this year.'
+  },
+  {
+    id: 'di-11',
+    taskCode: 'DI',
+    title: 'International Student Enrolments (Line Chart)',
+    difficulty: 'menengah',
+    topic: 'Education',
+    chartSpec: {
+      type: 'lineChart',
+      title: 'New International Student Enrolments by Field (Thousands)',
+      unit: 'k',
+      xLabels: ['2018', '2019', '2020', '2021', '2022', '2023'],
+      series: [
+        { name: 'Engineering', values: [42, 45, 30, 34, 48, 55] },
+        { name: 'Business', values: [60, 62, 41, 44, 58, 61] },
+        { name: 'Health', values: [18, 20, 17, 24, 31, 38] }
+      ]
+    },
+    keyPoints: ['enrolments', '2018', '2023', 'business', 'engineering', 'health', '2020', 'drop'],
+    explanationId:
+      'Sebutkan tren umum (turun tajam di 2020 lalu pulih), bidang tertinggi (Business), dan bidang dengan pertumbuhan paling konsisten (Health, dari 18 ke 38 ribu).',
+    modelAnswer:
+      'This line chart shows new international student enrolments in three fields between 2018 and 2023. Business recorded the highest numbers, at around 60 thousand, although it fell to 41 thousand in 2020. Engineering followed a similar pattern, with a sharp drop in 2020 before rising to 55 thousand by 2023. Health grew most steadily, more than doubling from 18 to 38 thousand. Overall, enrolments recovered strongly after the 2020 decline.'
+  },
+  {
+    id: 'di-12',
+    taskCode: 'DI',
+    title: 'Household Spending Breakdown (Pie Chart)',
+    difficulty: 'dasar',
+    topic: 'Economics',
+    chartSpec: {
+      type: 'pieChart',
+      title: 'Average Monthly Household Spending (%)',
+      items: [
+        { label: 'Housing', value: 38 },
+        { label: 'Food', value: 24 },
+        { label: 'Transport', value: 21 },
+        { label: 'Leisure', value: 17 }
+      ]
+    },
+    keyPoints: ['spending', 'housing', '38', 'food', '24', 'transport', 'leisure', '17'],
+    explanationId:
+      'Sebutkan porsi terbesar (Housing 38%), dua porsi menengah (Food dan Transport), porsi terkecil (Leisure 17%), lalu simpulkan.',
+    modelAnswer:
+      'The pie chart shows how an average household divides its monthly spending. Housing takes the largest share at 38 percent. Food accounts for 24 percent, while transport represents a similar 21 percent. Leisure makes up the smallest portion at 17 percent. Overall, essential costs such as housing, food and transport take more than four-fifths of household spending.'
+  },
+  {
+    id: 'di-13',
+    taskCode: 'DI',
+    title: 'How Coffee Reaches the Cup (Process)',
+    difficulty: 'menengah',
+    topic: 'Agriculture',
+    chartSpec: {
+      type: 'processFlow',
+      title: 'Coffee Production from Farm to Cup',
+      steps: [
+        { step: '1. Harvesting', detail: 'Ripe cherries picked by hand or machine' },
+        { step: '2. Processing', detail: 'Fruit removed and beans dried in the sun' },
+        { step: '3. Exporting', detail: 'Green beans packed and shipped abroad' },
+        { step: '4. Roasting', detail: 'Beans heated to develop flavour and colour' },
+        { step: '5. Brewing', detail: 'Ground coffee mixed with hot water' }
+      ]
+    },
+    keyPoints: ['coffee', 'harvesting', 'processing', 'dried', 'exporting', 'roasting', 'brewing'],
+    explanationId:
+      'Gunakan kata urutan (First, Then, After that, Next, Finally) dan sebutkan detail singkat tiap tahap.',
+    modelAnswer:
+      'This diagram shows the five stages of coffee production from farm to cup. First, during harvesting, ripe cherries are picked by hand or machine. Then, during processing, the fruit is removed and the beans are dried in the sun. After that, exporting begins, as green beans are packed and shipped abroad. Next, roasting heats the beans to develop flavour and colour. Finally, brewing combines ground coffee with hot water.'
+  },
+  {
+    id: 'di-14',
+    taskCode: 'DI',
+    title: 'Renewable Energy Share by Country (Horizontal Bar)',
+    difficulty: 'dasar',
+    topic: 'Energy',
+    chartSpec: {
+      type: 'horizontalBar',
+      title: 'Share of Electricity from Renewables (%)',
+      unit: '%',
+      items: [
+        { label: 'Country A', value: 82, display: '82%' },
+        { label: 'Country B', value: 64, display: '64%' },
+        { label: 'Country C', value: 47, display: '47%' },
+        { label: 'Country D', value: 29, display: '29%' },
+        { label: 'Country E', value: 12, display: '12%' }
+      ]
+    },
+    keyPoints: ['renewables', 'electricity', 'country a', '82', 'country e', '12', 'country c', '47'],
+    explanationId:
+      'Sebutkan yang tertinggi (Country A 82%), terendah (Country E 12%), nilai tengah, dan kesenjangan antar negara.',
+    modelAnswer:
+      'This bar chart compares the share of electricity generated from renewables in five countries. Country A leads with 82 percent, followed by Country B at 64 percent. Country C sits in the middle at 47 percent, while Country D reaches 29 percent. Country E has the lowest share at only 12 percent. Overall, there is a large gap of seventy percentage points between the highest and lowest countries.'
+  },
+  {
+    id: 'di-15',
+    taskCode: 'DI',
+    title: 'Online Versus In-Store Sales (Grouped Bar)',
+    difficulty: 'lanjut',
+    topic: 'Business',
+    chartSpec: {
+      type: 'groupedBar',
+      title: 'Retail Sales Channel by Product Type (%)',
+      unit: '%',
+      seriesAName: 'Online',
+      seriesBName: 'In-Store',
+      categories: [
+        { label: 'Books', a: 68, b: 32 },
+        { label: 'Electronics', a: 55, b: 45 },
+        { label: 'Clothing', a: 41, b: 59 },
+        { label: 'Furniture', a: 26, b: 74 },
+        { label: 'Groceries', a: 14, b: 86 }
+      ]
+    },
+    keyPoints: ['online', 'in-store', 'books', '68', 'groceries', '86', 'furniture', 'clothing'],
+    explanationId:
+      'Bandingkan dua kanal penjualan dan sebutkan pola: produk kecil seperti buku lebih banyak dibeli online, sementara groceries dan furniture didominasi toko fisik.',
+    modelAnswer:
+      'The grouped bar chart compares online and in-store sales across five product types. Books are mostly bought online, at 68 percent, and electronics are also slightly more popular online. In contrast, clothing leans towards in-store purchases at 59 percent, and furniture reaches 74 percent in stores. Groceries show the strongest preference for physical shops at 86 percent. Overall, online shopping dominates for books, while in-store buying remains strong for bulky or everyday goods.'
   }
 ];

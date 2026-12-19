@@ -46,11 +46,11 @@ const ALL_QUESTIONS = [
 
 test('blueprint covers all 23 tasks and every task has valid unique questions', () => {
   assert.equal(PTE_TASK_TYPES.length, 23);
-  assert.equal(SPEAKING_QUESTIONS.length, 94);
-  assert.equal(WRITING_QUESTIONS.length, 24);
-  assert.equal(READING_QUESTIONS.length, 52);
-  assert.equal(LISTENING_QUESTIONS.length, 88);
-  assert.equal(ALL_QUESTIONS.length, 258);
+  assert.equal(SPEAKING_QUESTIONS.length, 121);
+  assert.equal(WRITING_QUESTIONS.length, 28);
+  assert.equal(READING_QUESTIONS.length, 58);
+  assert.equal(LISTENING_QUESTIONS.length, 108);
+  assert.equal(ALL_QUESTIONS.length, 315);
 
   const ids = new Set(ALL_QUESTIONS.map((q) => q.id));
   assert.equal(ids.size, ALL_QUESTIONS.length, 'Every question ID must be globally unique');

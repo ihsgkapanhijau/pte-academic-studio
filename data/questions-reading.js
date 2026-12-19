@@ -1104,5 +1104,101 @@ export const READING_QUESTIONS = [
     correctIndex: 2,
     explanationId:
       'Teks menunjukkan burung dara memakai kompas magnetik di area asing lalu beralih mengikuti jalan tol, rel kereta, dan sungai saat mendekati kota asal.'
+  },
+  {
+    id: 'fibdd-13',
+    taskCode: 'FIB-DD',
+    title: 'Urban Heat Islands',
+    difficulty: 'dasar',
+    topic: 'Environment',
+    template:
+      'Cities are often several degrees warmer than the surrounding countryside, a pattern known as the urban heat island effect. Dark roofs and roads {{0}} sunlight during the day and release the stored heat slowly at night. The effect is {{1}} in dense districts with few trees, where there is little shade or moisture to cool the air. To reduce the problem, some councils now {{2}} building owners to install pale, reflective roofing. Others are planting trees along major streets, {{3}} can lower surface temperatures by several degrees. Together, these measures make summer heatwaves less dangerous, {{4}} for elderly residents.',
+    blanks: [
+      { options: ['absorb', 'reflect', 'avoid', 'reduce'], answer: 'absorb', explanationId: 'Permukaan gelap menyerap (absorb) sinar matahari lalu melepas panasnya di malam hari.' },
+      { options: ['weakest', 'strongest', 'rarest', 'smallest'], answer: 'strongest', explanationId: 'Distrik padat dengan sedikit pohon membuat efeknya paling kuat (strongest).' },
+      { options: ['prevent', 'encourage', 'forbid', 'doubt'], answer: 'encourage', explanationId: 'Collocation "encourage someone to do something" cocok dengan "building owners to install".' },
+      { options: ['who', 'which', 'what', 'where'], answer: 'which', explanationId: 'Relative pronoun untuk benda (planting trees) yang diikuti kata kerja "can lower" adalah "which".' },
+      { options: ['particularly', 'hardly', 'rarely', 'barely'], answer: 'particularly', explanationId: '"particularly for elderly residents" berarti terutama bagi lansia, sesuai makna kalimat.' }
+    ]
+  },
+  {
+    id: 'fibdd-14',
+    taskCode: 'FIB-DD',
+    title: 'The History of Paper Money',
+    difficulty: 'menengah',
+    topic: 'History',
+    template:
+      'Paper money first appeared in China more than a thousand years ago, when merchants grew tired of carrying heavy strings of metal coins. Instead, they left their coins with trusted dealers and received written receipts {{0}} return. Over time these receipts were traded as if they were money {{1}}. The government later took control of the system and began issuing official notes, {{2}} made long-distance trade much easier. However, printing money without enough reserves eventually {{3}} to rising prices and a loss of public confidence. The lesson that paper money depends {{4}} trust remains relevant for central banks today.',
+    blanks: [
+      { options: ['on', 'in', 'for', 'at'], answer: 'in', explanationId: 'Frasa tetap "in return" berarti sebagai gantinya.' },
+      { options: ['themselves', 'itself', 'yourself', 'herself'], answer: 'itself', explanationId: '"as if they were money itself" memakai refleksif tunggal yang merujuk pada "money".' },
+      { options: ['what', 'which', 'who', 'whom'], answer: 'which', explanationId: '"which" merujuk pada seluruh klausa sebelumnya (pemerintah menerbitkan uang resmi).' },
+      { options: ['resulted', 'caused', 'led', 'brought'], answer: 'led', explanationId: 'Collocation "lead to" (led to) diikuti akibat. "caused" dan "brought" tidak memakai "to" di sini.' },
+      { options: ['with', 'from', 'on', 'by'], answer: 'on', explanationId: 'Kata kerja "depend" berpasangan dengan preposisi "on".' }
+    ]
+  },
+  {
+    id: 'fibdd-15',
+    taskCode: 'FIB-DD',
+    title: 'Citizen Juries in Local Government',
+    difficulty: 'lanjut',
+    topic: 'Politics',
+    template:
+      'Some local governments have begun inviting randomly selected residents to form citizen juries that advise on difficult policy questions. Members hear evidence from experts, {{0}} questions, and discuss the options in small groups before making recommendations. Supporters argue that this process produces decisions that are more {{1}} than those made by elected officials alone, because jurors are free from party pressure. Critics, {{2}}, point out that recommendations are rarely binding and can simply be ignored. Research suggests juries are most effective when councils commit {{3}} advance to publishing a formal response, {{4}} the effort is not wasted.',
+    blanks: [
+      { options: ['ask', 'asking', 'asked', 'to ask'], answer: 'ask', explanationId: 'Rangkaian kata kerja sejajar: "hear evidence, ask questions, and discuss".' },
+      { options: ['balanced', 'balance', 'balancing', 'balances'], answer: 'balanced', explanationId: 'Setelah "more ... than" dibutuhkan kata sifat: "more balanced".' },
+      { options: ['therefore', 'however', 'moreover', 'similarly'], answer: 'however', explanationId: 'Kalimat menyajikan pandangan berlawanan, jadi penanda kontras "however".' },
+      { options: ['on', 'at', 'in', 'by'], answer: 'in', explanationId: 'Frasa tetap "in advance" berarti sebelumnya.' },
+      { options: ['so that', 'even though', 'unless', 'as if'], answer: 'so that', explanationId: '"so that" menyatakan tujuan: agar upaya tersebut tidak sia-sia.' }
+    ]
+  },
+  {
+    id: 'fibdd-16',
+    taskCode: 'FIB-DD',
+    title: 'Microplastics in Drinking Water',
+    difficulty: 'menengah',
+    topic: 'Health',
+    template:
+      'Tiny plastic particles, known as microplastics, have been {{0}} in tap water, bottled water, and even sea salt around the world. Most come from the gradual breakdown of larger plastic items, {{1}} others are released from synthetic clothing during washing. Scientists still know relatively little about the health effects, {{2}} most particles appear to pass through the body without being absorbed. Nevertheless, researchers argue that the lack of evidence should not be {{3}} as proof of safety. Improving filtration and reducing plastic waste at the source are considered sensible precautions {{4}} more data becomes available.',
+    blanks: [
+      { options: ['detected', 'detecting', 'detect', 'detection'], answer: 'detected', explanationId: 'Bentuk pasif present perfect: "have been detected".' },
+      { options: ['while', 'because', 'unless', 'so'], answer: 'while', explanationId: '"while" menghubungkan dua sumber berbeda secara berimbang.' },
+      { options: ['although', 'despite', 'because of', 'in spite'], answer: 'although', explanationId: 'Diikuti klausa lengkap (subjek + kata kerja), jadi pakai "although", bukan "despite".' },
+      { options: ['treated', 'treating', 'treat', 'treatment'], answer: 'treated', explanationId: 'Pasif setelah "should not be": "should not be treated as".' },
+      { options: ['until', 'unless', 'whereas', 'despite'], answer: 'until', explanationId: '"until more data becomes available" berarti sampai data tersedia.' }
+    ]
+  },
+  {
+    id: 'fibdd-17',
+    taskCode: 'FIB-DD',
+    title: 'The Psychology of Queues',
+    difficulty: 'dasar',
+    topic: 'Psychology',
+    template:
+      'Waiting in a queue often feels longer than it really is. Researchers have found that people {{0}} the time spent waiting when they have nothing to do. This is why airports place baggage carousels far from the arrival gate: passengers spend more time walking and less time standing {{1}}. Uncertainty also makes waiting feel worse, so screens that show the expected waiting time tend to {{2}} frustration. Interestingly, customers are more {{3}} with a long queue that moves steadily than with a short one that stops frequently. Businesses that understand these effects can improve satisfaction {{4}} actually serving people any faster.',
+    blanks: [
+      { options: ['overestimate', 'underestimate', 'ignore', 'forget'], answer: 'overestimate', explanationId: 'Kalimat pertama menyatakan antrean terasa lebih lama, jadi orang melebih-lebihkan (overestimate) waktunya.' },
+      { options: ['still', 'quickly', 'loudly', 'alone'], answer: 'still', explanationId: '"standing still" berarti berdiri diam, kontras dengan berjalan.' },
+      { options: ['increase', 'reduce', 'create', 'measure'], answer: 'reduce', explanationId: 'Informasi waktu tunggu mengurangi ketidakpastian, jadi mengurangi (reduce) frustrasi.' },
+      { options: ['patient', 'patience', 'patiently', 'impatient'], answer: 'patient', explanationId: 'Setelah "more" dan "are", dibutuhkan kata sifat "patient". "impatient" berlawanan makna.' },
+      { options: ['without', 'despite', 'by', 'through'], answer: 'without', explanationId: '"without actually serving people any faster" berarti tanpa benar-benar melayani lebih cepat.' }
+    ]
+  },
+  {
+    id: 'fibdd-18',
+    taskCode: 'FIB-DD',
+    title: 'Restoring Wetlands for Flood Control',
+    difficulty: 'lanjut',
+    topic: 'Environmental Engineering',
+    template:
+      'For centuries, wetlands were drained to create farmland and space for towns. Engineers now recognise that this practice has {{0}} the risk of flooding downstream. Healthy wetlands act like sponges, storing rainwater and releasing it gradually, {{1}} reduces the peak flow of rivers after storms. Restoration projects therefore aim to reconnect rivers {{2}} their natural floodplains. Although such projects require farmland to be {{3}} aside, the cost is often lower than building concrete flood walls. {{4}}, restored wetlands provide habitat for birds and filter pollutants from agricultural runoff.',
+    blanks: [
+      { options: ['lowered', 'increased', 'removed', 'balanced'], answer: 'increased', explanationId: 'Mengeringkan rawa membuat risiko banjir meningkat (increased).' },
+      { options: ['what', 'that', 'which', 'it'], answer: 'which', explanationId: '"which" merujuk pada keseluruhan proses penyimpanan air pada klausa sebelumnya.' },
+      { options: ['with', 'to', 'from', 'by'], answer: 'with', explanationId: 'Kata kerja "reconnect" berpasangan dengan "with".' },
+      { options: ['set', 'put', 'left', 'kept'], answer: 'set', explanationId: 'Phrasal verb "set aside" berarti menyisihkan lahan.' },
+      { options: ['In addition', 'Instead', 'Otherwise', 'Nevertheless'], answer: 'In addition', explanationId: 'Kalimat terakhir menambahkan manfaat lain, jadi penanda tambahan "In addition".' }
+    ]
   }
 ];

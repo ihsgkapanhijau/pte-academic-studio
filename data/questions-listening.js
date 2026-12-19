@@ -1368,5 +1368,347 @@ export const LISTENING_QUESTIONS = [
     topic: 'Economics',
     audioText: 'Rapid currency inflation significantly reduces everyday purchasing power for fixed salaries.',
     explanationId: 'Perhatikan "significantly", akhiran "-s" pada "reduces", dan "salaries".'
+  },
+  {
+    id: 'sst-11',
+    taskCode: 'SST',
+    title: 'Why Some Cities Remove Highways',
+    difficulty: 'lanjut',
+    topic: 'Urban Planning',
+    audioText:
+      'In the middle of the twentieth century, many cities built elevated highways straight through their downtown areas. The goal was to move cars quickly from the suburbs to the business district. Several decades later, a growing number of those same cities are tearing the highways down. Why? First, the roads divided neighbourhoods, cut residents off from rivers and waterfronts, and lowered property values nearby. Second, the structures are now old, and repairing them would cost more than removing them. Perhaps most surprisingly, traffic does not always get worse when a highway disappears. Planners call this traffic evaporation: some drivers shift to public transport, some change their travel times, and some simply make fewer trips. In Seoul, for example, an elevated road was replaced by a restored stream and a linear park, which reduced local temperatures and attracted new businesses. Removal is not cheap, however, and it works best when cities invest in buses and trains at the same time.',
+    keyPoints: ['highways', 'divided', 'neighbourhoods', 'repairing', 'traffic evaporation', 'park', 'public transport'],
+    explanationId:
+      'Rekaman panjang (sekitar 60-90 detik) seperti ujian asli. Tulis ringkasan 50-70 kata: alasan pembongkaran (memecah lingkungan, biaya perbaikan), konsep traffic evaporation, contoh Seoul, dan syarat investasi transportasi umum.',
+    modelAnswer:
+      'The speaker explains why some cities are removing old downtown highways. These roads divided neighbourhoods and reduced nearby property values, and repairing them now costs more than demolition. Traffic often does not worsen because of traffic evaporation, as drivers change transport, timing or trips. Seoul replaced a highway with a stream and park, but removal works best alongside investment in public transport.'
+  },
+  {
+    id: 'sst-12',
+    taskCode: 'SST',
+    title: 'The Science of Habit Formation',
+    difficulty: 'menengah',
+    topic: 'Psychology',
+    audioText:
+      'Most of us have tried to build a new habit, such as exercising every morning, and given up after a couple of weeks. Psychologists say the problem is usually not willpower but design. A habit forms when a behaviour is repeated in a stable context, so that a cue in the environment begins to trigger the action automatically. For instance, putting running shoes next to the bed creates a visible cue. Researchers following volunteers found that simple habits, like drinking water after breakfast, became automatic within a few weeks, while more demanding ones, like daily exercise, often took several months. Importantly, missing a single day did not ruin progress, which suggests that people should not abandon a new routine after one slip. The most effective strategy is to start with a very small version of the behaviour, attach it to something you already do every day, and gradually increase the challenge once it feels effortless.',
+    keyPoints: ['habit', 'willpower', 'cue', 'context', 'months', 'missing', 'small', 'gradually'],
+    explanationId:
+      'Poin utama: kebiasaan gagal karena desain, bukan kemauan; isyarat di lingkungan; lama terbentuknya berbeda-beda; satu hari terlewat tidak merusak; mulai dari versi kecil lalu ditingkatkan.',
+    modelAnswer:
+      'The lecture argues that new habits usually fail because of poor design rather than weak willpower. Habits form when a behaviour is repeated in a stable context with a clear cue. Simple habits become automatic within weeks, while demanding ones can take months, and missing one day does not ruin progress. People should start small, link the habit to an existing routine, and increase difficulty gradually.'
+  },
+  {
+    id: 'sst-13',
+    taskCode: 'SST',
+    title: 'Desalination and Water Security',
+    difficulty: 'lanjut',
+    topic: 'Environmental Engineering',
+    audioText:
+      'As droughts become longer and more frequent, many coastal regions are turning to desalination, the process of removing salt from seawater to produce drinking water. The most common modern method is reverse osmosis, in which seawater is pushed at high pressure through membranes that allow water molecules to pass but block salt. The technology has improved dramatically, and the energy needed per litre has fallen by more than half since the nineteen nineties. Even so, desalination remains more expensive than treating river or ground water, and it requires a reliable electricity supply. There is also an environmental concern. For every litre of fresh water produced, plants release a concentrated salty liquid called brine, which can harm marine life if it is discharged carelessly. Engineers are therefore testing ways to dilute brine before release or to extract useful minerals from it. Most experts see desalination as a valuable backup, not a replacement for saving water and repairing leaking pipes.',
+    keyPoints: ['desalination', 'droughts', 'reverse osmosis', 'membranes', 'energy', 'expensive', 'brine', 'backup'],
+    explanationId:
+      'Catat definisi dan metode (reverse osmosis), kemajuan (energi turun lebih dari separuh), kekurangan (mahal, butuh listrik, brine), solusi brine, dan kesimpulan bahwa desalinasi hanya cadangan.',
+    modelAnswer:
+      'The talk describes desalination, which coastal regions use during droughts to turn seawater into drinking water. Reverse osmosis pushes seawater through membranes, and its energy use has fallen sharply. However, it remains expensive, needs reliable electricity, and produces salty brine that can harm marine life. Experts therefore treat desalination as a backup rather than a substitute for conserving water and fixing leaks.'
+  },
+  {
+    id: 'sst-14',
+    taskCode: 'SST',
+    title: 'Microcredit and Small Businesses',
+    difficulty: 'menengah',
+    topic: 'Development Economics',
+    audioText:
+      'Microcredit means lending very small amounts of money to people who cannot borrow from ordinary banks, often because they have no collateral or credit history. The idea became famous in the nineteen seventies, when lenders discovered that groups of borrowers, mostly women, repaid loans reliably when they guaranteed each other. Early supporters hoped microcredit would lift millions of families out of poverty. Large studies carried out later produced a more modest picture. Small loans helped some households start or expand businesses and cope with emergencies, but on average they did not dramatically raise incomes. In some places, high interest rates and multiple loans even left borrowers more indebted. Today, many economists see microcredit as one useful tool among several. It works best when combined with savings accounts, business training, and access to larger markets, rather than being treated as a complete solution to poverty on its own.',
+    keyPoints: ['microcredit', 'collateral', 'repaid', 'poverty', 'modest', 'interest rates', 'savings', 'training'],
+    explanationId:
+      'Definisi microcredit, harapan awal mengentaskan kemiskinan, hasil penelitian yang lebih sederhana (dan risiko utang), lalu kesimpulan: berguna bila digabung dengan tabungan dan pelatihan.',
+    modelAnswer:
+      'The speaker explains that microcredit provides small loans to people without collateral or credit history, and early groups repaid reliably. Although supporters expected it to end poverty, later studies found modest effects: it helped some businesses and emergencies but rarely raised incomes greatly, and high interest rates sometimes increased debt. Economists now combine it with savings, training and market access.'
+  },
+  {
+    id: 'mcmal-09',
+    taskCode: 'MCMA-L',
+    title: 'Noise Pollution in Cities',
+    difficulty: 'menengah',
+    topic: 'Public Health',
+    audioText:
+      'Air pollution receives most of the attention in discussions about urban health, but noise is a hidden problem too. Constant traffic sound at night disturbs sleep even when people do not fully wake up, and long-term exposure has been linked to higher blood pressure. Children who attend schools near busy airports also tend to score lower on reading tests. Cities can respond with quieter road surfaces, lower night-time speed limits, and better window insulation in new apartments, although planting trees alone blocks surprisingly little sound.',
+    question: 'Which statements about urban noise are supported by the speaker?',
+    options: [
+      'Night-time traffic noise can disturb sleep without fully waking people.',
+      'Long-term noise exposure has been linked to higher blood pressure.',
+      'Children near busy airports usually perform better in reading tests.',
+      'Planting trees is the most effective way to block traffic noise.',
+      'Quieter road surfaces and lower night speed limits can reduce noise.',
+      'Noise is now considered more harmful than air pollution.'
+    ],
+    correctIndices: [0, 1, 4],
+    explanationId:
+      'Benar: gangguan tidur tanpa terbangun (0), tekanan darah (1), dan permukaan jalan senyap serta batas kecepatan malam (4). Anak dekat bandara justru skornya lebih rendah, dan pohon disebut kurang efektif.'
+  },
+  {
+    id: 'mcmal-10',
+    taskCode: 'MCMA-L',
+    title: 'Learning a Musical Instrument as an Adult',
+    difficulty: 'dasar',
+    topic: 'Education',
+    audioText:
+      'Many adults believe it is too late to learn an instrument, but research suggests otherwise. Adult learners often progress faster than children in the early months because they understand theory and can plan their practice. What adults lack is usually time, not ability. Teachers recommend short daily sessions of about fifteen minutes instead of one long session each weekend, since regular repetition strengthens motor memory. Playing with other people, even at a beginner level, also keeps adults motivated for longer.',
+    question: 'Which pieces of advice or findings does the speaker mention?',
+    options: [
+      'Adults can progress faster than children at the start.',
+      'Adults generally lack the physical ability to master an instrument.',
+      'Short daily practice is better than one long weekly session.',
+      'Beginners should avoid playing with others until they improve.',
+      'Playing with other people helps adults stay motivated.'
+    ],
+    correctIndices: [0, 2, 4],
+    explanationId:
+      'Pembicara menyebut orang dewasa bisa lebih cepat di awal (0), latihan singkat setiap hari (2), dan bermain bersama orang lain menjaga motivasi (4). Masalah orang dewasa adalah waktu, bukan kemampuan.'
+  },
+  {
+    id: 'mcmal-11',
+    taskCode: 'MCMA-L',
+    title: 'Electric Buses in Public Transport',
+    difficulty: 'lanjut',
+    topic: 'Transport',
+    audioText:
+      'Several transport authorities are replacing diesel buses with electric models. Electric buses are quieter and produce no exhaust in the street, which improves air quality along busy routes. Their purchase price is higher, yet lower fuel and maintenance costs mean that the total cost over a bus’s lifetime is often similar. The main practical challenge is charging. Depots need major electrical upgrades, and in very cold weather batteries lose range, so some cities keep a few diesel vehicles in reserve for winter.',
+    question: 'Which statements about electric buses are correct according to the recording?',
+    options: [
+      'They improve air quality on busy routes because they produce no street exhaust.',
+      'They are cheaper to buy than diesel buses.',
+      'Over their lifetime, their total cost can be close to that of diesel buses.',
+      'Cold weather can reduce their driving range.',
+      'They require no changes to existing bus depots.',
+      'All cities have stopped using diesel buses completely.'
+    ],
+    correctIndices: [0, 2, 3],
+    explanationId:
+      'Benar: udara lebih bersih (0), total biaya seumur pakai mirip (2), dan cuaca dingin mengurangi jarak tempuh (3). Harga beli lebih mahal, depo perlu peningkatan listrik, dan beberapa kota masih menyimpan bus diesel.'
+  },
+  {
+    id: 'mcmal-12',
+    taskCode: 'MCMA-L',
+    title: 'Why Bees Matter to Farmers',
+    difficulty: 'menengah',
+    topic: 'Agriculture',
+    audioText:
+      'About three quarters of the world’s major food crops benefit at least partly from animal pollination, mainly by bees. Almonds, apples, and blueberries are especially dependent on it. Farmers often rent managed honeybee hives during flowering season, but wild bees are frequently more efficient pollinators for certain crops. Studies show that leaving strips of wildflowers along field edges increases wild bee numbers and can raise yields enough to cover the land given up. Heavy pesticide use, however, can undo these gains.',
+    question: 'Which statements are supported by the speaker?',
+    options: [
+      'Most major food crops gain at least some benefit from animal pollination.',
+      'Almonds and blueberries depend strongly on pollination.',
+      'Managed honeybees are always more efficient than wild bees.',
+      'Wildflower strips can increase yields enough to justify the land they use.',
+      'Pesticides have no effect on bee populations near farms.'
+    ],
+    correctIndices: [0, 1, 3],
+    explanationId:
+      'Benar: sekitar tiga perempat tanaman pangan utama terbantu penyerbukan (0), almond dan blueberry sangat bergantung (1), dan jalur bunga liar menaikkan hasil panen (3). Lebah liar kadang lebih efisien, dan pestisida merusak manfaatnya.'
+  },
+  {
+    id: 'hcs-09',
+    taskCode: 'HCS',
+    title: 'Remote Work and Office Space',
+    difficulty: 'menengah',
+    topic: 'Business',
+    audioText:
+      'Since many employees began working from home several days a week, companies have been rethinking their offices. Rather than giving every person a fixed desk, firms are creating shared workstations and more meeting rooms, because people now come to the office mainly to collaborate. Some businesses have reduced their total floor space and used the savings to improve facilities such as quiet rooms and video equipment. However, managers report that new employees learn faster when experienced colleagues are physically nearby, so many firms encourage teams to choose the same office days.',
+    options: [
+      'Companies have abandoned offices entirely because remote work is more productive in every situation.',
+      'Firms are redesigning offices for collaboration, often using less space, while encouraging teams to attend on the same days to help new staff learn.',
+      'Employees are now required to keep a fixed personal desk to protect productivity at home.',
+      'Managers believe new employees learn faster when they work alone from home.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Opsi 1 merangkum seluruh isi: kantor didesain ulang untuk kolaborasi, ruang dikurangi, dan tim diajak datang di hari yang sama. Opsi lain membalik atau melebih-lebihkan isi rekaman.'
+  },
+  {
+    id: 'hcs-10',
+    taskCode: 'HCS',
+    title: 'Food Labels and Consumer Choices',
+    difficulty: 'dasar',
+    topic: 'Nutrition',
+    audioText:
+      'Governments in several countries have introduced simple front-of-pack food labels, such as traffic-light colours or star ratings, to help shoppers compare products quickly. Studies suggest these labels have a modest effect on what people buy, but a larger effect on manufacturers. To avoid a red label or a low rating, many companies quietly reduce sugar and salt in their recipes. In this way, the labels improve diets even for consumers who never read them.',
+    options: [
+      'Front-of-pack labels have completely changed the way most shoppers buy food.',
+      'Manufacturers have increased sugar and salt to make products taste better under the new labels.',
+      'Simple food labels slightly change shopper behaviour but mainly push manufacturers to make recipes healthier.',
+      'Consumers who never read labels gain no benefit from labelling policies.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Poin utama: efek pada pembeli kecil, efek besar pada produsen yang mengurangi gula dan garam. Opsi 0 terlalu berlebihan, opsi 1 dan 3 berlawanan dengan rekaman.'
+  },
+  {
+    id: 'hcs-11',
+    taskCode: 'HCS',
+    title: 'Restoring Peatlands',
+    difficulty: 'lanjut',
+    topic: 'Climate Science',
+    audioText:
+      'Peatlands cover only a small share of the land surface, yet they store more carbon than all the world’s forests combined. When peat is drained for farming or plantations, it dries out and slowly releases that carbon as carbon dioxide, and dry peat can also burn for months. Restoration projects block drainage ditches so that water levels rise again. Rewetted peat stops releasing most of its carbon within a few years, although rebuilding the original plant life can take decades.',
+    options: [
+      'Peatlands store large amounts of carbon, which drainage releases, so rewetting them quickly cuts emissions even though full ecological recovery is slow.',
+      'Peatlands cover most of the land surface and store less carbon than forests.',
+      'Draining peat for farming reduces carbon dioxide emissions and fire risk.',
+      'Rewetting peatlands restores the original plants within a few months.'
+    ],
+    correctIndex: 0,
+    explanationId:
+      'Opsi 0 memuat semua poin: simpanan karbon besar, pengeringan melepas karbon, pembasahan kembali cepat mengurangi emisi, pemulihan tanaman lambat. Opsi lain salah fakta.'
+  },
+  {
+    id: 'hcs-12',
+    taskCode: 'HCS',
+    title: 'Museums Going Digital',
+    difficulty: 'menengah',
+    topic: 'Culture',
+    audioText:
+      'Over the last decade, many museums have photographed and scanned their collections and published them online free of charge. Curators initially feared that digital access would reduce visitor numbers. In practice, museums that share high-quality images often see attendance rise, because people discover objects online and then want to see them in person. Digital collections also allow researchers in distant countries to study rare items without travelling, although scanning large collections remains slow and expensive.',
+    options: [
+      'Museums stopped publishing images online after visitor numbers fell sharply.',
+      'Putting collections online has often increased museum visits and helped distant researchers, despite the high cost of digitisation.',
+      'Researchers must now travel more often because digital images are too low in quality.',
+      'Scanning museum collections is fast and inexpensive, so every object is already online.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Kekhawatiran kurator tidak terbukti: kunjungan justru naik, peneliti jarak jauh terbantu, tapi pemindaian lambat dan mahal. Hanya opsi 1 yang sesuai.'
+  },
+  {
+    id: 'mcsal-09',
+    taskCode: 'MCSA-L',
+    title: 'The Value of Boredom',
+    difficulty: 'menengah',
+    topic: 'Psychology',
+    audioText:
+      'Most people treat boredom as something to escape as quickly as possible, usually by reaching for a phone. Psychologists, however, suggest that short periods of boredom can be useful. In one experiment, participants who first completed a dull task, such as copying numbers from a phone book, later produced more creative ideas than those who started immediately. The researchers believe boredom encourages the mind to wander and search for new stimulation.',
+    question: 'What is the main point of the recording?',
+    options: [
+      'Boredom should always be avoided because it reduces creativity.',
+      'Short periods of boredom may encourage creative thinking.',
+      'Copying numbers is the best way to train memory.',
+      'Phones make people more creative during dull tasks.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Eksperimen menunjukkan peserta yang bosan dulu menghasilkan ide lebih kreatif, jadi intinya kebosanan singkat bisa memicu kreativitas.'
+  },
+  {
+    id: 'mcsal-10',
+    taskCode: 'MCSA-L',
+    title: 'Vertical Farming',
+    difficulty: 'lanjut',
+    topic: 'Agriculture',
+    audioText:
+      'Vertical farms grow vegetables indoors on stacked shelves under LED lights, using far less water and no pesticides. Because they can be built inside cities, produce reaches shops within hours. The main obstacle is energy. Replacing sunlight with artificial light is expensive, so most vertical farms currently grow only leafy greens and herbs, which sell at high prices and need relatively little light. Staple crops such as wheat or rice remain far cheaper to grow in open fields.',
+    question: 'According to the speaker, why do vertical farms mostly grow leafy greens and herbs?',
+    options: [
+      'Because these crops need no water at all.',
+      'Because city shoppers refuse to buy wheat or rice.',
+      'Because artificial lighting is costly and these crops need little light and sell at high prices.',
+      'Because pesticides are required for staple crops grown indoors.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Kendala utamanya energi untuk cahaya buatan, jadi yang ditanam adalah sayuran daun dan herba yang butuh sedikit cahaya dan harganya tinggi.'
+  },
+  {
+    id: 'mcsal-11',
+    taskCode: 'MCSA-L',
+    title: 'Volunteering and Wellbeing',
+    difficulty: 'dasar',
+    topic: 'Health',
+    audioText:
+      'Surveys in several countries show that people who volunteer regularly report higher life satisfaction than those who do not. Part of this may be because happier people are more likely to volunteer in the first place. However, studies that follow the same individuals over many years find that wellbeing tends to increase after people start volunteering, particularly among retired adults, who gain social contact and a sense of purpose.',
+    question: 'What does the speaker suggest about volunteering?',
+    options: [
+      'Volunteering only appears beneficial because happier people volunteer.',
+      'Volunteering seems to improve wellbeing, especially for retired adults.',
+      'Retired adults should avoid volunteering because it is tiring.',
+      'Life satisfaction surveys are not reliable in any country.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Pembicara mengakui faktor orang bahagia lebih mungkin jadi relawan, tapi studi jangka panjang menunjukkan kesejahteraan naik setelah mulai menjadi relawan, terutama pensiunan.'
+  },
+  {
+    id: 'mcsal-12',
+    taskCode: 'MCSA-L',
+    title: 'Why Ships Slow Down',
+    difficulty: 'menengah',
+    topic: 'Logistics',
+    audioText:
+      'Many cargo shipping companies now practise what is called slow steaming, deliberately sailing at lower speeds than their vessels can reach. Because fuel use rises sharply with speed, reducing speed by around a fifth can cut fuel consumption by roughly a third. This lowers costs and carbon emissions. The trade-off is that deliveries take longer, so companies need more ships on each route to keep the same schedule.',
+    question: 'What is the main trade-off of slow steaming mentioned by the speaker?',
+    options: [
+      'Ships produce more carbon emissions.',
+      'Fuel costs increase significantly.',
+      'Deliveries take longer, so more ships are needed on each route.',
+      'Vessels can no longer reach their maximum speed.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Manfaatnya hemat bahan bakar dan emisi, sedangkan kekurangannya pengiriman lebih lama sehingga butuh lebih banyak kapal per rute.'
+  },
+  {
+    id: 'smw-09',
+    taskCode: 'SMW',
+    title: 'Spaced Repetition in Language Learning',
+    difficulty: 'dasar',
+    topic: 'Education',
+    audioTextBeforeBeep:
+      'Students preparing for vocabulary tests often read the same word list many times on the night before the exam. Memory researchers have found that this cramming produces quick gains that disappear within days. Reviewing each word several times with growing gaps between sessions, for example after one day, three days, and a week, keeps it in memory far longer. This technique is known as',
+    missingPhrase: 'spaced repetition',
+    options: ['late-night cramming', 'spaced repetition', 'silent reading', 'group discussion'],
+    correctIndex: 1,
+    explanationId:
+      'Rekaman menjelaskan mengulang kata dengan jeda yang makin panjang, yaitu "spaced repetition", kebalikan dari cramming.'
+  },
+  {
+    id: 'smw-10',
+    taskCode: 'SMW',
+    title: 'Paying for Water by Usage',
+    difficulty: 'menengah',
+    topic: 'Economics',
+    audioTextBeforeBeep:
+      'In some towns, households pay a fixed annual charge for water regardless of how much they use. When councils install meters and charge by the litre, average consumption usually falls by around a tenth, mainly because people fix leaks and water gardens less often. To protect large or low-income families, many councils combine metering with',
+    missingPhrase: 'a discounted basic allowance',
+    options: ['higher fixed charges', 'a discounted basic allowance', 'longer garden hoses', 'removing all meters'],
+    correctIndex: 1,
+    explanationId:
+      'Kalimat terakhir membahas perlindungan keluarga besar atau berpenghasilan rendah, jadi yang cocok adalah jatah dasar bersubsidi.'
+  },
+  {
+    id: 'smw-11',
+    taskCode: 'SMW',
+    title: 'Testing Software Before Release',
+    difficulty: 'menengah',
+    topic: 'Technology',
+    audioTextBeforeBeep:
+      'Fixing a software bug after a product has been released can cost many times more than fixing it during development, because customers are affected and urgent updates must be distributed. For this reason, development teams write automated tests that run every time the code changes. These tests act like an early warning system, allowing problems to be caught',
+    missingPhrase: 'before users ever see them',
+    options: ['only after customers complain', 'before users ever see them', 'once a year during audits', 'by deleting old code'],
+    correctIndex: 1,
+    explanationId:
+      'Seluruh rekaman menekankan biaya bug setelah rilis, jadi tes otomatis berfungsi menangkap masalah sebelum pengguna melihatnya.'
+  },
+  {
+    id: 'smw-12',
+    taskCode: 'SMW',
+    title: 'Migration of Monarch Butterflies',
+    difficulty: 'lanjut',
+    topic: 'Biology',
+    audioTextBeforeBeep:
+      'Every autumn, millions of monarch butterflies travel thousands of kilometres from North America to forests in central Mexico. No single butterfly completes the full round trip, because the journey north in spring takes several generations. Scientists have discovered that monarchs navigate using the position of the sun together with an internal clock in their antennae, which means they rely on',
+    missingPhrase: 'a built-in time-compensated compass',
+    options: ['the memory of their parents', 'a built-in time-compensated compass', 'magnetic signals from mountains', 'guidance from migrating birds'],
+    correctIndex: 1,
+    explanationId:
+      'Matahari dan jam internal di antena digabung membentuk kompas yang menyesuaikan waktu, yaitu "a built-in time-compensated compass".'
   }
 ];

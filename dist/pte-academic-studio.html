@@ -5097,6 +5097,517 @@ const SPEAKING_QUESTIONS = [
       'Register akrab tapi tegas: soroti 3 tanda bahaya (tanpa survei lokasi, harga tidak masuk akal, minta gift card) lalu sarankan cek situs resmi.',
     modelAnswer:
       'Hold on before sending that 900-dollar transfer tonight. Refusing an in-person inspection and asking for gift card codes are classic rental scam red flags, especially when the rent is far below normal market rates. Please do not pay anything yet. Let us inspect verified listings through legitimate real estate agencies tomorrow instead.'
+  },
+  {
+    id: 'ra-17',
+    taskCode: 'RA',
+    title: 'Coral Reef Restoration Nurseries',
+    difficulty: 'lanjut',
+    topic: 'Marine Science',
+    prompt:
+      'Marine biologists now grow fragments of living coral on underwater frames before transplanting them onto damaged reefs. Because each fragment is cut from a heat-tolerant parent colony, restored patches recover more quickly after bleaching events. Although the method cannot replace cutting global emissions, it buys valuable time for fragile coastal ecosystems and the communities that depend on them.',
+    senseGroups: [
+      'Marine biologists now grow fragments of living coral / on underwater frames',
+      'before transplanting them onto damaged reefs.',
+      'Because each fragment is cut from a heat-tolerant parent colony,',
+      'restored patches recover more quickly / after bleaching events.',
+      'Although the method cannot replace cutting global emissions,',
+      'it buys valuable time for fragile coastal ecosystems / and the communities that depend on them.'
+    ],
+    explanationId:
+      'Teks panjang (sekitar 60 kata) seperti ujian asli. Jeda di koma setelah "colony" dan "emissions", lalu jaga tempo stabil di frasa panjang terakhir.',
+    modelAnswer:
+      'Marine biologists now grow fragments of living coral on underwater frames before transplanting them onto damaged reefs. Because each fragment is cut from a heat-tolerant parent colony, restored patches recover more quickly after bleaching events. Although the method cannot replace cutting global emissions, it buys valuable time for fragile coastal ecosystems and the communities that depend on them.'
+  },
+  {
+    id: 'ra-18',
+    taskCode: 'RA',
+    title: 'Open Textbooks in Higher Education',
+    difficulty: 'menengah',
+    topic: 'Education',
+    prompt:
+      'Many universities have started replacing expensive printed textbooks with open digital resources that students can download at no cost. Early evaluations suggest that pass rates remain stable or even improve, largely because every student can access the reading from the first week. Lecturers also appreciate being able to update chapters whenever new research appears.',
+    senseGroups: [
+      'Many universities have started replacing expensive printed textbooks',
+      'with open digital resources / that students can download at no cost.',
+      'Early evaluations suggest that pass rates remain stable or even improve,',
+      'largely because every student can access the reading / from the first week.',
+      'Lecturers also appreciate being able to update chapters / whenever new research appears.'
+    ],
+    explanationId:
+      'Perhatikan kata "evaluations", "largely", dan "appreciate". Turunkan intonasi di akhir tiap kalimat, jangan berhenti di tengah frasa "at no cost".',
+    modelAnswer:
+      'Many universities have started replacing expensive printed textbooks with open digital resources that students can download at no cost. Early evaluations suggest that pass rates remain stable or even improve, largely because every student can access the reading from the first week. Lecturers also appreciate being able to update chapters whenever new research appears.'
+  },
+  {
+    id: 'ra-19',
+    taskCode: 'RA',
+    title: 'Sleep and Memory Consolidation',
+    difficulty: 'lanjut',
+    topic: 'Neuroscience',
+    prompt:
+      'During deep sleep, the brain replays patterns of activity recorded while we were awake, gradually transferring new information from short-term storage into long-term memory. Researchers have found that students who sleep for a full night after studying recall significantly more vocabulary than classmates who stay awake revising, even when both groups spend the same total time on the material.',
+    senseGroups: [
+      'During deep sleep, / the brain replays patterns of activity / recorded while we were awake,',
+      'gradually transferring new information / from short-term storage into long-term memory.',
+      'Researchers have found that students who sleep for a full night after studying',
+      'recall significantly more vocabulary / than classmates who stay awake revising,',
+      'even when both groups spend the same total time / on the material.'
+    ],
+    explanationId:
+      'Kalimat kedua panjang dengan perbandingan "more ... than". Ambil napas sebelum "even when" supaya tidak tersendat di akhir.',
+    modelAnswer:
+      'During deep sleep, the brain replays patterns of activity recorded while we were awake, gradually transferring new information from short-term storage into long-term memory. Researchers have found that students who sleep for a full night after studying recall significantly more vocabulary than classmates who stay awake revising, even when both groups spend the same total time on the material.'
+  },
+  {
+    id: 'ra-20',
+    taskCode: 'RA',
+    title: 'Regional Airports and Local Economies',
+    difficulty: 'menengah',
+    topic: 'Economics',
+    prompt:
+      'Small regional airports often struggle to cover their operating costs, yet local governments continue to fund them. Supporters argue that reliable flights attract tourism, allow specialists to visit remote hospitals, and help farmers send fresh produce to city markets. Critics reply that the same money could improve roads and train services used by far more residents.',
+    senseGroups: [
+      'Small regional airports often struggle to cover their operating costs,',
+      'yet local governments continue to fund them.',
+      'Supporters argue that reliable flights attract tourism, / allow specialists to visit remote hospitals,',
+      'and help farmers send fresh produce / to city markets.',
+      'Critics reply that the same money could improve roads and train services / used by far more residents.'
+    ],
+    explanationId:
+      'Ada daftar tiga manfaat yang dipisah koma. Beri jeda pendek di tiap koma dan beri tekanan pada kata kontras "yet" dan "Critics".',
+    modelAnswer:
+      'Small regional airports often struggle to cover their operating costs, yet local governments continue to fund them. Supporters argue that reliable flights attract tourism, allow specialists to visit remote hospitals, and help farmers send fresh produce to city markets. Critics reply that the same money could improve roads and train services used by far more residents.'
+  },
+  {
+    id: 'rl-09',
+    taskCode: 'RL',
+    title: 'How Vaccines Train the Immune System',
+    difficulty: 'lanjut',
+    topic: 'Medicine',
+    topicCue: 'Listen to a lecture on immunology.',
+    audioText:
+      'Today I want to explain why vaccines work, because the idea is simpler than many people assume. When a virus enters the body for the first time, the immune system needs several days to recognise it and produce the right antibodies. During that delay the virus multiplies, which is why we feel ill. A vaccine gives the immune system a safe preview. It contains either a weakened virus, a harmless piece of its surface, or genetic instructions that let our own cells build that piece. The body responds by creating antibodies and, more importantly, memory cells. If the real virus arrives later, those memory cells react within hours rather than days, so the infection is usually stopped early or remains mild. This is also why some vaccines need booster doses: memory fades over time, and a second exposure reminds the immune system what to look for. Finally, when most people in a community are protected, the virus struggles to spread, which shields those who cannot be vaccinated.',
+    keyPoints: ['immune system', 'antibodies', 'preview', 'memory cells', 'booster', 'community'],
+    explanationId:
+      'Kuliah sekitar 90 detik seperti ujian asli. Tangkap alurnya: masalah (imun butuh beberapa hari), cara kerja vaksin (pratinjau aman), hasil (sel memori bereaksi dalam hitungan jam), booster, dan perlindungan komunitas.',
+    modelAnswer:
+      'The lecture explains how vaccines work. Normally the immune system needs several days to recognise a new virus, so the virus multiplies and we become ill. A vaccine provides a safe preview, using a weakened virus, a harmless surface piece, or genetic instructions. The body then makes antibodies and memory cells that react within hours if the real virus appears. Booster doses refresh fading memory, and high vaccination rates protect the whole community, including people who cannot be vaccinated.'
+  },
+  {
+    id: 'rl-10',
+    taskCode: 'RL',
+    title: 'Why Languages Borrow Words',
+    difficulty: 'menengah',
+    topic: 'Linguistics',
+    topicCue: 'Listen to a lecture about language contact.',
+    audioText:
+      'Every language in the world borrows words from its neighbours, and linguists study these loanwords to understand history. Borrowing usually happens for one of two reasons. The first is need: when a community meets a new object or idea, it often takes the name along with the thing itself. English borrowed words like tea, banana, and algebra in exactly this way. The second reason is prestige. If one group holds political or cultural power, other speakers may adopt its vocabulary even when they already have perfectly good words of their own. After the Norman conquest, for example, English speakers began using French words for food, law, and government. Over time, borrowed words are adapted to local pronunciation and grammar until most speakers no longer notice their foreign origin. That is why a careful look at a dictionary can reveal centuries of trade routes, invasions, and cultural exchange.',
+    keyPoints: ['borrowing', 'loanwords', 'need', 'prestige', 'norman', 'pronunciation', 'history'],
+    explanationId:
+      'Dua alasan peminjaman kata (kebutuhan dan prestise), masing-masing dengan contoh, lalu proses adaptasi dan kesimpulan bahwa kamus menyimpan jejak sejarah.',
+    modelAnswer:
+      'The speaker explains that all languages borrow words and that these loanwords reveal history. Borrowing happens first out of need, when a new object or idea arrives with its name, as with tea or algebra in English. The second reason is prestige, such as English adopting French terms for food and law after the Norman conquest. Borrowed words are gradually adapted to local pronunciation, so dictionaries record centuries of trade and cultural contact.'
+  },
+  {
+    id: 'rl-11',
+    taskCode: 'RL',
+    title: 'The Hidden Cost of Fast Fashion',
+    difficulty: 'menengah',
+    topic: 'Sustainability',
+    topicCue: 'Listen to a lecture on the clothing industry.',
+    audioText:
+      'Over the past twenty years, the number of garments produced worldwide has roughly doubled, while the average time each item is worn has fallen sharply. This model, often called fast fashion, depends on low prices and constantly changing collections. The environmental cost is easy to overlook. Growing cotton requires large amounts of water, and synthetic fabrics such as polyester are made from oil and shed tiny plastic fibres every time they are washed. Most discarded clothing ends up in landfill or is burned, because blended fabrics are difficult to recycle. There is also a social cost, since the pressure to cut prices often falls on factory workers. Some brands now offer repair services or take back used garments, and a few governments are considering making producers responsible for collecting old clothes. Researchers stress, however, that the most effective change is simply buying fewer items and keeping them longer.',
+    keyPoints: ['fast fashion', 'water', 'polyester', 'plastic fibres', 'landfill', 'workers', 'fewer'],
+    explanationId:
+      'Catat tren (produksi naik, masa pakai turun), dampak lingkungan (air, serat plastik, TPA), dampak sosial (pekerja), dan solusi (perbaikan, tanggung jawab produsen, membeli lebih sedikit).',
+    modelAnswer:
+      'The lecture describes fast fashion, where clothing production has doubled while garments are worn for less time. Its environmental costs include heavy water use for cotton, polyester that sheds plastic fibres, and discarded clothes that go to landfill because blends are hard to recycle. Factory workers also bear the pressure of low prices. Repair and take-back schemes help, but researchers say the best solution is buying fewer clothes and keeping them longer.'
+  },
+  {
+    id: 'rl-12',
+    taskCode: 'RL',
+    title: 'How Bridges Handle Wind',
+    difficulty: 'lanjut',
+    topic: 'Civil Engineering',
+    topicCue: 'Listen to an engineering lecture about long bridges.',
+    audioText:
+      'When engineers design a long suspension bridge, the weight of traffic is rarely the hardest problem. The real challenge is wind. A steady breeze flowing past the deck can create small swirling currents, called vortices, that push the structure up and down in a regular rhythm. If that rhythm matches the natural frequency of the bridge, the movement grows larger with every cycle. This effect, known as resonance, famously destroyed a bridge in the United States in the nineteen forties. Modern designers prevent it in three main ways. First, they test scale models in wind tunnels before construction begins. Second, they shape the deck like an aircraft wing so that air flows smoothly around it instead of breaking into vortices. Third, they install heavy dampers that absorb energy whenever the deck starts to sway. Thanks to these measures, today’s longest bridges can safely withstand storms that would have been unthinkable a century ago.',
+    keyPoints: ['wind', 'vortices', 'resonance', 'wind tunnels', 'deck', 'dampers', 'storms'],
+    explanationId:
+      'Struktur kuliah: masalah utama (angin, bukan beban), mekanisme (vorteks dan resonansi), contoh sejarah, lalu tiga solusi (uji terowongan angin, bentuk dek seperti sayap, damper).',
+    modelAnswer:
+      'The lecture explains that wind, rather than traffic, is the main challenge for long suspension bridges. Wind creates vortices that move the deck rhythmically, and if this matches the bridge’s natural frequency, resonance makes the motion grow, as in a famous collapse in the nineteen forties. Engineers now prevent this by testing models in wind tunnels, shaping decks like aircraft wings, and fitting dampers, so modern bridges can withstand severe storms.'
+  },
+  {
+    id: 'sgd-09',
+    taskCode: 'SGD',
+    title: 'Group Projects Versus Individual Assessment',
+    difficulty: 'menengah',
+    topic: 'Education',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Daniel',
+        role: 'Course Coordinator',
+        text: 'I am thinking of making the group project worth half of the final grade next semester. Employers keep telling us graduates need stronger teamwork skills, and a large project is the most realistic way to practise them.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Aisha',
+        role: 'Student Representative',
+        text: 'Students like teamwork, but many complain that one or two people end up doing most of the work while everyone receives the same mark. If the weight goes up to fifty percent, that unfairness becomes much more serious.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Tomás',
+        role: 'Assessment Advisor',
+        text: 'Both points are valid. One option is peer evaluation: each member privately rates the contribution of the others, and individual marks are adjusted. We could also add a short individual reflection so students explain their own role.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Aisha',
+        role: 'Student Representative',
+        text: 'If peer ratings and a reflection are included, I think students would accept a bigger project, perhaps forty percent rather than fifty.'
+      }
+    ],
+    keyPoints: ['group project', 'teamwork', 'unfairness', 'same mark', 'peer evaluation', 'reflection', 'forty percent'],
+    explanationId:
+      'Rangkum posisi tiap orang: Daniel ingin bobot 50% demi kerja tim, Aisha khawatir soal pembagian kerja yang tidak adil, Tomás mengusulkan penilaian antar teman dan refleksi individu, lalu kompromi 40%.',
+    modelAnswer:
+      'The speakers discussed increasing the weight of a group project. Daniel wanted it to count for half the final grade because employers value teamwork. Aisha warned that some students do most of the work while everyone gets the same mark, so a higher weight would worsen this unfairness. Tomás suggested peer evaluation and an individual reflection to adjust marks. Aisha then agreed that students might accept a forty percent project with these safeguards.'
+  },
+  {
+    id: 'sgd-10',
+    taskCode: 'SGD',
+    title: 'Four-Day Working Week Trial',
+    difficulty: 'lanjut',
+    topic: 'Workplace',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Grace',
+        role: 'Human Resources Manager',
+        text: 'Several staff members have asked about a four-day week with the same pay. Other firms that tried it report lower sick leave and better retention, so I would like to propose a six-month trial for our office teams.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Omar',
+        role: 'Customer Service Lead',
+        text: 'My concern is our clients. They expect replies five days a week, and if my whole team is away on Fridays, response times will suffer. A trial that ignores customer service would create problems quickly.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Helen',
+        role: 'Finance Director',
+        text: 'Financially it could work if productivity stays the same, but we need clear measures before we start, such as output per person and client satisfaction scores. Otherwise we will not know whether the trial succeeded.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Omar',
+        role: 'Customer Service Lead',
+        text: 'If people take different days off so someone always covers the phones, and we track response times, I could support it.'
+      }
+    ],
+    keyPoints: ['four-day', 'sick leave', 'retention', 'clients', 'response times', 'productivity', 'measures', 'different days'],
+    explanationId:
+      'Grace mengusulkan uji coba karena manfaat kesehatan dan retensi, Omar khawatir layanan pelanggan, Helen menuntut ukuran keberhasilan yang jelas, dan akhirnya Omar setuju jika hari libur digilir.',
+    modelAnswer:
+      'The group discussed trialling a four-day working week. Grace proposed a six-month trial, noting that other companies saw lower sick leave and better staff retention. Omar worried that clients would face slower response times if his team were absent on Fridays. Helen said it could be affordable if productivity held steady, but insisted on clear measures such as output and client satisfaction. Omar finally agreed to support the trial if staff took different days off and response times were monitored.'
+  },
+  {
+    id: 'sgd-11',
+    taskCode: 'SGD',
+    title: 'Banning Phones in Secondary Schools',
+    difficulty: 'menengah',
+    topic: 'Education',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Ruth',
+        role: 'School Principal',
+        text: 'Teachers report that phones distract students in class and during breaks, and some bullying now happens through group chats. I am considering a full ban from the start to the end of the school day.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Kenji',
+        role: 'Parent Representative',
+        text: 'Many parents rely on phones to contact their children, especially those who travel long distances by public transport. A complete ban worries families who need to reach their kids quickly in an emergency.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Lucia',
+        role: 'Digital Learning Teacher',
+        text: 'I also use phones for some lessons, for example quick quizzes and recording science experiments. Instead of a total ban, students could keep phones in lockers and teachers could allow them for specific learning activities.'
+      },
+      {
+        speaker: 'Speaker 1',
+        name: 'Ruth',
+        role: 'School Principal',
+        text: 'Lockers would address safety concerns, because phones stay on site. Let us try that approach for one term and ask parents for feedback.'
+      }
+    ],
+    keyPoints: ['phones', 'distract', 'bullying', 'ban', 'parents', 'emergency', 'lessons', 'lockers'],
+    explanationId:
+      'Ruth ingin larangan total karena gangguan dan perundungan, Kenji khawatir soal keadaan darurat, Lucia memakai ponsel untuk belajar dan mengusulkan loker, lalu Ruth setuju mencoba loker selama satu semester.',
+    modelAnswer:
+      'The speakers debated banning phones in a secondary school. Ruth, the principal, wanted a full-day ban because phones distract students and enable bullying through group chats. Kenji explained that parents need to contact children in an emergency, especially those using public transport. Lucia noted that phones support some lessons and proposed storing them in lockers, with use allowed for specific activities. Ruth accepted the locker idea for a one-term trial and planned to gather parent feedback.'
+  },
+  {
+    id: 'sgd-12',
+    taskCode: 'SGD',
+    title: 'Solar Panels on the Community Centre',
+    difficulty: 'dasar',
+    topic: 'Energy',
+    dialogue: [
+      {
+        speaker: 'Speaker 1',
+        name: 'Peter',
+        role: 'Committee Chair',
+        text: 'Our electricity bills have risen by almost a third this year. I suggest we install solar panels on the community centre roof, since it faces north and gets sun all day.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Nadia',
+        role: 'Treasurer',
+        text: 'The savings sound attractive, but the installation would use most of our reserve fund. If the roof also needs repairs, we could face a much larger bill than expected.'
+      },
+      {
+        speaker: 'Speaker 3',
+        name: 'Sam',
+        role: 'Volunteer Builder',
+        text: 'I inspected the roof last month and it is in good condition. There is also a council grant that covers forty percent of the cost for community buildings, which would protect most of the reserve.'
+      },
+      {
+        speaker: 'Speaker 2',
+        name: 'Nadia',
+        role: 'Treasurer',
+        text: 'With the grant, the payback period becomes much shorter. In that case I am happy to support the application.'
+      }
+    ],
+    keyPoints: ['electricity bills', 'solar panels', 'roof', 'reserve fund', 'repairs', 'grant', 'forty percent'],
+    explanationId:
+      'Peter mengusulkan panel surya karena tagihan naik, Nadia khawatir dana cadangan habis, Sam memastikan atap baik dan ada hibah 40%, lalu Nadia setuju.',
+    modelAnswer:
+      'The group discussed installing solar panels on the community centre. Peter suggested the idea because electricity bills had risen by almost a third and the roof receives sun all day. Nadia worried that the installation would consume the reserve fund, especially if roof repairs were needed. Sam reported that the roof was in good condition and mentioned a council grant covering forty percent of the cost. Nadia then agreed to support applying for the grant.'
+  },
+  {
+    id: 'rs-21',
+    taskCode: 'RS',
+    title: 'Tutorial Room Change',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'This week the statistics tutorial will be held in room twelve.',
+    explanationId: 'Kalimat 11 kata. Ingat angka "twelve" di akhir dan keterangan waktu di awal.',
+    modelAnswer: 'This week the statistics tutorial will be held in room twelve.'
+  },
+  {
+    id: 'rs-22',
+    taskCode: 'RS',
+    title: 'Borrowing Laptops',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'Students can borrow laptops from the help desk for up to three days.',
+    explanationId: 'Dua potongan: "Students can borrow laptops from the help desk" / "for up to three days".',
+    modelAnswer: 'Students can borrow laptops from the help desk for up to three days.'
+  },
+  {
+    id: 'rs-23',
+    taskCode: 'RS',
+    title: 'Survey Response Rate',
+    difficulty: 'menengah',
+    topic: 'Research',
+    audioText: 'The survey response rate was much lower than the research team expected.',
+    explanationId: 'Struktur perbandingan "much lower than ... expected". Jangan lupakan kata "much".',
+    modelAnswer: 'The survey response rate was much lower than the research team expected.'
+  },
+  {
+    id: 'rs-24',
+    taskCode: 'RS',
+    title: 'Reading List Update',
+    difficulty: 'dasar',
+    topic: 'Academic',
+    audioText: 'Please check the online reading list before the first lecture next week.',
+    explanationId: 'Kalimat perintah dengan dua keterangan waktu di belakang.',
+    modelAnswer: 'Please check the online reading list before the first lecture next week.'
+  },
+  {
+    id: 'rs-25',
+    taskCode: 'RS',
+    title: 'Climate Data Interpretation',
+    difficulty: 'lanjut',
+    topic: 'Environment',
+    audioText: 'Long-term climate records show that average temperatures have risen in every decade.',
+    explanationId: 'Kata majemuk "long-term" dan bentuk perfect "have risen". Jaga ritme di frasa terakhir.',
+    modelAnswer: 'Long-term climate records show that average temperatures have risen in every decade.'
+  },
+  {
+    id: 'rs-26',
+    taskCode: 'RS',
+    title: 'Group Presentation Order',
+    difficulty: 'menengah',
+    topic: 'Academic',
+    audioText: 'Each group will present its findings in alphabetical order on Thursday morning.',
+    explanationId: 'Perhatikan "its findings" dan "alphabetical order", dua frasa yang sering terlewat.',
+    modelAnswer: 'Each group will present its findings in alphabetical order on Thursday morning.'
+  },
+  {
+    id: 'rs-27',
+    taskCode: 'RS',
+    title: 'Scholarship Applications',
+    difficulty: 'menengah',
+    topic: 'Campus',
+    audioText: 'Applications for the international scholarship close at the end of the month.',
+    explanationId: 'Subjek panjang "Applications for the international scholarship" lalu kata kerja "close".',
+    modelAnswer: 'Applications for the international scholarship close at the end of the month.'
+  },
+  {
+    id: 'rs-28',
+    taskCode: 'RS',
+    title: 'Experimental Variables',
+    difficulty: 'lanjut',
+    topic: 'Science',
+    audioText: 'Researchers must control every variable that could influence the outcome of the experiment.',
+    explanationId: 'Kalimat 13 kata dengan klausa relatif "that could influence". Ingat "every" dan "outcome".',
+    modelAnswer: 'Researchers must control every variable that could influence the outcome of the experiment.'
+  },
+  {
+    id: 'rs-29',
+    taskCode: 'RS',
+    title: 'Library Quiet Zones',
+    difficulty: 'dasar',
+    topic: 'Campus',
+    audioText: 'Mobile phones should be switched to silent in the quiet study areas.',
+    explanationId: 'Bentuk pasif "should be switched". Tangkap "quiet study areas" di akhir.',
+    modelAnswer: 'Mobile phones should be switched to silent in the quiet study areas.'
+  },
+  {
+    id: 'rs-30',
+    taskCode: 'RS',
+    title: 'Economic Policy Debate',
+    difficulty: 'lanjut',
+    topic: 'Economics',
+    audioText: 'Economists disagree about whether higher interest rates will slow inflation this year.',
+    explanationId: 'Struktur "disagree about whether ..." dengan frasa "higher interest rates". Jaga urutan kata.',
+    modelAnswer: 'Economists disagree about whether higher interest rates will slow inflation this year.'
+  },
+  {
+    id: 'di-11',
+    taskCode: 'DI',
+    title: 'International Student Enrolments (Line Chart)',
+    difficulty: 'menengah',
+    topic: 'Education',
+    chartSpec: {
+      type: 'lineChart',
+      title: 'New International Student Enrolments by Field (Thousands)',
+      unit: 'k',
+      xLabels: ['2018', '2019', '2020', '2021', '2022', '2023'],
+      series: [
+        { name: 'Engineering', values: [42, 45, 30, 34, 48, 55] },
+        { name: 'Business', values: [60, 62, 41, 44, 58, 61] },
+        { name: 'Health', values: [18, 20, 17, 24, 31, 38] }
+      ]
+    },
+    keyPoints: ['enrolments', '2018', '2023', 'business', 'engineering', 'health', '2020', 'drop'],
+    explanationId:
+      'Sebutkan tren umum (turun tajam di 2020 lalu pulih), bidang tertinggi (Business), dan bidang dengan pertumbuhan paling konsisten (Health, dari 18 ke 38 ribu).',
+    modelAnswer:
+      'This line chart shows new international student enrolments in three fields between 2018 and 2023. Business recorded the highest numbers, at around 60 thousand, although it fell to 41 thousand in 2020. Engineering followed a similar pattern, with a sharp drop in 2020 before rising to 55 thousand by 2023. Health grew most steadily, more than doubling from 18 to 38 thousand. Overall, enrolments recovered strongly after the 2020 decline.'
+  },
+  {
+    id: 'di-12',
+    taskCode: 'DI',
+    title: 'Household Spending Breakdown (Pie Chart)',
+    difficulty: 'dasar',
+    topic: 'Economics',
+    chartSpec: {
+      type: 'pieChart',
+      title: 'Average Monthly Household Spending (%)',
+      items: [
+        { label: 'Housing', value: 38 },
+        { label: 'Food', value: 24 },
+        { label: 'Transport', value: 21 },
+        { label: 'Leisure', value: 17 }
+      ]
+    },
+    keyPoints: ['spending', 'housing', '38', 'food', '24', 'transport', 'leisure', '17'],
+    explanationId:
+      'Sebutkan porsi terbesar (Housing 38%), dua porsi menengah (Food dan Transport), porsi terkecil (Leisure 17%), lalu simpulkan.',
+    modelAnswer:
+      'The pie chart shows how an average household divides its monthly spending. Housing takes the largest share at 38 percent. Food accounts for 24 percent, while transport represents a similar 21 percent. Leisure makes up the smallest portion at 17 percent. Overall, essential costs such as housing, food and transport take more than four-fifths of household spending.'
+  },
+  {
+    id: 'di-13',
+    taskCode: 'DI',
+    title: 'How Coffee Reaches the Cup (Process)',
+    difficulty: 'menengah',
+    topic: 'Agriculture',
+    chartSpec: {
+      type: 'processFlow',
+      title: 'Coffee Production from Farm to Cup',
+      steps: [
+        { step: '1. Harvesting', detail: 'Ripe cherries picked by hand or machine' },
+        { step: '2. Processing', detail: 'Fruit removed and beans dried in the sun' },
+        { step: '3. Exporting', detail: 'Green beans packed and shipped abroad' },
+        { step: '4. Roasting', detail: 'Beans heated to develop flavour and colour' },
+        { step: '5. Brewing', detail: 'Ground coffee mixed with hot water' }
+      ]
+    },
+    keyPoints: ['coffee', 'harvesting', 'processing', 'dried', 'exporting', 'roasting', 'brewing'],
+    explanationId:
+      'Gunakan kata urutan (First, Then, After that, Next, Finally) dan sebutkan detail singkat tiap tahap.',
+    modelAnswer:
+      'This diagram shows the five stages of coffee production from farm to cup. First, during harvesting, ripe cherries are picked by hand or machine. Then, during processing, the fruit is removed and the beans are dried in the sun. After that, exporting begins, as green beans are packed and shipped abroad. Next, roasting heats the beans to develop flavour and colour. Finally, brewing combines ground coffee with hot water.'
+  },
+  {
+    id: 'di-14',
+    taskCode: 'DI',
+    title: 'Renewable Energy Share by Country (Horizontal Bar)',
+    difficulty: 'dasar',
+    topic: 'Energy',
+    chartSpec: {
+      type: 'horizontalBar',
+      title: 'Share of Electricity from Renewables (%)',
+      unit: '%',
+      items: [
+        { label: 'Country A', value: 82, display: '82%' },
+        { label: 'Country B', value: 64, display: '64%' },
+        { label: 'Country C', value: 47, display: '47%' },
+        { label: 'Country D', value: 29, display: '29%' },
+        { label: 'Country E', value: 12, display: '12%' }
+      ]
+    },
+    keyPoints: ['renewables', 'electricity', 'country a', '82', 'country e', '12', 'country c', '47'],
+    explanationId:
+      'Sebutkan yang tertinggi (Country A 82%), terendah (Country E 12%), nilai tengah, dan kesenjangan antar negara.',
+    modelAnswer:
+      'This bar chart compares the share of electricity generated from renewables in five countries. Country A leads with 82 percent, followed by Country B at 64 percent. Country C sits in the middle at 47 percent, while Country D reaches 29 percent. Country E has the lowest share at only 12 percent. Overall, there is a large gap of seventy percentage points between the highest and lowest countries.'
+  },
+  {
+    id: 'di-15',
+    taskCode: 'DI',
+    title: 'Online Versus In-Store Sales (Grouped Bar)',
+    difficulty: 'lanjut',
+    topic: 'Business',
+    chartSpec: {
+      type: 'groupedBar',
+      title: 'Retail Sales Channel by Product Type (%)',
+      unit: '%',
+      seriesAName: 'Online',
+      seriesBName: 'In-Store',
+      categories: [
+        { label: 'Books', a: 68, b: 32 },
+        { label: 'Electronics', a: 55, b: 45 },
+        { label: 'Clothing', a: 41, b: 59 },
+        { label: 'Furniture', a: 26, b: 74 },
+        { label: 'Groceries', a: 14, b: 86 }
+      ]
+    },
+    keyPoints: ['online', 'in-store', 'books', '68', 'groceries', '86', 'furniture', 'clothing'],
+    explanationId:
+      'Bandingkan dua kanal penjualan dan sebutkan pola: produk kecil seperti buku lebih banyak dibeli online, sementara groceries dan furniture didominasi toko fisik.',
+    modelAnswer:
+      'The grouped bar chart compares online and in-store sales across five product types. Books are mostly bought online, at 68 percent, and electronics are also slightly more popular online. In contrast, clothing leans towards in-store purchases at 59 percent, and furniture reaches 74 percent in stores. Groceries show the strongest preference for physical shops at 86 percent. Overall, online shopping dominates for books, while in-store buying remains strong for bulky or everyday goods.'
   }
 ];
 
@@ -5454,6 +5965,62 @@ const WRITING_QUESTIONS = [
       'Seimbangkan pelestarian karakter sejarah & ruang budaya vs kebutuhan hunian terjangkau dekat stasiun lewat medium-density zoning.',
     modelAnswer:
       'As metropolitan populations swell, city councils repeatedly clash over whether to protect historic low-rise cottages or permit tall apartment blocks near inner-city train lines. Both conservationists and housing advocates present compelling points, suggesting a selective medium-density approach works far better than either extreme.\n\nAdvocates of heritage preservation emphasize cultural continuity and walkable street character. Century-old brick facades, quiet tree-lined lanes, and local corner shops foster deep civic identity and support neighbourhood tourism. Once unique historic precincts are demolished for uniform glass towers, that architectural craft cannot easily be rebuilt.\n\nOn the other hand, strict height freezes near major rail stations worsen housing affordability and urban sprawl. Blocking new apartments beside reliable trains forces nurses, teachers, and young families into distant outer suburbs, lengthening highway commutes and pushing rents higher across every remaining home.\n\nIn conclusion, growing cities do not have to choose between erasing heritage or starving families of homes. Councils should protect landmark heritage streets strictly while permitting tasteful four-to-six-storey apartments directly around transport hubs, balancing cultural identity with accessible modern housing.'
+  },
+  {
+    id: 'swt-13',
+    taskCode: 'SWT',
+    title: 'The Rise of Urban Cycling',
+    difficulty: 'lanjut',
+    topic: 'Transport',
+    prompt:
+      'Over the past fifteen years, cycling has grown rapidly in cities that were once dominated by cars. In several European capitals, the share of commuters who cycle to work has doubled, and similar trends are emerging in parts of Asia and Latin America. Much of this growth followed investment in protected bike lanes, which separate cyclists from motor traffic with kerbs or planters rather than painted lines. Surveys consistently show that fear of traffic, not distance or weather, is the main reason people avoid cycling, so physical separation changes behaviour more than any advertising campaign.\n\nThe benefits extend beyond transport. Regular cyclists take fewer sick days, and cities that expand cycling networks report lower air pollution along major corridors. Local shops were initially worried that removing parking spaces would reduce sales, yet studies in several cities found that people arriving by bike visit more often and spend similar amounts each month.\n\nNevertheless, the transition is not always smooth. New lanes can provoke strong opposition from drivers and some businesses, especially during construction. Planners have learned that temporary trials, using inexpensive barriers that can be removed, allow residents to experience the change before it becomes permanent. Cities that combine these trials with clear data on safety and trade tend to build lasting public support.',
+    keyPoints: ['cycling', 'protected', 'fear', 'pollution', 'shops', 'opposition', 'trials'],
+    explanationId:
+      'Bacaan panjang seperti ujian asli (sekitar 230 kata). Gabungkan 3 ide: lajur sepeda terlindung mendorong pertumbuhan karena mengatasi rasa takut, manfaat kesehatan dan ekonomi, serta penolakan yang diatasi lewat uji coba sementara.',
+    modelAnswer:
+      'Urban cycling has grown mainly because protected lanes reduce the fear of traffic, bringing health benefits, lower pollution and steady spending at local shops, although new lanes often face opposition, which cities can overcome through temporary trials supported by clear safety and trade data.'
+  },
+  {
+    id: 'swt-14',
+    taskCode: 'SWT',
+    title: 'Artificial Light at Night',
+    difficulty: 'lanjut',
+    topic: 'Ecology',
+    prompt:
+      'Artificial light has transformed human life, allowing work, study, and social activity to continue long after sunset. Yet satellite images show that the area of the planet affected by night-time lighting is expanding by around two percent every year. Astronomers were the first to raise concerns, because the glow above cities hides all but the brightest stars, but the problem now attracts the attention of biologists and doctors as well.\n\nMany animals depend on darkness. Newly hatched sea turtles find the ocean by moving towards the brighter horizon over the water, so coastal streetlights can lead them inland. Migrating birds collide with illuminated buildings, and insects circling lamps become easy prey or die from exhaustion, which reduces pollination in surrounding areas. In humans, exposure to bright light late in the evening suppresses melatonin, a hormone that regulates sleep.\n\nThe encouraging news is that light pollution is among the easiest environmental problems to reverse. Unlike chemical pollution, it disappears the moment lights are switched off. Simple measures such as shielding fixtures so they point downwards, using warmer colours, and dimming streetlights after midnight can reduce the impact without making streets less safe. Several towns have adopted such rules and now advertise their dark skies to attract tourists.',
+    keyPoints: ['light', 'expanding', 'animals', 'turtles', 'melatonin', 'reverse', 'shielding'],
+    explanationId:
+      'Tiga ide utama: polusi cahaya meluas tiap tahun, dampaknya pada hewan dan tidur manusia, dan masalah ini mudah dibalik dengan pelindung lampu, warna hangat, dan peredupan.',
+    modelAnswer:
+      'Night-time artificial light is expanding every year and harms animals such as turtles, birds and insects while suppressing human melatonin, but unlike chemical pollution it is easy to reverse through shielding fixtures, warmer colours and dimming streetlights, measures that some towns now promote to attract tourists.'
+  },
+  {
+    id: 'swt-15',
+    taskCode: 'SWT',
+    title: 'Learning Through Failure in Science Classes',
+    difficulty: 'menengah',
+    topic: 'Education',
+    prompt:
+      'In many science classrooms, experiments are designed so that students follow a fixed set of instructions and arrive at a known answer. While this approach is efficient, education researchers argue that it gives a misleading picture of how science actually works. Real research involves uncertain questions, failed attempts, and repeated adjustments, and students rarely experience any of these in a traditional practical lesson.\n\nTo address this, some schools have introduced what is called productive failure. Students are given a challenging problem before receiving any formal instruction and are encouraged to try their own methods, even if those methods do not work. Only afterwards does the teacher explain the standard solution. Studies comparing the two approaches found that students in the productive failure groups performed similarly on routine questions but noticeably better on unfamiliar problems that required deeper understanding.\n\nThe method has limitations. It takes more lesson time, and students with low confidence can become discouraged if the early struggle is not carefully managed. Teachers therefore need to present mistakes as a normal and valuable part of learning, and to give clear feedback once the explanation phase begins. When these conditions are met, researchers suggest that occasional failure can build both scientific thinking and resilience.',
+    keyPoints: ['instructions', 'misleading', 'productive', 'unfamiliar', 'time', 'confidence', 'feedback'],
+    explanationId:
+      'Paragraf 1: praktikum biasa memberi gambaran sains yang menyesatkan. Paragraf 2: productive failure meningkatkan pemahaman pada soal baru. Paragraf 3: butuh waktu dan dukungan agar siswa tidak putus asa.',
+    modelAnswer:
+      'Because experiments that follow fixed instructions give a misleading view of science, some schools use productive failure, which improves performance on unfamiliar problems, although it requires more time and careful support with clear feedback so that students with low confidence are not discouraged.'
+  },
+  {
+    id: 'swt-16',
+    taskCode: 'SWT',
+    title: 'The Economics of Food Waste',
+    difficulty: 'menengah',
+    topic: 'Economics',
+    prompt:
+      'Roughly one third of all food produced for people is lost or wasted somewhere between the farm and the plate. In lower-income countries, most losses occur early in the supply chain, because of poor storage, limited refrigeration, and difficult transport. In wealthier countries, by contrast, the largest share is thrown away by households and retailers, often because food looks imperfect or has passed a cautious date label.\n\nThis waste carries a heavy economic and environmental cost. The land, water, and energy used to grow uneaten food are effectively lost, and food that rots in landfill produces methane, a powerful greenhouse gas. Economists estimate that reducing waste would lower food prices for poorer consumers and ease pressure to clear forests for new farmland.\n\nSolutions differ according to where the losses happen. Cheap storage bags and solar-powered cold rooms have sharply cut losses for small farmers in several African and Asian countries. In richer nations, clearer date labels, apps that sell surplus meals at a discount, and laws requiring supermarkets to donate unsold food have produced measurable results. Experts emphasise, however, that the biggest gains still depend on households planning meals and buying only what they need.',
+    keyPoints: ['third', 'storage', 'households', 'methane', 'prices', 'labels', 'donate'],
+    explanationId:
+      'Ide utama: sepertiga pangan terbuang dengan penyebab berbeda di negara miskin (penyimpanan) dan kaya (rumah tangga), dampak ekonomi dan metana, serta solusi yang disesuaikan.',
+    modelAnswer:
+      'About a third of food is wasted, mainly through poor storage in lower-income countries and by households in wealthier ones, which raises prices and methane emissions, so solutions such as cold rooms, clearer labels, laws requiring supermarkets to donate surplus and careful household planning must match where losses occur.'
   }
 ];
 
@@ -6564,6 +7131,102 @@ const READING_QUESTIONS = [
     correctIndex: 2,
     explanationId:
       'Teks menunjukkan burung dara memakai kompas magnetik di area asing lalu beralih mengikuti jalan tol, rel kereta, dan sungai saat mendekati kota asal.'
+  },
+  {
+    id: 'fibdd-13',
+    taskCode: 'FIB-DD',
+    title: 'Urban Heat Islands',
+    difficulty: 'dasar',
+    topic: 'Environment',
+    template:
+      'Cities are often several degrees warmer than the surrounding countryside, a pattern known as the urban heat island effect. Dark roofs and roads {{0}} sunlight during the day and release the stored heat slowly at night. The effect is {{1}} in dense districts with few trees, where there is little shade or moisture to cool the air. To reduce the problem, some councils now {{2}} building owners to install pale, reflective roofing. Others are planting trees along major streets, {{3}} can lower surface temperatures by several degrees. Together, these measures make summer heatwaves less dangerous, {{4}} for elderly residents.',
+    blanks: [
+      { options: ['absorb', 'reflect', 'avoid', 'reduce'], answer: 'absorb', explanationId: 'Permukaan gelap menyerap (absorb) sinar matahari lalu melepas panasnya di malam hari.' },
+      { options: ['weakest', 'strongest', 'rarest', 'smallest'], answer: 'strongest', explanationId: 'Distrik padat dengan sedikit pohon membuat efeknya paling kuat (strongest).' },
+      { options: ['prevent', 'encourage', 'forbid', 'doubt'], answer: 'encourage', explanationId: 'Collocation "encourage someone to do something" cocok dengan "building owners to install".' },
+      { options: ['who', 'which', 'what', 'where'], answer: 'which', explanationId: 'Relative pronoun untuk benda (planting trees) yang diikuti kata kerja "can lower" adalah "which".' },
+      { options: ['particularly', 'hardly', 'rarely', 'barely'], answer: 'particularly', explanationId: '"particularly for elderly residents" berarti terutama bagi lansia, sesuai makna kalimat.' }
+    ]
+  },
+  {
+    id: 'fibdd-14',
+    taskCode: 'FIB-DD',
+    title: 'The History of Paper Money',
+    difficulty: 'menengah',
+    topic: 'History',
+    template:
+      'Paper money first appeared in China more than a thousand years ago, when merchants grew tired of carrying heavy strings of metal coins. Instead, they left their coins with trusted dealers and received written receipts {{0}} return. Over time these receipts were traded as if they were money {{1}}. The government later took control of the system and began issuing official notes, {{2}} made long-distance trade much easier. However, printing money without enough reserves eventually {{3}} to rising prices and a loss of public confidence. The lesson that paper money depends {{4}} trust remains relevant for central banks today.',
+    blanks: [
+      { options: ['on', 'in', 'for', 'at'], answer: 'in', explanationId: 'Frasa tetap "in return" berarti sebagai gantinya.' },
+      { options: ['themselves', 'itself', 'yourself', 'herself'], answer: 'itself', explanationId: '"as if they were money itself" memakai refleksif tunggal yang merujuk pada "money".' },
+      { options: ['what', 'which', 'who', 'whom'], answer: 'which', explanationId: '"which" merujuk pada seluruh klausa sebelumnya (pemerintah menerbitkan uang resmi).' },
+      { options: ['resulted', 'caused', 'led', 'brought'], answer: 'led', explanationId: 'Collocation "lead to" (led to) diikuti akibat. "caused" dan "brought" tidak memakai "to" di sini.' },
+      { options: ['with', 'from', 'on', 'by'], answer: 'on', explanationId: 'Kata kerja "depend" berpasangan dengan preposisi "on".' }
+    ]
+  },
+  {
+    id: 'fibdd-15',
+    taskCode: 'FIB-DD',
+    title: 'Citizen Juries in Local Government',
+    difficulty: 'lanjut',
+    topic: 'Politics',
+    template:
+      'Some local governments have begun inviting randomly selected residents to form citizen juries that advise on difficult policy questions. Members hear evidence from experts, {{0}} questions, and discuss the options in small groups before making recommendations. Supporters argue that this process produces decisions that are more {{1}} than those made by elected officials alone, because jurors are free from party pressure. Critics, {{2}}, point out that recommendations are rarely binding and can simply be ignored. Research suggests juries are most effective when councils commit {{3}} advance to publishing a formal response, {{4}} the effort is not wasted.',
+    blanks: [
+      { options: ['ask', 'asking', 'asked', 'to ask'], answer: 'ask', explanationId: 'Rangkaian kata kerja sejajar: "hear evidence, ask questions, and discuss".' },
+      { options: ['balanced', 'balance', 'balancing', 'balances'], answer: 'balanced', explanationId: 'Setelah "more ... than" dibutuhkan kata sifat: "more balanced".' },
+      { options: ['therefore', 'however', 'moreover', 'similarly'], answer: 'however', explanationId: 'Kalimat menyajikan pandangan berlawanan, jadi penanda kontras "however".' },
+      { options: ['on', 'at', 'in', 'by'], answer: 'in', explanationId: 'Frasa tetap "in advance" berarti sebelumnya.' },
+      { options: ['so that', 'even though', 'unless', 'as if'], answer: 'so that', explanationId: '"so that" menyatakan tujuan: agar upaya tersebut tidak sia-sia.' }
+    ]
+  },
+  {
+    id: 'fibdd-16',
+    taskCode: 'FIB-DD',
+    title: 'Microplastics in Drinking Water',
+    difficulty: 'menengah',
+    topic: 'Health',
+    template:
+      'Tiny plastic particles, known as microplastics, have been {{0}} in tap water, bottled water, and even sea salt around the world. Most come from the gradual breakdown of larger plastic items, {{1}} others are released from synthetic clothing during washing. Scientists still know relatively little about the health effects, {{2}} most particles appear to pass through the body without being absorbed. Nevertheless, researchers argue that the lack of evidence should not be {{3}} as proof of safety. Improving filtration and reducing plastic waste at the source are considered sensible precautions {{4}} more data becomes available.',
+    blanks: [
+      { options: ['detected', 'detecting', 'detect', 'detection'], answer: 'detected', explanationId: 'Bentuk pasif present perfect: "have been detected".' },
+      { options: ['while', 'because', 'unless', 'so'], answer: 'while', explanationId: '"while" menghubungkan dua sumber berbeda secara berimbang.' },
+      { options: ['although', 'despite', 'because of', 'in spite'], answer: 'although', explanationId: 'Diikuti klausa lengkap (subjek + kata kerja), jadi pakai "although", bukan "despite".' },
+      { options: ['treated', 'treating', 'treat', 'treatment'], answer: 'treated', explanationId: 'Pasif setelah "should not be": "should not be treated as".' },
+      { options: ['until', 'unless', 'whereas', 'despite'], answer: 'until', explanationId: '"until more data becomes available" berarti sampai data tersedia.' }
+    ]
+  },
+  {
+    id: 'fibdd-17',
+    taskCode: 'FIB-DD',
+    title: 'The Psychology of Queues',
+    difficulty: 'dasar',
+    topic: 'Psychology',
+    template:
+      'Waiting in a queue often feels longer than it really is. Researchers have found that people {{0}} the time spent waiting when they have nothing to do. This is why airports place baggage carousels far from the arrival gate: passengers spend more time walking and less time standing {{1}}. Uncertainty also makes waiting feel worse, so screens that show the expected waiting time tend to {{2}} frustration. Interestingly, customers are more {{3}} with a long queue that moves steadily than with a short one that stops frequently. Businesses that understand these effects can improve satisfaction {{4}} actually serving people any faster.',
+    blanks: [
+      { options: ['overestimate', 'underestimate', 'ignore', 'forget'], answer: 'overestimate', explanationId: 'Kalimat pertama menyatakan antrean terasa lebih lama, jadi orang melebih-lebihkan (overestimate) waktunya.' },
+      { options: ['still', 'quickly', 'loudly', 'alone'], answer: 'still', explanationId: '"standing still" berarti berdiri diam, kontras dengan berjalan.' },
+      { options: ['increase', 'reduce', 'create', 'measure'], answer: 'reduce', explanationId: 'Informasi waktu tunggu mengurangi ketidakpastian, jadi mengurangi (reduce) frustrasi.' },
+      { options: ['patient', 'patience', 'patiently', 'impatient'], answer: 'patient', explanationId: 'Setelah "more" dan "are", dibutuhkan kata sifat "patient". "impatient" berlawanan makna.' },
+      { options: ['without', 'despite', 'by', 'through'], answer: 'without', explanationId: '"without actually serving people any faster" berarti tanpa benar-benar melayani lebih cepat.' }
+    ]
+  },
+  {
+    id: 'fibdd-18',
+    taskCode: 'FIB-DD',
+    title: 'Restoring Wetlands for Flood Control',
+    difficulty: 'lanjut',
+    topic: 'Environmental Engineering',
+    template:
+      'For centuries, wetlands were drained to create farmland and space for towns. Engineers now recognise that this practice has {{0}} the risk of flooding downstream. Healthy wetlands act like sponges, storing rainwater and releasing it gradually, {{1}} reduces the peak flow of rivers after storms. Restoration projects therefore aim to reconnect rivers {{2}} their natural floodplains. Although such projects require farmland to be {{3}} aside, the cost is often lower than building concrete flood walls. {{4}}, restored wetlands provide habitat for birds and filter pollutants from agricultural runoff.',
+    blanks: [
+      { options: ['lowered', 'increased', 'removed', 'balanced'], answer: 'increased', explanationId: 'Mengeringkan rawa membuat risiko banjir meningkat (increased).' },
+      { options: ['what', 'that', 'which', 'it'], answer: 'which', explanationId: '"which" merujuk pada keseluruhan proses penyimpanan air pada klausa sebelumnya.' },
+      { options: ['with', 'to', 'from', 'by'], answer: 'with', explanationId: 'Kata kerja "reconnect" berpasangan dengan "with".' },
+      { options: ['set', 'put', 'left', 'kept'], answer: 'set', explanationId: 'Phrasal verb "set aside" berarti menyisihkan lahan.' },
+      { options: ['In addition', 'Instead', 'Otherwise', 'Nevertheless'], answer: 'In addition', explanationId: 'Kalimat terakhir menambahkan manfaat lain, jadi penanda tambahan "In addition".' }
+    ]
   }
 ];
 
@@ -7938,6 +8601,348 @@ const LISTENING_QUESTIONS = [
     topic: 'Economics',
     audioText: 'Rapid currency inflation significantly reduces everyday purchasing power for fixed salaries.',
     explanationId: 'Perhatikan "significantly", akhiran "-s" pada "reduces", dan "salaries".'
+  },
+  {
+    id: 'sst-11',
+    taskCode: 'SST',
+    title: 'Why Some Cities Remove Highways',
+    difficulty: 'lanjut',
+    topic: 'Urban Planning',
+    audioText:
+      'In the middle of the twentieth century, many cities built elevated highways straight through their downtown areas. The goal was to move cars quickly from the suburbs to the business district. Several decades later, a growing number of those same cities are tearing the highways down. Why? First, the roads divided neighbourhoods, cut residents off from rivers and waterfronts, and lowered property values nearby. Second, the structures are now old, and repairing them would cost more than removing them. Perhaps most surprisingly, traffic does not always get worse when a highway disappears. Planners call this traffic evaporation: some drivers shift to public transport, some change their travel times, and some simply make fewer trips. In Seoul, for example, an elevated road was replaced by a restored stream and a linear park, which reduced local temperatures and attracted new businesses. Removal is not cheap, however, and it works best when cities invest in buses and trains at the same time.',
+    keyPoints: ['highways', 'divided', 'neighbourhoods', 'repairing', 'traffic evaporation', 'park', 'public transport'],
+    explanationId:
+      'Rekaman panjang (sekitar 60-90 detik) seperti ujian asli. Tulis ringkasan 50-70 kata: alasan pembongkaran (memecah lingkungan, biaya perbaikan), konsep traffic evaporation, contoh Seoul, dan syarat investasi transportasi umum.',
+    modelAnswer:
+      'The speaker explains why some cities are removing old downtown highways. These roads divided neighbourhoods and reduced nearby property values, and repairing them now costs more than demolition. Traffic often does not worsen because of traffic evaporation, as drivers change transport, timing or trips. Seoul replaced a highway with a stream and park, but removal works best alongside investment in public transport.'
+  },
+  {
+    id: 'sst-12',
+    taskCode: 'SST',
+    title: 'The Science of Habit Formation',
+    difficulty: 'menengah',
+    topic: 'Psychology',
+    audioText:
+      'Most of us have tried to build a new habit, such as exercising every morning, and given up after a couple of weeks. Psychologists say the problem is usually not willpower but design. A habit forms when a behaviour is repeated in a stable context, so that a cue in the environment begins to trigger the action automatically. For instance, putting running shoes next to the bed creates a visible cue. Researchers following volunteers found that simple habits, like drinking water after breakfast, became automatic within a few weeks, while more demanding ones, like daily exercise, often took several months. Importantly, missing a single day did not ruin progress, which suggests that people should not abandon a new routine after one slip. The most effective strategy is to start with a very small version of the behaviour, attach it to something you already do every day, and gradually increase the challenge once it feels effortless.',
+    keyPoints: ['habit', 'willpower', 'cue', 'context', 'months', 'missing', 'small', 'gradually'],
+    explanationId:
+      'Poin utama: kebiasaan gagal karena desain, bukan kemauan; isyarat di lingkungan; lama terbentuknya berbeda-beda; satu hari terlewat tidak merusak; mulai dari versi kecil lalu ditingkatkan.',
+    modelAnswer:
+      'The lecture argues that new habits usually fail because of poor design rather than weak willpower. Habits form when a behaviour is repeated in a stable context with a clear cue. Simple habits become automatic within weeks, while demanding ones can take months, and missing one day does not ruin progress. People should start small, link the habit to an existing routine, and increase difficulty gradually.'
+  },
+  {
+    id: 'sst-13',
+    taskCode: 'SST',
+    title: 'Desalination and Water Security',
+    difficulty: 'lanjut',
+    topic: 'Environmental Engineering',
+    audioText:
+      'As droughts become longer and more frequent, many coastal regions are turning to desalination, the process of removing salt from seawater to produce drinking water. The most common modern method is reverse osmosis, in which seawater is pushed at high pressure through membranes that allow water molecules to pass but block salt. The technology has improved dramatically, and the energy needed per litre has fallen by more than half since the nineteen nineties. Even so, desalination remains more expensive than treating river or ground water, and it requires a reliable electricity supply. There is also an environmental concern. For every litre of fresh water produced, plants release a concentrated salty liquid called brine, which can harm marine life if it is discharged carelessly. Engineers are therefore testing ways to dilute brine before release or to extract useful minerals from it. Most experts see desalination as a valuable backup, not a replacement for saving water and repairing leaking pipes.',
+    keyPoints: ['desalination', 'droughts', 'reverse osmosis', 'membranes', 'energy', 'expensive', 'brine', 'backup'],
+    explanationId:
+      'Catat definisi dan metode (reverse osmosis), kemajuan (energi turun lebih dari separuh), kekurangan (mahal, butuh listrik, brine), solusi brine, dan kesimpulan bahwa desalinasi hanya cadangan.',
+    modelAnswer:
+      'The talk describes desalination, which coastal regions use during droughts to turn seawater into drinking water. Reverse osmosis pushes seawater through membranes, and its energy use has fallen sharply. However, it remains expensive, needs reliable electricity, and produces salty brine that can harm marine life. Experts therefore treat desalination as a backup rather than a substitute for conserving water and fixing leaks.'
+  },
+  {
+    id: 'sst-14',
+    taskCode: 'SST',
+    title: 'Microcredit and Small Businesses',
+    difficulty: 'menengah',
+    topic: 'Development Economics',
+    audioText:
+      'Microcredit means lending very small amounts of money to people who cannot borrow from ordinary banks, often because they have no collateral or credit history. The idea became famous in the nineteen seventies, when lenders discovered that groups of borrowers, mostly women, repaid loans reliably when they guaranteed each other. Early supporters hoped microcredit would lift millions of families out of poverty. Large studies carried out later produced a more modest picture. Small loans helped some households start or expand businesses and cope with emergencies, but on average they did not dramatically raise incomes. In some places, high interest rates and multiple loans even left borrowers more indebted. Today, many economists see microcredit as one useful tool among several. It works best when combined with savings accounts, business training, and access to larger markets, rather than being treated as a complete solution to poverty on its own.',
+    keyPoints: ['microcredit', 'collateral', 'repaid', 'poverty', 'modest', 'interest rates', 'savings', 'training'],
+    explanationId:
+      'Definisi microcredit, harapan awal mengentaskan kemiskinan, hasil penelitian yang lebih sederhana (dan risiko utang), lalu kesimpulan: berguna bila digabung dengan tabungan dan pelatihan.',
+    modelAnswer:
+      'The speaker explains that microcredit provides small loans to people without collateral or credit history, and early groups repaid reliably. Although supporters expected it to end poverty, later studies found modest effects: it helped some businesses and emergencies but rarely raised incomes greatly, and high interest rates sometimes increased debt. Economists now combine it with savings, training and market access.'
+  },
+  {
+    id: 'mcmal-09',
+    taskCode: 'MCMA-L',
+    title: 'Noise Pollution in Cities',
+    difficulty: 'menengah',
+    topic: 'Public Health',
+    audioText:
+      'Air pollution receives most of the attention in discussions about urban health, but noise is a hidden problem too. Constant traffic sound at night disturbs sleep even when people do not fully wake up, and long-term exposure has been linked to higher blood pressure. Children who attend schools near busy airports also tend to score lower on reading tests. Cities can respond with quieter road surfaces, lower night-time speed limits, and better window insulation in new apartments, although planting trees alone blocks surprisingly little sound.',
+    question: 'Which statements about urban noise are supported by the speaker?',
+    options: [
+      'Night-time traffic noise can disturb sleep without fully waking people.',
+      'Long-term noise exposure has been linked to higher blood pressure.',
+      'Children near busy airports usually perform better in reading tests.',
+      'Planting trees is the most effective way to block traffic noise.',
+      'Quieter road surfaces and lower night speed limits can reduce noise.',
+      'Noise is now considered more harmful than air pollution.'
+    ],
+    correctIndices: [0, 1, 4],
+    explanationId:
+      'Benar: gangguan tidur tanpa terbangun (0), tekanan darah (1), dan permukaan jalan senyap serta batas kecepatan malam (4). Anak dekat bandara justru skornya lebih rendah, dan pohon disebut kurang efektif.'
+  },
+  {
+    id: 'mcmal-10',
+    taskCode: 'MCMA-L',
+    title: 'Learning a Musical Instrument as an Adult',
+    difficulty: 'dasar',
+    topic: 'Education',
+    audioText:
+      'Many adults believe it is too late to learn an instrument, but research suggests otherwise. Adult learners often progress faster than children in the early months because they understand theory and can plan their practice. What adults lack is usually time, not ability. Teachers recommend short daily sessions of about fifteen minutes instead of one long session each weekend, since regular repetition strengthens motor memory. Playing with other people, even at a beginner level, also keeps adults motivated for longer.',
+    question: 'Which pieces of advice or findings does the speaker mention?',
+    options: [
+      'Adults can progress faster than children at the start.',
+      'Adults generally lack the physical ability to master an instrument.',
+      'Short daily practice is better than one long weekly session.',
+      'Beginners should avoid playing with others until they improve.',
+      'Playing with other people helps adults stay motivated.'
+    ],
+    correctIndices: [0, 2, 4],
+    explanationId:
+      'Pembicara menyebut orang dewasa bisa lebih cepat di awal (0), latihan singkat setiap hari (2), dan bermain bersama orang lain menjaga motivasi (4). Masalah orang dewasa adalah waktu, bukan kemampuan.'
+  },
+  {
+    id: 'mcmal-11',
+    taskCode: 'MCMA-L',
+    title: 'Electric Buses in Public Transport',
+    difficulty: 'lanjut',
+    topic: 'Transport',
+    audioText:
+      'Several transport authorities are replacing diesel buses with electric models. Electric buses are quieter and produce no exhaust in the street, which improves air quality along busy routes. Their purchase price is higher, yet lower fuel and maintenance costs mean that the total cost over a bus’s lifetime is often similar. The main practical challenge is charging. Depots need major electrical upgrades, and in very cold weather batteries lose range, so some cities keep a few diesel vehicles in reserve for winter.',
+    question: 'Which statements about electric buses are correct according to the recording?',
+    options: [
+      'They improve air quality on busy routes because they produce no street exhaust.',
+      'They are cheaper to buy than diesel buses.',
+      'Over their lifetime, their total cost can be close to that of diesel buses.',
+      'Cold weather can reduce their driving range.',
+      'They require no changes to existing bus depots.',
+      'All cities have stopped using diesel buses completely.'
+    ],
+    correctIndices: [0, 2, 3],
+    explanationId:
+      'Benar: udara lebih bersih (0), total biaya seumur pakai mirip (2), dan cuaca dingin mengurangi jarak tempuh (3). Harga beli lebih mahal, depo perlu peningkatan listrik, dan beberapa kota masih menyimpan bus diesel.'
+  },
+  {
+    id: 'mcmal-12',
+    taskCode: 'MCMA-L',
+    title: 'Why Bees Matter to Farmers',
+    difficulty: 'menengah',
+    topic: 'Agriculture',
+    audioText:
+      'About three quarters of the world’s major food crops benefit at least partly from animal pollination, mainly by bees. Almonds, apples, and blueberries are especially dependent on it. Farmers often rent managed honeybee hives during flowering season, but wild bees are frequently more efficient pollinators for certain crops. Studies show that leaving strips of wildflowers along field edges increases wild bee numbers and can raise yields enough to cover the land given up. Heavy pesticide use, however, can undo these gains.',
+    question: 'Which statements are supported by the speaker?',
+    options: [
+      'Most major food crops gain at least some benefit from animal pollination.',
+      'Almonds and blueberries depend strongly on pollination.',
+      'Managed honeybees are always more efficient than wild bees.',
+      'Wildflower strips can increase yields enough to justify the land they use.',
+      'Pesticides have no effect on bee populations near farms.'
+    ],
+    correctIndices: [0, 1, 3],
+    explanationId:
+      'Benar: sekitar tiga perempat tanaman pangan utama terbantu penyerbukan (0), almond dan blueberry sangat bergantung (1), dan jalur bunga liar menaikkan hasil panen (3). Lebah liar kadang lebih efisien, dan pestisida merusak manfaatnya.'
+  },
+  {
+    id: 'hcs-09',
+    taskCode: 'HCS',
+    title: 'Remote Work and Office Space',
+    difficulty: 'menengah',
+    topic: 'Business',
+    audioText:
+      'Since many employees began working from home several days a week, companies have been rethinking their offices. Rather than giving every person a fixed desk, firms are creating shared workstations and more meeting rooms, because people now come to the office mainly to collaborate. Some businesses have reduced their total floor space and used the savings to improve facilities such as quiet rooms and video equipment. However, managers report that new employees learn faster when experienced colleagues are physically nearby, so many firms encourage teams to choose the same office days.',
+    options: [
+      'Companies have abandoned offices entirely because remote work is more productive in every situation.',
+      'Firms are redesigning offices for collaboration, often using less space, while encouraging teams to attend on the same days to help new staff learn.',
+      'Employees are now required to keep a fixed personal desk to protect productivity at home.',
+      'Managers believe new employees learn faster when they work alone from home.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Opsi 1 merangkum seluruh isi: kantor didesain ulang untuk kolaborasi, ruang dikurangi, dan tim diajak datang di hari yang sama. Opsi lain membalik atau melebih-lebihkan isi rekaman.'
+  },
+  {
+    id: 'hcs-10',
+    taskCode: 'HCS',
+    title: 'Food Labels and Consumer Choices',
+    difficulty: 'dasar',
+    topic: 'Nutrition',
+    audioText:
+      'Governments in several countries have introduced simple front-of-pack food labels, such as traffic-light colours or star ratings, to help shoppers compare products quickly. Studies suggest these labels have a modest effect on what people buy, but a larger effect on manufacturers. To avoid a red label or a low rating, many companies quietly reduce sugar and salt in their recipes. In this way, the labels improve diets even for consumers who never read them.',
+    options: [
+      'Front-of-pack labels have completely changed the way most shoppers buy food.',
+      'Manufacturers have increased sugar and salt to make products taste better under the new labels.',
+      'Simple food labels slightly change shopper behaviour but mainly push manufacturers to make recipes healthier.',
+      'Consumers who never read labels gain no benefit from labelling policies.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Poin utama: efek pada pembeli kecil, efek besar pada produsen yang mengurangi gula dan garam. Opsi 0 terlalu berlebihan, opsi 1 dan 3 berlawanan dengan rekaman.'
+  },
+  {
+    id: 'hcs-11',
+    taskCode: 'HCS',
+    title: 'Restoring Peatlands',
+    difficulty: 'lanjut',
+    topic: 'Climate Science',
+    audioText:
+      'Peatlands cover only a small share of the land surface, yet they store more carbon than all the world’s forests combined. When peat is drained for farming or plantations, it dries out and slowly releases that carbon as carbon dioxide, and dry peat can also burn for months. Restoration projects block drainage ditches so that water levels rise again. Rewetted peat stops releasing most of its carbon within a few years, although rebuilding the original plant life can take decades.',
+    options: [
+      'Peatlands store large amounts of carbon, which drainage releases, so rewetting them quickly cuts emissions even though full ecological recovery is slow.',
+      'Peatlands cover most of the land surface and store less carbon than forests.',
+      'Draining peat for farming reduces carbon dioxide emissions and fire risk.',
+      'Rewetting peatlands restores the original plants within a few months.'
+    ],
+    correctIndex: 0,
+    explanationId:
+      'Opsi 0 memuat semua poin: simpanan karbon besar, pengeringan melepas karbon, pembasahan kembali cepat mengurangi emisi, pemulihan tanaman lambat. Opsi lain salah fakta.'
+  },
+  {
+    id: 'hcs-12',
+    taskCode: 'HCS',
+    title: 'Museums Going Digital',
+    difficulty: 'menengah',
+    topic: 'Culture',
+    audioText:
+      'Over the last decade, many museums have photographed and scanned their collections and published them online free of charge. Curators initially feared that digital access would reduce visitor numbers. In practice, museums that share high-quality images often see attendance rise, because people discover objects online and then want to see them in person. Digital collections also allow researchers in distant countries to study rare items without travelling, although scanning large collections remains slow and expensive.',
+    options: [
+      'Museums stopped publishing images online after visitor numbers fell sharply.',
+      'Putting collections online has often increased museum visits and helped distant researchers, despite the high cost of digitisation.',
+      'Researchers must now travel more often because digital images are too low in quality.',
+      'Scanning museum collections is fast and inexpensive, so every object is already online.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Kekhawatiran kurator tidak terbukti: kunjungan justru naik, peneliti jarak jauh terbantu, tapi pemindaian lambat dan mahal. Hanya opsi 1 yang sesuai.'
+  },
+  {
+    id: 'mcsal-09',
+    taskCode: 'MCSA-L',
+    title: 'The Value of Boredom',
+    difficulty: 'menengah',
+    topic: 'Psychology',
+    audioText:
+      'Most people treat boredom as something to escape as quickly as possible, usually by reaching for a phone. Psychologists, however, suggest that short periods of boredom can be useful. In one experiment, participants who first completed a dull task, such as copying numbers from a phone book, later produced more creative ideas than those who started immediately. The researchers believe boredom encourages the mind to wander and search for new stimulation.',
+    question: 'What is the main point of the recording?',
+    options: [
+      'Boredom should always be avoided because it reduces creativity.',
+      'Short periods of boredom may encourage creative thinking.',
+      'Copying numbers is the best way to train memory.',
+      'Phones make people more creative during dull tasks.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Eksperimen menunjukkan peserta yang bosan dulu menghasilkan ide lebih kreatif, jadi intinya kebosanan singkat bisa memicu kreativitas.'
+  },
+  {
+    id: 'mcsal-10',
+    taskCode: 'MCSA-L',
+    title: 'Vertical Farming',
+    difficulty: 'lanjut',
+    topic: 'Agriculture',
+    audioText:
+      'Vertical farms grow vegetables indoors on stacked shelves under LED lights, using far less water and no pesticides. Because they can be built inside cities, produce reaches shops within hours. The main obstacle is energy. Replacing sunlight with artificial light is expensive, so most vertical farms currently grow only leafy greens and herbs, which sell at high prices and need relatively little light. Staple crops such as wheat or rice remain far cheaper to grow in open fields.',
+    question: 'According to the speaker, why do vertical farms mostly grow leafy greens and herbs?',
+    options: [
+      'Because these crops need no water at all.',
+      'Because city shoppers refuse to buy wheat or rice.',
+      'Because artificial lighting is costly and these crops need little light and sell at high prices.',
+      'Because pesticides are required for staple crops grown indoors.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Kendala utamanya energi untuk cahaya buatan, jadi yang ditanam adalah sayuran daun dan herba yang butuh sedikit cahaya dan harganya tinggi.'
+  },
+  {
+    id: 'mcsal-11',
+    taskCode: 'MCSA-L',
+    title: 'Volunteering and Wellbeing',
+    difficulty: 'dasar',
+    topic: 'Health',
+    audioText:
+      'Surveys in several countries show that people who volunteer regularly report higher life satisfaction than those who do not. Part of this may be because happier people are more likely to volunteer in the first place. However, studies that follow the same individuals over many years find that wellbeing tends to increase after people start volunteering, particularly among retired adults, who gain social contact and a sense of purpose.',
+    question: 'What does the speaker suggest about volunteering?',
+    options: [
+      'Volunteering only appears beneficial because happier people volunteer.',
+      'Volunteering seems to improve wellbeing, especially for retired adults.',
+      'Retired adults should avoid volunteering because it is tiring.',
+      'Life satisfaction surveys are not reliable in any country.'
+    ],
+    correctIndex: 1,
+    explanationId:
+      'Pembicara mengakui faktor orang bahagia lebih mungkin jadi relawan, tapi studi jangka panjang menunjukkan kesejahteraan naik setelah mulai menjadi relawan, terutama pensiunan.'
+  },
+  {
+    id: 'mcsal-12',
+    taskCode: 'MCSA-L',
+    title: 'Why Ships Slow Down',
+    difficulty: 'menengah',
+    topic: 'Logistics',
+    audioText:
+      'Many cargo shipping companies now practise what is called slow steaming, deliberately sailing at lower speeds than their vessels can reach. Because fuel use rises sharply with speed, reducing speed by around a fifth can cut fuel consumption by roughly a third. This lowers costs and carbon emissions. The trade-off is that deliveries take longer, so companies need more ships on each route to keep the same schedule.',
+    question: 'What is the main trade-off of slow steaming mentioned by the speaker?',
+    options: [
+      'Ships produce more carbon emissions.',
+      'Fuel costs increase significantly.',
+      'Deliveries take longer, so more ships are needed on each route.',
+      'Vessels can no longer reach their maximum speed.'
+    ],
+    correctIndex: 2,
+    explanationId:
+      'Manfaatnya hemat bahan bakar dan emisi, sedangkan kekurangannya pengiriman lebih lama sehingga butuh lebih banyak kapal per rute.'
+  },
+  {
+    id: 'smw-09',
+    taskCode: 'SMW',
+    title: 'Spaced Repetition in Language Learning',
+    difficulty: 'dasar',
+    topic: 'Education',
+    audioTextBeforeBeep:
+      'Students preparing for vocabulary tests often read the same word list many times on the night before the exam. Memory researchers have found that this cramming produces quick gains that disappear within days. Reviewing each word several times with growing gaps between sessions, for example after one day, three days, and a week, keeps it in memory far longer. This technique is known as',
+    missingPhrase: 'spaced repetition',
+    options: ['late-night cramming', 'spaced repetition', 'silent reading', 'group discussion'],
+    correctIndex: 1,
+    explanationId:
+      'Rekaman menjelaskan mengulang kata dengan jeda yang makin panjang, yaitu "spaced repetition", kebalikan dari cramming.'
+  },
+  {
+    id: 'smw-10',
+    taskCode: 'SMW',
+    title: 'Paying for Water by Usage',
+    difficulty: 'menengah',
+    topic: 'Economics',
+    audioTextBeforeBeep:
+      'In some towns, households pay a fixed annual charge for water regardless of how much they use. When councils install meters and charge by the litre, average consumption usually falls by around a tenth, mainly because people fix leaks and water gardens less often. To protect large or low-income families, many councils combine metering with',
+    missingPhrase: 'a discounted basic allowance',
+    options: ['higher fixed charges', 'a discounted basic allowance', 'longer garden hoses', 'removing all meters'],
+    correctIndex: 1,
+    explanationId:
+      'Kalimat terakhir membahas perlindungan keluarga besar atau berpenghasilan rendah, jadi yang cocok adalah jatah dasar bersubsidi.'
+  },
+  {
+    id: 'smw-11',
+    taskCode: 'SMW',
+    title: 'Testing Software Before Release',
+    difficulty: 'menengah',
+    topic: 'Technology',
+    audioTextBeforeBeep:
+      'Fixing a software bug after a product has been released can cost many times more than fixing it during development, because customers are affected and urgent updates must be distributed. For this reason, development teams write automated tests that run every time the code changes. These tests act like an early warning system, allowing problems to be caught',
+    missingPhrase: 'before users ever see them',
+    options: ['only after customers complain', 'before users ever see them', 'once a year during audits', 'by deleting old code'],
+    correctIndex: 1,
+    explanationId:
+      'Seluruh rekaman menekankan biaya bug setelah rilis, jadi tes otomatis berfungsi menangkap masalah sebelum pengguna melihatnya.'
+  },
+  {
+    id: 'smw-12',
+    taskCode: 'SMW',
+    title: 'Migration of Monarch Butterflies',
+    difficulty: 'lanjut',
+    topic: 'Biology',
+    audioTextBeforeBeep:
+      'Every autumn, millions of monarch butterflies travel thousands of kilometres from North America to forests in central Mexico. No single butterfly completes the full round trip, because the journey north in spring takes several generations. Scientists have discovered that monarchs navigate using the position of the sun together with an internal clock in their antennae, which means they rely on',
+    missingPhrase: 'a built-in time-compensated compass',
+    options: ['the memory of their parents', 'a built-in time-compensated compass', 'magnetic signals from mountains', 'guidance from migrating birds'],
+    correctIndex: 1,
+    explanationId:
+      'Matahari dan jam internal di antena digabung membentuk kompas yang menyesuaikan waktu, yaitu "a built-in time-compensated compass".'
   }
 ];
 

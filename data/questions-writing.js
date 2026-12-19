@@ -351,5 +351,61 @@ export const WRITING_QUESTIONS = [
       'Seimbangkan pelestarian karakter sejarah & ruang budaya vs kebutuhan hunian terjangkau dekat stasiun lewat medium-density zoning.',
     modelAnswer:
       'As metropolitan populations swell, city councils repeatedly clash over whether to protect historic low-rise cottages or permit tall apartment blocks near inner-city train lines. Both conservationists and housing advocates present compelling points, suggesting a selective medium-density approach works far better than either extreme.\n\nAdvocates of heritage preservation emphasize cultural continuity and walkable street character. Century-old brick facades, quiet tree-lined lanes, and local corner shops foster deep civic identity and support neighbourhood tourism. Once unique historic precincts are demolished for uniform glass towers, that architectural craft cannot easily be rebuilt.\n\nOn the other hand, strict height freezes near major rail stations worsen housing affordability and urban sprawl. Blocking new apartments beside reliable trains forces nurses, teachers, and young families into distant outer suburbs, lengthening highway commutes and pushing rents higher across every remaining home.\n\nIn conclusion, growing cities do not have to choose between erasing heritage or starving families of homes. Councils should protect landmark heritage streets strictly while permitting tasteful four-to-six-storey apartments directly around transport hubs, balancing cultural identity with accessible modern housing.'
+  },
+  {
+    id: 'swt-13',
+    taskCode: 'SWT',
+    title: 'The Rise of Urban Cycling',
+    difficulty: 'lanjut',
+    topic: 'Transport',
+    prompt:
+      'Over the past fifteen years, cycling has grown rapidly in cities that were once dominated by cars. In several European capitals, the share of commuters who cycle to work has doubled, and similar trends are emerging in parts of Asia and Latin America. Much of this growth followed investment in protected bike lanes, which separate cyclists from motor traffic with kerbs or planters rather than painted lines. Surveys consistently show that fear of traffic, not distance or weather, is the main reason people avoid cycling, so physical separation changes behaviour more than any advertising campaign.\n\nThe benefits extend beyond transport. Regular cyclists take fewer sick days, and cities that expand cycling networks report lower air pollution along major corridors. Local shops were initially worried that removing parking spaces would reduce sales, yet studies in several cities found that people arriving by bike visit more often and spend similar amounts each month.\n\nNevertheless, the transition is not always smooth. New lanes can provoke strong opposition from drivers and some businesses, especially during construction. Planners have learned that temporary trials, using inexpensive barriers that can be removed, allow residents to experience the change before it becomes permanent. Cities that combine these trials with clear data on safety and trade tend to build lasting public support.',
+    keyPoints: ['cycling', 'protected', 'fear', 'pollution', 'shops', 'opposition', 'trials'],
+    explanationId:
+      'Bacaan panjang seperti ujian asli (sekitar 230 kata). Gabungkan 3 ide: lajur sepeda terlindung mendorong pertumbuhan karena mengatasi rasa takut, manfaat kesehatan dan ekonomi, serta penolakan yang diatasi lewat uji coba sementara.',
+    modelAnswer:
+      'Urban cycling has grown mainly because protected lanes reduce the fear of traffic, bringing health benefits, lower pollution and steady spending at local shops, although new lanes often face opposition, which cities can overcome through temporary trials supported by clear safety and trade data.'
+  },
+  {
+    id: 'swt-14',
+    taskCode: 'SWT',
+    title: 'Artificial Light at Night',
+    difficulty: 'lanjut',
+    topic: 'Ecology',
+    prompt:
+      'Artificial light has transformed human life, allowing work, study, and social activity to continue long after sunset. Yet satellite images show that the area of the planet affected by night-time lighting is expanding by around two percent every year. Astronomers were the first to raise concerns, because the glow above cities hides all but the brightest stars, but the problem now attracts the attention of biologists and doctors as well.\n\nMany animals depend on darkness. Newly hatched sea turtles find the ocean by moving towards the brighter horizon over the water, so coastal streetlights can lead them inland. Migrating birds collide with illuminated buildings, and insects circling lamps become easy prey or die from exhaustion, which reduces pollination in surrounding areas. In humans, exposure to bright light late in the evening suppresses melatonin, a hormone that regulates sleep.\n\nThe encouraging news is that light pollution is among the easiest environmental problems to reverse. Unlike chemical pollution, it disappears the moment lights are switched off. Simple measures such as shielding fixtures so they point downwards, using warmer colours, and dimming streetlights after midnight can reduce the impact without making streets less safe. Several towns have adopted such rules and now advertise their dark skies to attract tourists.',
+    keyPoints: ['light', 'expanding', 'animals', 'turtles', 'melatonin', 'reverse', 'shielding'],
+    explanationId:
+      'Tiga ide utama: polusi cahaya meluas tiap tahun, dampaknya pada hewan dan tidur manusia, dan masalah ini mudah dibalik dengan pelindung lampu, warna hangat, dan peredupan.',
+    modelAnswer:
+      'Night-time artificial light is expanding every year and harms animals such as turtles, birds and insects while suppressing human melatonin, but unlike chemical pollution it is easy to reverse through shielding fixtures, warmer colours and dimming streetlights, measures that some towns now promote to attract tourists.'
+  },
+  {
+    id: 'swt-15',
+    taskCode: 'SWT',
+    title: 'Learning Through Failure in Science Classes',
+    difficulty: 'menengah',
+    topic: 'Education',
+    prompt:
+      'In many science classrooms, experiments are designed so that students follow a fixed set of instructions and arrive at a known answer. While this approach is efficient, education researchers argue that it gives a misleading picture of how science actually works. Real research involves uncertain questions, failed attempts, and repeated adjustments, and students rarely experience any of these in a traditional practical lesson.\n\nTo address this, some schools have introduced what is called productive failure. Students are given a challenging problem before receiving any formal instruction and are encouraged to try their own methods, even if those methods do not work. Only afterwards does the teacher explain the standard solution. Studies comparing the two approaches found that students in the productive failure groups performed similarly on routine questions but noticeably better on unfamiliar problems that required deeper understanding.\n\nThe method has limitations. It takes more lesson time, and students with low confidence can become discouraged if the early struggle is not carefully managed. Teachers therefore need to present mistakes as a normal and valuable part of learning, and to give clear feedback once the explanation phase begins. When these conditions are met, researchers suggest that occasional failure can build both scientific thinking and resilience.',
+    keyPoints: ['instructions', 'misleading', 'productive', 'unfamiliar', 'time', 'confidence', 'feedback'],
+    explanationId:
+      'Paragraf 1: praktikum biasa memberi gambaran sains yang menyesatkan. Paragraf 2: productive failure meningkatkan pemahaman pada soal baru. Paragraf 3: butuh waktu dan dukungan agar siswa tidak putus asa.',
+    modelAnswer:
+      'Because experiments that follow fixed instructions give a misleading view of science, some schools use productive failure, which improves performance on unfamiliar problems, although it requires more time and careful support with clear feedback so that students with low confidence are not discouraged.'
+  },
+  {
+    id: 'swt-16',
+    taskCode: 'SWT',
+    title: 'The Economics of Food Waste',
+    difficulty: 'menengah',
+    topic: 'Economics',
+    prompt:
+      'Roughly one third of all food produced for people is lost or wasted somewhere between the farm and the plate. In lower-income countries, most losses occur early in the supply chain, because of poor storage, limited refrigeration, and difficult transport. In wealthier countries, by contrast, the largest share is thrown away by households and retailers, often because food looks imperfect or has passed a cautious date label.\n\nThis waste carries a heavy economic and environmental cost. The land, water, and energy used to grow uneaten food are effectively lost, and food that rots in landfill produces methane, a powerful greenhouse gas. Economists estimate that reducing waste would lower food prices for poorer consumers and ease pressure to clear forests for new farmland.\n\nSolutions differ according to where the losses happen. Cheap storage bags and solar-powered cold rooms have sharply cut losses for small farmers in several African and Asian countries. In richer nations, clearer date labels, apps that sell surplus meals at a discount, and laws requiring supermarkets to donate unsold food have produced measurable results. Experts emphasise, however, that the biggest gains still depend on households planning meals and buying only what they need.',
+    keyPoints: ['third', 'storage', 'households', 'methane', 'prices', 'labels', 'donate'],
+    explanationId:
+      'Ide utama: sepertiga pangan terbuang dengan penyebab berbeda di negara miskin (penyimpanan) dan kaya (rumah tangga), dampak ekonomi dan metana, serta solusi yang disesuaikan.',
+    modelAnswer:
+      'About a third of food is wasted, mainly through poor storage in lower-income countries and by households in wealthier ones, which raises prices and methane emissions, so solutions such as cold rooms, clearer labels, laws requiring supermarkets to donate surplus and careful household planning must match where losses occur.'
   }
 ];
