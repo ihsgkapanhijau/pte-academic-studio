@@ -2272,3 +2272,16 @@ body.is-exam-fullscreen .app-main {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
+
+/* Simulation lobby: Mini and Full mock share the first row, the three sectional parts the second */
+@media (min-width: 961px) {
+  .mock-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .mock-grid > article {
+    grid-column: span 2;
+  }
+  .mock-grid > article:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+}

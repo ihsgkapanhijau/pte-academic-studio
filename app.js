@@ -223,7 +223,8 @@ function getMistakeQuestionIds() {
   for (const [qId, att] of Object.entries(uiState.appData.attempts || {})) {
     const q = QUESTION_MAP.get(qId);
     const meta = q ? TASK_META_MAP.get(q.taskCode) : null;
-    if (meta && meta.isScored && typeof att.lastScore === 'number' && att.lastScore < target) {
+    // Only real scores (GSE 10-90) count; unscored notes such as typed-only speaking stay out
+    if (meta && meta.isScored && typeof att.lastScore === 'number' && att.lastScore >= 10 && att.lastScore < target) {
       ids.add(qId);
     }
   }
@@ -284,6 +285,8 @@ function switchView(viewName, { taskCode = null, questionId = null, materiTab = 
   }
 
   renderCurrentView();
+  // A new menu always opens at the top, not at the previous scroll position
+  if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') window.scrollTo(0, 0);
 }
 
 function renderCurrentView() {
@@ -841,7 +844,7 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
           : 'Part 3: Listening';
   const itemCounterText =
     isMock && typeof itemIndex === 'number' && typeof totalItems === 'number'
-      ? `Item ${itemIndex + 1} of ${totalItems}`
+      ? `Soal ${itemIndex + 1} dari ${totalItems}`
       : `${taskMeta.code} | ${question.id.toUpperCase()}`;
 
   mountEl.innerHTML = `
@@ -854,7 +857,7 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
               <circle cx="12" cy="12" r="10" />
               <polyline points="12 6 12 12 16 14" />
             </svg>
-            <span>Time Remaining</span>
+            <span>Sisa waktu</span>
             <span id="sim-timer-display" class="timer-pill ${uiState.timerSecondsLeft <= 10 && uiState.timerIntervalId ? 'is-urgent' : ''}">
               ${formatClock(uiState.timerSecondsLeft)}
             </span>
@@ -872,7 +875,7 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
             class="cbt-btn-subtle"
             aria-expanded="${uiState.scratchpadOpen}"
           >
-            ${uiState.scratchpadOpen ? 'Close Noteboard' : 'Erasable Noteboard'}
+            ${uiState.scratchpadOpen ? 'Tutup catatan' : 'Papan catatan'}
           </button>
           ${
             isMock
@@ -886,7 +889,7 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
 
       <div class="cbt-canvas">
         <div id="sim-scratchpad-wrap" class="scratchpad-box" ${uiState.scratchpadOpen ? '' : 'hidden'}>
-          <label for="sim-scratchpad-input" class="field-label">Erasable Noteboard (Catatan Cepat)</label>
+          <label for="sim-scratchpad-input" class="field-label">Papan catatan (Catatan Cepat)</label>
           <textarea id="sim-scratchpad-input" rows="3" class="textarea-field" placeholder="Tulis singkatan atau kata kunci selama mendengar/membaca...">${escapeHtml(uiState.scratchpadText)}</textarea>
         </div>
 
@@ -899,13 +902,13 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
         <div class="cbt-bottom-actions">
           ${
             isMock
-              ? `<button type="button" id="cbt-save-exit" class="cbt-btn-subtle">Save &amp; Exit</button>`
+              ? `<button type="button" id="cbt-save-exit" class="cbt-btn-subtle">Simpan &amp; keluar</button>`
               : `<button type="button" id="sim-reset-answer" class="cbt-btn-subtle">Ulangi Soal</button>`
           }
         </div>
         <div class="cbt-bottom-actions">
           <button type="button" id="cbt-primary-submit" class="btn btn-primary" ${uiState.isSubmitting ? 'disabled' : ''}>
-            ${isMock ? 'Next &rarr;' : isSpeaking ? 'Cek skor' : 'Cek jawaban'}
+            ${isMock ? 'Lanjut &rarr;' : isSpeaking ? 'Cek skor' : 'Cek jawaban'}
           </button>
           ${
             !isMock
@@ -921,7 +924,7 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
     uiState.scratchpadOpen = !uiState.scratchpadOpen;
     const wrap = mountEl.querySelector('#sim-scratchpad-wrap');
     if (wrap) wrap.hidden = !uiState.scratchpadOpen;
-    ev.currentTarget.textContent = uiState.scratchpadOpen ? 'Close Noteboard' : 'Erasable Noteboard';
+    ev.currentTarget.textContent = uiState.scratchpadOpen ? 'Tutup catatan' : 'Papan catatan';
     ev.currentTarget.setAttribute('aria-expanded', String(uiState.scratchpadOpen));
     if (uiState.scratchpadOpen) {
       mountEl.querySelector('#sim-scratchpad-input')?.focus();
@@ -1049,13 +1052,30 @@ function startCountdownTimer(mountEl, onExpire = null, onTick = null) {
   }, 1000);
 }
 
+// True when the user gave no answer at all (nothing typed, picked, placed or recorded)
+function isDraftEmpty(draft, payload) {
+  const recorded = payload && ((Number(payload.activeSpeechMs) || 0) >= 800 || String(payload.transcript || '').trim());
+  if (recorded) return false;
+  if (draft === null || draft === undefined) return true;
+  if (typeof draft === 'number') return draft < 0;
+  if (typeof draft === 'string') return draft.trim() === '';
+  if (Array.isArray(draft)) return draft.every((v) => v === null || v === undefined || String(v).trim() === '');
+  if (typeof draft === 'object' && Array.isArray(draft.targetIds)) return draft.targetIds.length === 0;
+  return false;
+}
+
 function handleScoredSubmission(mountEl, question, taskMeta, gseScore, resultObj, { isMock = false } = {}) {
   clearActiveTimer();
   clearAudioProgressTimer();
   audioEngine.stopAll();
 
-  const updated = recordQuestionAttempt(uiState.appData, question.id, question.taskCode, gseScore, resultObj);
-  persistAppData(updated);
+  // A mock item skipped without any answer still scores 10 in the mock report,
+  // but it is not practice: keep it out of Latihan progress and Catatan Salah
+  const skippedInMock = isMock && isDraftEmpty(uiState.draftAnswer, uiState.recordedPayload);
+  if (!skippedInMock) {
+    const updated = recordQuestionAttempt(uiState.appData, question.id, question.taskCode, gseScore, resultObj);
+    persistAppData(updated);
+  }
 
   if (isMock) {
     advanceMockQuestion(question, gseScore, resultObj);
@@ -1162,16 +1182,16 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
   const recorderBoxHtml = `
     <div class="pte-status-box">
       <div class="pte-status-header">
-        <span>Audio Recorder</span>
+        <span>Perekam Suara</span>
         <span id="sp-status-sub" class="muted-note" style="font-family:var(--font-mono);">
           ${
             uiState.speakingStage === 'recording'
-              ? 'Recording'
+              ? 'Merekam'
               : uiState.speakingStage === 'recorded'
-                ? 'Completed'
+                ? 'Selesai'
                 : uiState.speakingStage === 'prep'
-                  ? `Beginning in ${uiState.timerSecondsLeft}s`
-                  : 'Ready'
+                  ? `Mulai dalam ${uiState.timerSecondsLeft} dtk`
+                  : 'Siap'
           }
         </span>
       </div>
@@ -1181,12 +1201,12 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
           <span class="rec-dot ${uiState.speakingStage === 'recording' ? 'is-live' : ''}"></span>
           <span id="sp-rec-status">${
             uiState.speakingStage === 'recording'
-              ? 'Current Status: Recording...'
+              ? 'Status: Merekam...'
               : uiState.speakingStage === 'recorded'
-                ? 'Current Status: Completed'
+                ? 'Status: Selesai'
                 : uiState.speakingStage === 'prep'
-                  ? 'Current Status: Preparing...'
-                  : 'Current Status: Ready to Record'
+                  ? 'Status: Persiapan...'
+                  : 'Status: Siap merekam'
           }</span>
         </div>
       </div>
@@ -1243,7 +1263,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
   const speechBannerHtml = !speechInfo.supported
     ? `<div class="stt-warning-banner" role="status">
         <strong>Info Transkrip Otomatis:</strong> ${escapeHtml(speechInfo.reasonId)}
-        Rekaman suara tetap bisa diputar ulang bila perangkat mendukung, sedangkan penilaian di browser ini memakai kotak <strong>Transkrip Manual</strong> di bawah atau slider <strong>Self-Check 0-5</strong>.
+        Rekaman suara tetap bisa diputar ulang bila perangkat mendukung. Skor Speaking butuh rekaman dengan transkrip, jadi di browser ini kotak <strong>Transkrip Manual</strong> dan <strong>Self-Check</strong> hanya jadi catatan latihan.
       </div>`
     : '';
 
@@ -1276,7 +1296,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
             ? 'Transkrip Suara (otomatis dari rekaman, tidak bisa diedit saat Simulasi):'
             : speechInfo.supported
               ? 'Transkrip Suara (Otomatis via Chrome/Edge atau edit manual sebelum dinilai):'
-              : 'Transkrip Jawaban Manual (untuk cek isi; skor Speaking butuh rekaman suara atau Self-Check 0-5):'
+              : 'Transkrip Jawaban Manual (untuk cek isi; skor Speaking butuh rekaman suara):'
         }
       </label>
       <textarea
@@ -1289,7 +1309,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
             ? 'Transkrip muncul otomatis saat kamu merekam.'
             : speechInfo.supported
               ? 'Saat merekam di Chrome/Edge desktop online, transkrip muncul di sini. Kamu juga bisa mengetik atau mengedit teksnya.'
-              : 'Browser ini tidak mendukung transkrip otomatis live. Ketik apa yang kamu ucapkan di sini atau pilih Self-Check 0-5 di bawah.'
+              : 'Browser ini tidak mendukung transkrip otomatis live. Ketik apa yang kamu ucapkan di sini untuk cek isi jawaban.'
         }"
       >${escapeHtml(typeof uiState.draftAnswer === 'string' ? uiState.draftAnswer : payload?.transcript || '')}</textarea>
     </div>
@@ -1298,7 +1318,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
       isMock
         ? ''
         : `<div class="speaking-secondary-tools">
-      <label for="sp-self-check" class="muted-note">Self-Check 0-5 (fallback jika mic/STT tidak tersedia):</label>
+      <label for="sp-self-check" class="muted-note">Self-Check 0-5 (catatan pribadi, tidak masuk skor):</label>
       <select id="sp-self-check" class="inline-select" style="margin:0;">
         <option value="">Otomatis dari suara &amp; transkrip</option>
         <option value="5">5 / 5 - Sangat lancar, jelas, dan lengkap</option>
@@ -1399,7 +1419,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
       uiState.speakingStage = 'recording';
       uiState.speakingNotice = support.supported
         ? ''
-        : `${support.reasonId} Rekaman audio berjalan; isi transkrip manual atau pilih Self-Check 0-5 setelah selesai.`;
+        : `${support.reasonId} Rekaman audio berjalan; transkrip bisa diisi manual setelah selesai.`;
       uiState.draftAnswer = '';
       uiState.recordedPayload = null;
       uiState.timerSecondsLeft = taskMeta.responseSeconds;
@@ -1452,7 +1472,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     } catch (err) {
       uiState.speakingStage = 'ready';
       const baseErr = err.message || 'Mikrofon tidak dapat diakses.';
-      uiState.speakingNotice = `${baseErr} Gunakan kotak Transkrip Manual atau Self-Check 0-5 di bawah jika perangkat tidak memiliki mikrofon aktif.`;
+      uiState.speakingNotice = `${baseErr} Tanpa mikrofon aktif, kamu tetap bisa mengetik transkrip untuk cek isi, tapi soal ini tidak diberi skor.`;
       const el = mountEl.querySelector('#sp-mic-error');
       if (el) el.textContent = uiState.speakingNotice;
       mountEl.querySelector('#sp-transcript-input')?.focus();
@@ -1465,7 +1485,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     const stopFn = uiState.stopMicFn;
     uiState.stopMicFn = null;
     const statusEl = mountEl.querySelector('#sp-rec-status');
-    if (statusEl) statusEl.textContent = 'Current Status: Finalizing transcript...';
+    if (statusEl) statusEl.textContent = 'Status: Menyelesaikan transkrip...';
     const stopBtn = mountEl.querySelector('#sp-btn-stop');
     if (stopBtn) stopBtn.disabled = true;
 
@@ -1481,10 +1501,10 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
       if ((res.maxLevel || 0) > 4) {
         uiState.speakingNotice = `Suara terekam (level puncak ${res.maxLevel}%), tetapi browser tidak menghasilkan transkrip otomatis${
           res.sttError ? ` (${res.sttError})` : ''
-        }. Silakan ketik transkrip manual atau pilih Self-Check 0-5.`;
+        }. Silakan coba rekam lagi atau ketik transkrip manual.`;
       } else if (!uiState.speakingNotice) {
         uiState.speakingNotice =
-          'Tidak ada ucapan yang tertranskrip. Cek izin mikrofon di Chrome/Edge desktop online, atau isi transkrip manual / Self-Check 0-5.';
+          'Tidak ada ucapan yang tertranskrip. Cek izin mikrofon di Chrome/Edge desktop online, atau ketik transkrip manual.';
       }
     }
     uiState.speakingStage = 'recorded';
@@ -1502,7 +1522,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     uiState.timerSecondsLeft = taskMeta.prepSeconds;
     const subEl = mountEl.querySelector('#sp-status-sub');
     const stEl = mountEl.querySelector('#sp-rec-status');
-    if (stEl) stEl.textContent = 'Current Status: Preparing...';
+    if (stEl) stEl.textContent = 'Status: Persiapan...';
     startCountdownTimer(
       mountEl,
       async () => {
@@ -1512,7 +1532,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         startRecFlow();
       },
       (left) => {
-        if (subEl) subEl.textContent = `Beginning in ${left}s`;
+        if (subEl) subEl.textContent = `Mulai dalam ${left} dtk`;
         const prog = mountEl.querySelector('#sp-rec-progress');
         if (prog) {
           const pct = Math.min(100, Math.round(((taskMeta.prepSeconds - left) / Math.max(1, taskMeta.prepSeconds)) * 100));
@@ -2149,7 +2169,7 @@ function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
   return `
     <div class="pte-status-box">
       <div class="pte-status-header">
-        <span>Audio Status</span>
+        <span>Audio soal</span>
         <span class="muted-note" style="font-variant-numeric:tabular-nums;font-size:0.76rem;">
           ${uiState.appData.audioRate}x | ${escapeHtml(uiState.appData.audioAccent)}${
             showBeepInfo ? ' | BEEP' : ''
@@ -2158,7 +2178,7 @@ function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
       </div>
       <div class="pte-status-row">
         <span id="audio-play-status" aria-live="polite" style="font-weight:600;">
-          ${canReplay ? 'Current Status: Ready' : 'Current Status: Completed (Strict 1x)'}
+          ${canReplay ? 'Status: Siap diputar' : 'Status: Selesai (hanya 1x putar)'}
         </span>
       </div>
       <div class="pte-progress-track" aria-hidden="true">
@@ -2166,9 +2186,9 @@ function renderAudioPlayerBarHtml({ canReplay, showBeepInfo, audioPlayed }) {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button type="button" id="btn-play-stimulus" class="btn btn-teal btn-sm" ${canReplay ? '' : 'disabled'}>
-          ${audioPlayed > 0 ? 'Play Again' : 'Play Audio'}
+          ${audioPlayed > 0 ? 'Putar lagi' : 'Putar audio'}
         </button>
-        <button type="button" id="btn-stop-stimulus" class="cbt-btn-subtle">Stop</button>
+        <button type="button" id="btn-stop-stimulus" class="cbt-btn-subtle">Berhenti</button>
       </div>
     </div>
   `;
@@ -2184,7 +2204,7 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict, onAudioEnd 
     if (strict && uiState.audioPlayedCount > 0) return;
     uiState.audioPlayedCount += 1;
     if (strict) playBtn.disabled = true;
-    if (statusEl) statusEl.textContent = 'Current Status: Playing...';
+    if (statusEl) statusEl.textContent = 'Status: Memutar audio...';
 
     const rawText =
       question.taskCode === 'SGD'
@@ -2210,7 +2230,7 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict, onAudioEnd 
       onEnd: () => {
         clearAudioProgressTimer();
         if (progressFill) progressFill.style.width = '100%';
-        if (statusEl) statusEl.textContent = 'Current Status: Completed';
+        if (statusEl) statusEl.textContent = 'Status: Selesai';
         bodyEl.querySelectorAll('.speaker-turn').forEach((el) => el.classList.remove('is-speaking'));
         if (typeof onAudioEnd === 'function') onAudioEnd();
       },
@@ -2227,7 +2247,7 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict, onAudioEnd 
       audioEngine.speakDialogue(question.dialogue, {
         ...opts,
         onTurnStart: (turnIdx, turn) => {
-          if (statusEl) statusEl.textContent = `Current Status: Playing (${turn.speaker} - ${turn.name})`;
+          if (statusEl) statusEl.textContent = `Status: Memutar (${turn.speaker} - ${turn.name})`;
           bodyEl.querySelectorAll('.speaker-turn').forEach((el, idx) => {
             el.classList.toggle('is-speaking', idx === turnIdx);
           });
@@ -2247,7 +2267,7 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict, onAudioEnd 
   stopBtn?.addEventListener('click', () => {
     clearAudioProgressTimer();
     audioEngine.stopTts();
-    if (statusEl) statusEl.textContent = 'Current Status: Stopped';
+    if (statusEl) statusEl.textContent = 'Status: Dihentikan';
   });
 }
 
@@ -2258,7 +2278,7 @@ function renderResultPanelHtml(question, taskMeta, res) {
   const progressReport = computeIntegratedScoreReport(uiState.appData.attempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
   const statusBadge =
     gse === null
-      ? '<span class="tag tag-navy">Unscored</span>'
+      ? '<span class="tag tag-navy">Tidak dinilai</span>'
       : res.contentGateTriggered
         ? '<span class="tag tag-err">Content Gate (Skor 10)</span>'
         : // One item is not an overall score, so no per-question "pass"/WHV label
@@ -3778,7 +3798,7 @@ function initApp() {
     if (statusEl) {
       statusEl.textContent = spInfo.supported
         ? 'Siap menguji mikrofon dan pengenalan suara (SpeechRecognition tersedia).'
-        : `Peringatan: ${spInfo.reasonId} Level mikrofon tetap bisa diuji, sedangkan transkrip di browser ini memakai input manual / Self-Check 0-5.`;
+        : `Peringatan: ${spInfo.reasonId} Level mikrofon tetap bisa diuji, sedangkan transkrip di browser ini perlu diketik manual.`;
     }
     openModalDialog('mic-modal', triggerEl);
   };
@@ -3986,7 +4006,7 @@ function initApp() {
     } else if (maxLevel > 4) {
       micStatus.textContent = `Peringatan (${Math.round(res.durationSec)} detik): Level mic bergerak (${maxLevel}%), tetapi pengenalan suara tidak menghasilkan transkrip${
         res.sttError ? ` — ${res.sttError}` : ''
-      }. Mode latihan akan memakai transkrip manual / Self-Check 0-5.`;
+      }. Mode latihan akan memakai transkrip manual.`;
     } else {
       micStatus.textContent = `Peringatan (${Math.round(res.durationSec)} detik): Suara belum terdeteksi (level puncak ${maxLevel}%) dan transkrip kosong. Periksa perangkat input atau izin mikrofon.`;
     }
@@ -4001,7 +4021,7 @@ function initApp() {
       ? `Transkrip terdeteksi: "${res.transcript}"`
       : res.sttError
         ? `Peringatan STT: ${res.sttError}`
-        : 'Transkrip otomatis kosong. Di Chrome/Edge desktop online, periksa koneksi & mic; di Firefox/Safari/file offline HTML, gunakan transkrip manual atau Self-Check 0-5.';
+        : 'Transkrip otomatis kosong. Di Chrome/Edge desktop online, periksa koneksi & mic; di Firefox/Safari/file offline HTML, gunakan transkrip manual.';
     micPlaybackWrap.hidden = false;
   });
 

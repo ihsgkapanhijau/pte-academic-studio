@@ -869,3 +869,33 @@ test('backup JSON never carries the Gemini API key', () => {
   const withKey = JSON.stringify({ data: { ...state } });
   assert.equal(importAppStateJson(withKey).state.geminiApiKey, '');
 });
+
+test('Self-Check is a note only and SWT Content rewards paraphrase', () => {
+  const raQ = SPEAKING_QUESTIONS.find((q) => q.id === 'ra-01');
+  const selfOnly = scoreSpeakingQuestion(raQ, { transcript: '', durationSec: 0, activeSpeechMs: 0, selfCheckScore: 5 });
+  assert.equal(selfOnly.gseScore, null);
+  assert.equal(selfOnly.ratio, null);
+  // Legacy saved Self-Check scores no longer feed the estimate
+  const legacy = computeIntegratedScoreReport(
+    { [raQ.id]: { lastScore: 90, lastRatio: 1, lastSummary: 'Dinilai berdasarkan Self-Check (0-5).' } },
+    ALL_QUESTIONS,
+    PTE_TASK_TYPES
+  );
+  assert.equal(legacy.overall, null);
+
+  const swtQ = WRITING_QUESTIONS.find((q) => q.id === 'swt-01');
+  const paraphrase = scoreWritingQuestion(
+    swtQ,
+    'Moving abroad usually begins with enthusiasm that turns into homesickness as cultural misunderstandings grow, but most people settle in within months once they understand that local customs simply follow different rules, especially if they exercise, keep in touch with friends and join community groups.'
+  );
+  assert.ok(paraphrase.gseScore >= 75, `paraphrase got ${paraphrase.gseScore}`);
+  assert.equal(paraphrase.traitScores.find((t) => t.key === 'content').score, 4);
+  const offTopic = scoreWritingQuestion(
+    swtQ,
+    'Electric cars are becoming cheaper because battery prices have fallen and governments offer generous tax incentives to buyers.'
+  );
+  assert.equal(offTopic.gseScore, 10);
+  // When Form is 0 every trait shows 0, so the panel matches the total
+  const salad = scoreWritingQuestion(swtQ, 'Adjustment relocating excitement frustration communication routines clubs newcomers.');
+  assert.ok(salad.traitScores.every((t) => t.score === 0));
+});
