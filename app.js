@@ -42,6 +42,7 @@ import {
   requestGeminiReview,
   requestGeminiTranscription
 } from './lib/gemini-client.js';
+import { assessPronunciationWithAzure, isAiPronunciationConfigured } from './lib/pronunciation-ai.js';
 
 const ALL_BANK_QUESTIONS = [
   ...SPEAKING_QUESTIONS,
@@ -148,6 +149,9 @@ function clearAudioProgressTimer() {
     uiState.audioProgressTimerId = null;
   }
 }
+
+// Pearson: "The microphone will close after 3 seconds of silence and stop recording."
+const SILENCE_CLOSE_MS = 3000;
 
 function getActiveMicCaptureMode() {
   const m = uiState.appData?.micCaptureMode;
@@ -1000,10 +1004,37 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
           activeSpeechMs: 0,
           audioCaptured: false
         };
+        // Optional AI pronunciation scoring with the user's own key; any failure falls back to the rules
+        let aiPronunciation = null;
+        let aiError = null;
+        const canUseAi =
+          isAiPronunciationConfigured(uiState.appData) &&
+          uiState.recordedPayload?.blob &&
+          textVal &&
+          !['PI', 'ASQ'].includes(question.taskCode);
+        if (canUseAi) {
+          const statusEl = mountEl.querySelector('#sp-rec-status');
+          if (statusEl) statusEl.textContent = 'Status: Menilai pengucapan dengan AI...';
+          if (submitBtn) submitBtn.textContent = 'Menilai...';
+          try {
+            const referenceText =
+              question.taskCode === 'RA' ? question.prompt : question.taskCode === 'RS' ? question.audioText : textVal;
+            aiPronunciation = await assessPronunciationWithAzure({
+              key: uiState.appData.azureSpeechKey,
+              region: uiState.appData.azureSpeechRegion,
+              audioBlob: uiState.recordedPayload.blob,
+              referenceText
+            });
+          } catch (err) {
+            aiError = err?.message || 'tidak diketahui';
+          }
+        }
         const result = scoreSpeakingQuestion(question, {
           ...basePayload,
           transcript: textVal,
-          selfCheckScore
+          selfCheckScore,
+          aiPronunciation,
+          aiError
         });
         handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
       } else if (isWriting) {
@@ -1239,7 +1270,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
           }
           <button type="button" id="sp-btn-stop" class="btn btn-navy btn-sm" ${
             uiState.speakingStage !== 'recording' ? 'disabled' : ''
-          }>${isMock ? 'Stop' : 'Selesai rekam'}</button>
+          }>${isMock ? 'Berhenti' : 'Selesai rekam'}</button>
         </div>
       </div>
 
@@ -1415,6 +1446,9 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     clearActiveTimer();
     const support = getSpeechSupportInfo();
 
+    // Like the real test, the microphone closes after 3 seconds of silence (Pearson PTE Academic Test Tips)
+    const silenceWatch = { lastVoiceAt: Date.now(), levelsSeen: false };
+
     try {
       uiState.speakingStage = 'recording';
       uiState.speakingNotice = support.supported
@@ -1434,8 +1468,11 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         onLevel: (pct) => {
           const bar = mountEl.querySelector('#sp-meter-bar');
           if (bar) bar.style.width = `${pct}%`;
+          silenceWatch.levelsSeen = true;
+          if (pct >= 9) silenceWatch.lastVoiceAt = Date.now(); // same speech threshold as the audio engine (rms > 0.025)
         },
         onTranscript: (liveText) => {
+          if (liveText && liveText !== uiState.draftAnswer) silenceWatch.lastVoiceAt = Date.now();
           uiState.draftAnswer = liveText;
           const box = mountEl.querySelector('#sp-transcript-input');
           if (box) box.value = liveText;
@@ -1462,6 +1499,14 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         mountEl,
         () => stopRecFlow(),
         (left) => {
+          if (
+            silenceWatch.levelsSeen &&
+            Date.now() - silenceWatch.lastVoiceAt >= SILENCE_CLOSE_MS &&
+            uiState.speakingStage === 'recording'
+          ) {
+            stopRecFlow({ closedBySilence: true });
+            return;
+          }
           const prog = mountEl.querySelector('#sp-rec-progress');
           if (prog) {
             const pct = Math.min(100, Math.round(((taskMeta.responseSeconds - left) / Math.max(1, taskMeta.responseSeconds)) * 100));
@@ -1479,7 +1524,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     }
   };
 
-  const stopRecFlow = async () => {
+  const stopRecFlow = async ({ closedBySilence = false } = {}) => {
     clearActiveTimer();
     if (!uiState.stopMicFn) return;
     const stopFn = uiState.stopMicFn;
@@ -1506,6 +1551,9 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         uiState.speakingNotice =
           'Tidak ada ucapan yang tertranskrip. Cek izin mikrofon di Chrome/Edge desktop online, atau ketik transkrip manual.';
       }
+    }
+    if (closedBySilence) {
+      uiState.speakingNotice = `Mikrofon tertutup karena diam 3 detik, sama seperti di ujian asli. ${uiState.speakingNotice || ''}`.trim();
     }
     uiState.speakingStage = 'recorded';
     renderExamCard(mountEl, question, examRenderOpts);
@@ -3733,6 +3781,8 @@ function populateSettingsModal() {
   if (micModeEl) micModeEl.value = getActiveMicCaptureMode();
   document.getElementById('set-strict-mode').checked = Boolean(d.examStrictMode);
   document.getElementById('set-gemini-key').value = d.geminiApiKey || '';
+  document.getElementById('set-azure-key').value = d.azureSpeechKey || '';
+  document.getElementById('set-azure-region').value = d.azureSpeechRegion || '';
   document.getElementById('settings-save-feedback').textContent = '';
 
   const badge = document.getElementById('gemini-server-badge');
@@ -3902,6 +3952,8 @@ function initApp() {
     const micMode = document.getElementById('set-mic-mode')?.value || getActiveMicCaptureMode();
     const strict = document.getElementById('set-strict-mode').checked;
     const key = document.getElementById('set-gemini-key').value.trim();
+    const azureKey = document.getElementById('set-azure-key').value.trim();
+    const azureRegion = document.getElementById('set-azure-region').value.trim().toLowerCase().replace(/\s+/g, '');
 
     persistAppData({
       ...uiState.appData,
@@ -3912,7 +3964,9 @@ function initApp() {
       audioAccent: accent,
       micCaptureMode: micMode,
       examStrictMode: strict,
-      geminiApiKey: key
+      geminiApiKey: key,
+      azureSpeechKey: azureKey,
+      azureSpeechRegion: azureRegion
     });
 
     document.getElementById('settings-save-feedback').textContent = 'Pengaturan tersimpan.';
@@ -3933,7 +3987,12 @@ function initApp() {
         return;
       }
       // The API key never travels in a backup file; keep the one saved on this device
-      persistAppData({ ...parsed.state, geminiApiKey: uiState.appData.geminiApiKey || '' });
+      persistAppData({
+        ...parsed.state,
+        geminiApiKey: uiState.appData.geminiApiKey || '',
+        azureSpeechKey: uiState.appData.azureSpeechKey || '',
+        azureSpeechRegion: parsed.state.azureSpeechRegion || uiState.appData.azureSpeechRegion || ''
+      });
       applyTheme(parsed.state.theme);
       fb.textContent = 'Backup berhasil dipulihkan.';
       renderCurrentView();

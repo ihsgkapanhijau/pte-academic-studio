@@ -18,6 +18,7 @@ const MODULE_ORDER = [
   'lib/audio-engine.js',
   'lib/storage.js',
   'lib/gemini-client.js',
+  'lib/pronunciation-ai.js',
   'app.js'
 ];
 

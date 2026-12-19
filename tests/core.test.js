@@ -20,6 +20,10 @@ import {
   areSpellingEquivalent,
   computeIntegratedScoreReport,
   computeWordDiff,
+  analyzeFluencyMarkers,
+  rateOralFluencyBand,
+  ratePronunciationFromConfidence,
+  bandsFromAiAssessment,
   getCefrForScore,
   scoreObjectiveQuestion,
   scoreSpeakingQuestion,
@@ -571,9 +575,10 @@ test('official trait maxima weights, WE 7 traits (GLR + Spelling), and SST Spell
     activeSpeechMs: 0,
     avgConfidence: 0
   });
-  // RS Content 3, Pronunciation 5, Fluency 5 => 3/13
-  assert.ok(Math.abs(rsRes.ratio - 3 / 13) < 1e-6, `Expected 3/13 (~0.2307), got ${rsRes.ratio}`);
-  assert.equal(rsRes.gseScore, Math.round(10 + (3 / 13) * 80));
+  // RS Content 3 + Fluency 5 (0 here); Pronunciation has no confidence data, so it is not evaluated => 3/8
+  assert.ok(Math.abs(rsRes.ratio - 3 / 8) < 1e-6, `Expected 3/8, got ${rsRes.ratio}`);
+  assert.equal(rsRes.gseScore, Math.round(10 + (3 / 8) * 80));
+  assert.equal(rsRes.traits.pronunciation, null);
 
   const raQ = SPEAKING_QUESTIONS.find((q) => q.taskCode === 'RA');
   const raRes = scoreSpeakingQuestion(raQ, {
@@ -898,4 +903,41 @@ test('Self-Check is a note only and SWT Content rewards paraphrase', () => {
   // When Form is 0 every trait shows 0, so the panel matches the total
   const salad = scoreWritingQuestion(swtQ, 'Adjustment relocating excitement frustration communication routines clubs newcomers.');
   assert.ok(salad.traitScores.every((t) => t.score === 0));
+});
+
+test('Speaking Oral Fluency and Pronunciation follow Pearson-style 0-5 bands', () => {
+  const m = analyzeFluencyMarkers('the the city um builds new uh parks in the in the centre');
+  assert.equal(m.fillers, 2);
+  assert.ok(m.repetitions >= 2);
+  // Smooth, normal speed, no pauses => band 5
+  assert.equal(rateOralFluencyBand({ words: 40, durationSec: 18, pauseCount: 0 }).band, 5);
+  // Hesitations, pauses and a 3-second silence pull the band down
+  const rough = rateOralFluencyBand({ words: 40, durationSec: 30, pauseCount: 3, longestPauseMs: 3200, fillers: 3, repetitions: 1 });
+  assert.ok(rough.band <= 1, `expected <=1, got ${rough.band}`);
+  // Very slow speech is capped at 1
+  assert.ok(rateOralFluencyBand({ words: 10, durationSec: 20 }).band <= 1);
+  // Browser-only pronunciation never claims band 5, and has no score without confidence data
+  assert.equal(ratePronunciationFromConfidence(0.99).band, 4);
+  assert.equal(ratePronunciationFromConfidence(null), null);
+  // AI assessment maps 0-100 scores to bands and drives the traits
+  const ai = bandsFromAiAssessment({ accuracy: 95, fluency: 90, prosody: 85 });
+  assert.equal(ai.pronunciation.band, 5);
+  assert.equal(ai.fluency.band, 4);
+  const raQ = SPEAKING_QUESTIONS.find((q) => q.id === 'ra-01');
+  const withAi = scoreSpeakingQuestion(raQ, {
+    transcript: raQ.prompt,
+    durationSec: 20,
+    activeSpeechMs: 18000,
+    avgConfidence: 0.8,
+    aiPronunciation: { accuracy: 40, fluency: 60, prosody: 50 }
+  });
+  assert.equal(withAi.pronunciationSource, 'ai');
+  assert.equal(withAi.traitScores.find((t) => t.key === 'pronunciation').score, 2);
+});
+
+test('backup JSON never carries the Azure Speech key either', () => {
+  const state = { ...createInitialAppState(), azureSpeechKey: 'azure-secret-999', azureSpeechRegion: 'southeastasia' };
+  const exported = exportAppStateJson(state);
+  assert.equal(exported.includes('azure-secret-999'), false);
+  assert.equal(importAppStateJson(JSON.stringify({ data: state })).state.azureSpeechKey, '');
 });

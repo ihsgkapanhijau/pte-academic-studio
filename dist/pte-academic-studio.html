@@ -2499,6 +2499,14 @@ body.is-exam-fullscreen .app-main {
               <span id="gemini-server-badge" class="helper-text"></span>
             </div>
 
+            <div class="form-row">
+              <label for="set-azure-key" class="field-label">Key AI Pengucapan: Azure AI Speech (Opsional)</label>
+              <input id="set-azure-key" type="password" placeholder="Kosongkan untuk penilaian gratis bawaan" class="input-field" autocomplete="off" />
+              <label for="set-azure-region" class="field-label">Region Azure Speech</label>
+              <input id="set-azure-region" type="text" placeholder="contoh: southeastasia" class="input-field" autocomplete="off" spellcheck="false" />
+              <span class="helper-text">Dengan key ini, Pronunciation dan Oral Fluency dinilai per bunyi oleh Azure. Key hanya disimpan di browser ini, hanya dikirim ke Azure, dan tidak ikut Backup JSON. Biaya pemakaian mengikuti akun Azure kamu.</span>
+            </div>
+
             <div class="modal-controls-row">
               <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
               <span id="settings-save-feedback" class="status-text" aria-live="polite"></span>
@@ -10283,12 +10291,16 @@ const SWT_COMMON_VERBS = new Set([
   'said', 'think', 'thinks', 'thought', 'know', 'knows', 'knew', 'let', 'lets', 'put', 'puts', 'set', 'sets'
 ]);
 
+const SWT_MODALS = new Set(['can', 'could', 'will', 'would', 'should', 'may', 'might', 'must', 'to', 'not', 'often', 'also']);
+
 function hasLikelyFiniteVerb(tokens) {
   return tokens.some(
-    (t) =>
+    (t, i) =>
       SWT_COMMON_VERBS.has(t) ||
       (t.length > 4 && /ed$/.test(t)) ||
-      (t.length > 5 && /(?:izes|ises|ifies|ates)$/.test(t))
+      (t.length > 5 && /(?:izes|ises|ifies|ates|ens)$/.test(t)) ||
+      // word right after a modal/"to" is a verb ("can pollinate", "to restore")
+      (i > 0 && SWT_MODALS.has(tokens[i - 1]) && t.length > 2 && !SWT_FUNCTION_WORDS.has(t))
   );
 }
 
@@ -10535,14 +10547,16 @@ function scoreWritingQuestion(question, userText) {
           `Ide utama yang tertangkap: ${ideaCoverage.ideasCovered} dari ${ideaCoverage.ideasTotal} paragraf. Pastikan tiap paragraf terwakili.`
         );
       }
-      if (keywordDensity > 0.4 || !hasVerb) {
+      if (keywordDensity > 0.4 || (!hasVerb && functionWordRatio < 0.2)) {
         rawContentRatio = Math.min(rawContentRatio, 0.5);
       }
     }
 
     const startsCapital = /^[A-Z]/.test(text) ? 0.5 : 0.1;
     let grammarRatio = clampScoreValue(startsCapital + (connectorHits > 0 ? 0.45 : 0.2), 0, 1);
-    if (!hasVerb) {
+    // The verb list is a heuristic, so a missing verb only costs Grammar when the sentence also
+    // lacks the function words of normal prose; otherwise a correct sentence is never flagged
+    if (!hasVerb && functionWordRatio < 0.2) {
       grammarRatio = 0;
       warnings.push('Grammar: tidak terdeteksi kata kerja utama, jadi belum terbaca sebagai kalimat lengkap.');
     } else if (functionWordRatio < 0.12) {
@@ -10898,6 +10912,100 @@ function scoreWritingQuestion(question, userText) {
   };
 }
 
+/* ---------------- Speaking: Pearson-style Oral Fluency & Pronunciation bands ---------------- */
+// Band labels from Pearson's PTE Academic Score Guide (0-5 trait scales)
+const FLUENCY_BAND_LABELS = ['Disfluent', 'Limited', 'Intermediate', 'Good', 'Advanced', 'Highly proficient'];
+const PRONUNCIATION_BAND_LABELS = ['Non-English', 'Intrusive', 'Intermediate', 'Good', 'Advanced', 'Highly proficient'];
+const FILLER_PATTERN = /^(?:u+h*m*|e+r+m*|e{2,}|a+h+|e+h+|h+m+|m{2,}|erm|umm+)$/;
+
+// Hesitation markers the recognizer returned: fillers ("um", "eee"), repeated words and restarted phrases
+function analyzeFluencyMarkers(transcript) {
+  const tokens = tokenizeText(transcript);
+  let fillers = 0;
+  let repetitions = 0;
+  const words = [];
+  for (const t of tokens) {
+    if (FILLER_PATTERN.test(t)) fillers += 1;
+    else words.push(t);
+  }
+  for (let i = 1; i < words.length; i++) {
+    if (words[i] === words[i - 1] && !['very', 'had', 'that'].includes(words[i])) repetitions += 1;
+    // restarted two-word phrase: "in the in the"
+    if (i >= 3 && words[i] === words[i - 2] && words[i - 1] === words[i - 3]) repetitions += 1;
+  }
+  return { fillers, repetitions, wordCount: words.length };
+}
+
+/*
+ * Oral Fluency band 0-5 following Pearson's descriptors: hesitations, repetitions and false starts,
+ * long pauses, and an even, acceptable speaking speed. words = null when there is audio but no
+ * transcript, so speed and hesitations cannot be judged and only timing is used.
+ */
+function rateOralFluencyBand({ words, durationSec, pauseCount = 0, longestPauseMs = 0, fillers = 0, repetitions = 0 }) {
+  const reasons = [];
+  let band = 5;
+  const hesitations = fillers + repetitions;
+  if (hesitations > 0) {
+    band -= Math.min(2, hesitations * 0.5);
+    reasons.push(`${fillers} kata pengisi, ${repetitions} pengulangan`);
+  }
+  if (pauseCount > 0) {
+    band -= Math.min(2, pauseCount * 0.5);
+    reasons.push(`${pauseCount} jeda panjang`);
+  }
+  if (longestPauseMs >= 3000) {
+    band -= 1;
+    reasons.push('diam 3 detik (di ujian asli mic tertutup)');
+  }
+  let wpm = null;
+  if (typeof words === 'number' && durationSec > 0) {
+    wpm = Math.round((words / durationSec) * 60);
+    if (wpm < 60) {
+      band = Math.min(band, 1);
+      reasons.push(`sangat lambat (~${wpm} kata/menit)`);
+    } else if (wpm < 90) {
+      band -= 1.5;
+      reasons.push(`lambat (~${wpm} kata/menit)`);
+    } else if (wpm < 110) {
+      band -= 0.5;
+    } else if (wpm > 200) {
+      band -= 1;
+      reasons.push(`terlalu cepat (~${wpm} kata/menit)`);
+    } else if (wpm > 175) {
+      band -= 0.5;
+    }
+  }
+  const finalBand = clampScoreValue(Math.round(band), 0, 5);
+  return { band: finalBand, label: FLUENCY_BAND_LABELS[finalBand], wpm, reasons };
+}
+
+/*
+ * Pronunciation band without an AI key. A browser cannot judge individual sounds, so this only uses
+ * how confidently the browser's recognizer understood the speech, capped at 4 (Advanced): band 5
+ * needs real phoneme analysis. Returns null when the recognizer gave no confidence data.
+ */
+function ratePronunciationFromConfidence(avgConfidence) {
+  const conf = Number(avgConfidence);
+  if (avgConfidence === null || avgConfidence === undefined || !Number.isFinite(conf) || conf <= 0) return null;
+  const band = conf >= 0.92 ? 4 : conf >= 0.85 ? 3 : conf >= 0.7 ? 2 : conf >= 0.5 ? 1 : 0;
+  return { band, label: PRONUNCIATION_BAND_LABELS[band] };
+}
+
+// Maps AI pronunciation-assessment scores (0-100) to Pearson-style 0-5 bands
+function bandsFromAiAssessment(ai) {
+  if (!ai || typeof ai.accuracy !== 'number') return null;
+  const prosody = typeof ai.prosody === 'number' ? ai.prosody : null;
+  const fluency = typeof ai.fluency === 'number' ? ai.fluency : null;
+  const pronPct = prosody !== null ? ai.accuracy * 0.7 + prosody * 0.3 : ai.accuracy;
+  const fluencyParts = [fluency, prosody].filter((v) => v !== null);
+  const fluPct = fluencyParts.length ? fluencyParts.reduce((a, b) => a + b, 0) / fluencyParts.length : null;
+  const toBand = (pct) => clampScoreValue(Math.round((pct / 100) * 5), 0, 5);
+  return {
+    pronunciation: { band: toBand(pronPct), label: PRONUNCIATION_BAND_LABELS[toBand(pronPct)] },
+    fluency: fluPct === null ? null : { band: toBand(fluPct), label: FLUENCY_BAND_LABELS[toBand(fluPct)] }
+  };
+}
+
 function normalizeSelfCheckRatio(rawVal) {
   if (typeof rawVal !== 'number' || !Number.isFinite(rawVal)) return null;
   if (rawVal <= 5) return clampScoreValue(rawVal / 5, 0, 1);
@@ -10913,7 +11021,9 @@ function scoreSpeakingQuestion(question, payload) {
     activeSpeechMs = 0,
     avgConfidence = 0.78,
     selfCheckScore = null,
-    audioCaptured = true
+    audioCaptured = true,
+    aiPronunciation = null,
+    aiError = null
   } = payload || {};
 
   if (question.taskCode === 'PI') {
@@ -10975,19 +11085,26 @@ function scoreSpeakingQuestion(question, payload) {
   }
   const effectiveDuration = Math.max(1, Number(durationSec) || 1);
   const wpm = Math.round((spokenWords / effectiveDuration) * 60);
+  const markers = analyzeFluencyMarkers(transcript);
+  const aiBands = bandsFromAiAssessment(aiPronunciation);
 
-  // Fluency calculation from recording timing & pauses (strictly zero when neither speech nor time qualifies)
+  // Oral Fluency: Pearson-style 0-5 band from hesitations, repetitions, pauses and speed
+  // (strictly zero when neither speech nor time qualifies)
   let fluencyRatio = 0;
+  let fluencyInfo = null;
   if (effectiveDuration >= 3 && (spokenWords > 0 || activeSpeechMs > 800)) {
-    const activeRatio = activeSpeechMs > 0 ? clampScoreValue(activeSpeechMs / (effectiveDuration * 1000), 0.2, 1) : 0.7;
-    const pausePenalty = Math.min(0.45, pauseCount * 0.12 + (longestPauseMs > 2200 ? 0.2 : 0));
-    let wpmScore = 0.75;
-    if (wpm > 0) {
-      if (wpm >= 105 && wpm <= 165) wpmScore = 0.95;
-      else if (wpm >= 80 && wpm <= 185) wpmScore = 0.78;
-      else wpmScore = 0.52;
+    fluencyInfo = rateOralFluencyBand({
+      words: spokenWords > 0 ? markers.wordCount : null,
+      durationSec: effectiveDuration,
+      pauseCount,
+      longestPauseMs,
+      fillers: markers.fillers,
+      repetitions: markers.repetitions
+    });
+    if (aiBands && aiBands.fluency) {
+      fluencyInfo = { ...fluencyInfo, band: aiBands.fluency.band, label: aiBands.fluency.label, fromAi: true };
     }
-    fluencyRatio = clampScoreValue(wpmScore * 0.6 + activeRatio * 0.4 - pausePenalty, 0, 1);
+    fluencyRatio = fluencyInfo.band / 5;
   }
 
   const maxima = TRAIT_MAXIMA[question.taskCode] || { content: 6, pronunciation: 5, oralFluency: 5 };
@@ -11050,16 +11167,17 @@ function scoreSpeakingQuestion(question, payload) {
     };
   }
 
-  let pronunciationRatio = 0;
+  // Pronunciation: from the AI assessment when a key is set, otherwise a capped estimate from the
+  // browser recognizer's confidence. Content (word accuracy) is no longer mixed in.
+  let pronunciationRatio = null;
+  let pronunciationInfo = null;
   if (spokenWords > 0) {
-    const confNum = Number(avgConfidence);
-    if (Number.isFinite(confNum) && confNum <= 0) {
-      pronunciationRatio = 0;
+    if (aiBands) {
+      pronunciationInfo = { ...aiBands.pronunciation, fromAi: true };
     } else {
-      const safeConf = Number.isFinite(confNum) ? confNum : 0.75;
-      const safeContent = typeof contentRatio === 'number' ? contentRatio : 0.5;
-      pronunciationRatio = clampScoreValue(safeConf * 0.55 + safeContent * 0.45, 0, 1);
+      pronunciationInfo = ratePronunciationFromConfidence(avgConfidence);
     }
+    if (pronunciationInfo) pronunciationRatio = pronunciationInfo.band / 5;
   }
 
   // Silent / empty capture
@@ -11126,8 +11244,8 @@ function scoreSpeakingQuestion(question, payload) {
     );
     const gatedTraits = [
       makeTraitEntry('content', 'Content', contentRatio, maxima.content, { customDisplay: raContentDisplay }),
-      makeTraitEntry('pronunciation', 'Pronunciation', pronunciationRatio, maxima.pronunciation, { counted: false }),
-      makeTraitEntry('oralFluency', 'Oral Fluency', fluencyRatio, maxima.oralFluency, { counted: false })
+      makeTraitEntry('pronunciation', 'Pronunciation', 0, maxima.pronunciation, { note: 'Jadi 0 karena Content di bawah ambang' }),
+      makeTraitEntry('oralFluency', 'Oral Fluency', 0, maxima.oralFluency, { note: 'Jadi 0 karena Content di bawah ambang' })
     ];
     return {
       isScored: true,
@@ -11149,21 +11267,46 @@ function scoreSpeakingQuestion(question, payload) {
     warnings.push('Soal ini tidak memiliki keyPoints; Content tidak dinilai (estimasi kepercayaan rendah).');
   }
 
+  if (aiError) {
+    warnings.push(`Penilaian pengucapan AI gagal (${aiError}), jadi dipakai penilaian aturan bawaan.`);
+  }
+  const pronNotEvaluated = pronunciationRatio === null;
+  if (pronNotEvaluated) {
+    warnings.push(
+      'Pronunciation tidak dinilai: browser tidak memberi data keyakinan pengenal suara. Isi key AI pengucapan di Pengaturan untuk menilainya.'
+    );
+  } else if (!pronunciationInfo.fromAi) {
+    warnings.push(
+      'Pronunciation di sini perkiraan kasar dari seberapa yakin browser mengenali ucapanmu (maksimal 4/5). Untuk penilaian per bunyi, isi key AI pengucapan di Pengaturan.'
+    );
+  }
+  if (fluencyInfo && fluencyInfo.reasons && fluencyInfo.reasons.length && !fluencyInfo.fromAi) {
+    warnings.push(`Oral Fluency turun karena: ${fluencyInfo.reasons.join(', ')}.`);
+  }
+  const bandDisplay = (info, max) => (info ? `${info.band}/${max} (${info.label})${info.fromAi ? ' · AI' : ''}` : null);
+
   const traitScores = [
     makeTraitEntry('content', 'Content', contentRatio, maxima.content, {
       counted: !contentNotEvaluated,
       notEvaluated: contentNotEvaluated,
       customDisplay: raContentDisplay
     }),
-    makeTraitEntry('pronunciation', 'Pronunciation', pronunciationRatio, maxima.pronunciation),
-    makeTraitEntry('oralFluency', 'Oral Fluency', fluencyRatio, maxima.oralFluency)
+    makeTraitEntry('pronunciation', 'Pronunciation', pronunciationRatio, maxima.pronunciation, {
+      notEvaluated: pronNotEvaluated,
+      customDisplay: bandDisplay(pronunciationInfo, maxima.pronunciation),
+      note: pronNotEvaluated ? 'Tidak dinilai (tanpa data keyakinan atau key AI)' : null
+    }),
+    makeTraitEntry('oralFluency', 'Oral Fluency', fluencyRatio, maxima.oralFluency, {
+      customDisplay: bandDisplay(fluencyInfo, maxima.oralFluency)
+    })
   ];
 
   let overallRatio;
   if (question.taskCode === 'RA') {
     // RA Content maximum depends on prompt word count rather than a fixed integer max.
-    // Approximate RA item ratio cleanly as equal mean of prompt word-accuracy, Pronunciation (5), and Fluency (5).
-    overallRatio = clampScoreValue((contentRatio + pronunciationRatio + fluencyRatio) / 3, 0, 1);
+    // Approximate RA item ratio as the mean of word accuracy, Pronunciation and Fluency (those evaluated).
+    const parts = [contentRatio, pronunciationRatio, fluencyRatio].filter((v) => typeof v === 'number');
+    overallRatio = clampScoreValue(parts.reduce((a, b) => a + b, 0) / parts.length, 0, 1);
   } else {
     overallRatio = aggregateWeightedTraits(traitScores);
   }
@@ -11180,8 +11323,9 @@ function scoreSpeakingQuestion(question, payload) {
     diff,
     coverage,
     warnings,
+    pronunciationSource: pronunciationInfo?.fromAi ? 'ai' : pronNotEvaluated ? 'none' : 'browser-confidence',
     summaryId:
-      `Kecepatan bicara ~${wpm} kata/menit, jeda panjang: ${pauseCount}x.`
+      `Kecepatan bicara ~${wpm} kata/menit, jeda panjang: ${pauseCount}x, kata pengisi/pengulangan: ${markers.fillers + markers.repetitions}.`
   };
 }
 
@@ -12308,7 +12452,7 @@ class PteAudioEngine {
           const durationSec = Math.max(1, (Date.now() - startedAt) / 1000);
           const avgConfidence = confidences.length
             ? confidences.reduce((a, b) => a + b, 0) / confidences.length
-            : 0.78;
+            : null; // null = the recognizer gave no confidence data
           // Interim text stays preserved as floor via getCombinedTranscript
           const combinedTranscript = getCombinedTranscript();
           const spokenWordsCount = combinedTranscript ? combinedTranscript.split(/\s+/).filter(Boolean).length : 0;
@@ -12414,6 +12558,8 @@ function createInitialAppState() {
     examStrictMode: false,
     geminiApiKey: '',
     geminiModel: 'gemini-2.5-flash',
+    azureSpeechKey: '',
+    azureSpeechRegion: '',
     attempts: {},
     bookmarks: [],
     mockHistory: [],
@@ -12505,7 +12651,7 @@ function toggleQuestionBookmark(state, questionId) {
 
 function exportAppStateJson(state) {
   // Secrets stay on this device: the Gemini API key is never written into a backup file
-  const { geminiApiKey: _omitKey, ...safeState } = state || {};
+  const { geminiApiKey: _omitKey, azureSpeechKey: _omitAzureKey, ...safeState } = state || {};
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
@@ -12531,7 +12677,7 @@ function importAppStateJson(rawText) {
   }
 
   const base = createInitialAppState();
-  const { geminiApiKey: _ignoredKey, ...candidateWithoutKey } = candidate;
+  const { geminiApiKey: _ignoredKey, azureSpeechKey: _ignoredAzureKey, ...candidateWithoutKey } = candidate;
   return {
     ok: true,
     state: {
@@ -12716,6 +12862,189 @@ async function requestGeminiTranscription({ blob, model = 'gemini-2.5-flash', se
   }
 }
 
+// Module: lib/pronunciation-ai.js
+// Optional bring-your-own-key pronunciation scoring with Azure AI Speech Pronunciation Assessment.
+// The key stays in this browser (localStorage) and is sent only to Azure's Speech endpoint for the
+// region the user picks. Without a key, or on any error, the app falls back to its free rule-based
+// scoring. Docs: https://learn.microsoft.com/azure/ai-services/speech-service/how-to-pronunciation-assessment
+
+const AZURE_SPEECH_SDK_URL =
+  'https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js';
+
+const AI_ASSESSMENT_TIMEOUT_MS = 90000;
+
+let azureSdkPromise = null;
+
+function isAiPronunciationConfigured(appData) {
+  return Boolean(
+    appData &&
+      typeof appData.azureSpeechKey === 'string' &&
+      appData.azureSpeechKey.trim() &&
+      typeof appData.azureSpeechRegion === 'string' &&
+      /^[a-z0-9]+$/.test(appData.azureSpeechRegion.trim())
+  );
+}
+
+function loadAzureSpeechSdk() {
+  if (typeof window === 'undefined') return Promise.reject(new Error('browser saja'));
+  if (window.SpeechSDK) return Promise.resolve(window.SpeechSDK);
+  if (!azureSdkPromise) {
+    azureSdkPromise = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = AZURE_SPEECH_SDK_URL;
+      script.async = true;
+      script.onload = () => (window.SpeechSDK ? resolve(window.SpeechSDK) : reject(new Error('SDK tidak termuat')));
+      script.onerror = () => {
+        azureSdkPromise = null;
+        reject(new Error('SDK Azure gagal dimuat'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return azureSdkPromise;
+}
+
+// Azure's SDK reads WAV files; browsers record WebM/Opus, so convert to 16 kHz mono 16-bit PCM WAV
+async function convertBlobToWav16k(blob) {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AudioCtx || !OfflineCtx) throw new Error('browser tidak bisa mengonversi audio');
+  const arrayBuf = await blob.arrayBuffer();
+  const decodeCtx = new AudioCtx();
+  let decoded;
+  try {
+    decoded = await decodeCtx.decodeAudioData(arrayBuf);
+  } finally {
+    if (typeof decodeCtx.close === 'function') decodeCtx.close();
+  }
+  const targetRate = 16000;
+  const frames = Math.max(1, Math.ceil(decoded.duration * targetRate));
+  const offline = new OfflineCtx(1, frames, targetRate);
+  const src = offline.createBufferSource();
+  src.buffer = decoded;
+  src.connect(offline.destination);
+  src.start(0);
+  const rendered = await offline.startRendering();
+  const samples = rendered.getChannelData(0);
+
+  const buffer = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buffer);
+  const writeStr = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+  writeStr(0, 'RIFF');
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, targetRate, true);
+  view.setUint32(28, targetRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, samples.length * 2, true);
+  for (let i = 0; i < samples.length; i++) {
+    const v = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+  }
+  return new File([buffer], 'answer.wav', { type: 'audio/wav' });
+}
+
+// Weighted average of one score across recognized segments (weight = words in the segment)
+function aggregateAzureSegments(segments) {
+  const pick = (key) => {
+    let num = 0;
+    let den = 0;
+    for (const seg of segments) {
+      const pa = seg?.NBest?.[0]?.PronunciationAssessment;
+      const words = seg?.NBest?.[0]?.Words?.length || 1;
+      if (pa && typeof pa[key] === 'number') {
+        num += pa[key] * words;
+        den += words;
+      }
+    }
+    return den > 0 ? num / den : null;
+  };
+  const accuracy = pick('AccuracyScore');
+  if (accuracy === null) return null;
+  return {
+    accuracy,
+    fluency: pick('FluencyScore'),
+    prosody: pick('ProsodyScore'),
+    pronScore: pick('PronScore'),
+    provider: 'azure'
+  };
+}
+
+/*
+ * Runs Azure Pronunciation Assessment on a recorded answer. referenceText is the passage for Read
+ * Aloud / Repeat Sentence, and the browser transcript for open answers (Microsoft recommends
+ * recognized text as the reference for unscripted speech). Returns 0-100 scores or throws.
+ */
+async function assessPronunciationWithAzure({ key, region, audioBlob, referenceText = '' }) {
+  if (!audioBlob) throw new Error('tidak ada rekaman audio');
+  const sdk = await loadAzureSpeechSdk();
+  const wavFile = await convertBlobToWav16k(audioBlob);
+
+  const speechConfig = sdk.SpeechConfig.fromSubscription(key.trim(), region.trim());
+  speechConfig.speechRecognitionLanguage = 'en-US';
+  const audioConfig = sdk.AudioConfig.fromWavFileInput(wavFile);
+  const recognizer = new sdk.SpeechRecognizer(speechConfig, audioConfig);
+  const paConfig = new sdk.PronunciationAssessmentConfig(
+    String(referenceText || ''),
+    sdk.PronunciationAssessmentGradingSystem.HundredMark,
+    sdk.PronunciationAssessmentGranularity.Phoneme,
+    false
+  );
+  paConfig.enableProsodyAssessment = true;
+  paConfig.applyTo(recognizer);
+
+  const segments = [];
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (fn, val) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      recognizer.stopContinuousRecognitionAsync(
+        () => recognizer.close(),
+        () => recognizer.close()
+      );
+      fn(val);
+    };
+    const timer = setTimeout(() => finish(reject, new Error('waktu habis')), AI_ASSESSMENT_TIMEOUT_MS);
+
+    recognizer.recognized = (_s, e) => {
+      if (e.result && e.result.reason === sdk.ResultReason.RecognizedSpeech) {
+        const raw = e.result.properties.getProperty(sdk.PropertyId.SpeechServiceResponse_JsonResult);
+        try {
+          segments.push(JSON.parse(raw));
+        } catch {
+          // skip malformed segment
+        }
+      }
+    };
+    recognizer.canceled = (_s, e) => {
+      if (e.reason === sdk.CancellationReason.Error) {
+        const detail = /401|403|auth/i.test(String(e.errorDetails)) ? 'key atau region ditolak' : 'layanan Azure error';
+        finish(reject, new Error(detail));
+      } else {
+        const result = aggregateAzureSegments(segments);
+        result ? finish(resolve, result) : finish(reject, new Error('ucapan tidak terdeteksi'));
+      }
+    };
+    recognizer.sessionStopped = () => {
+      const result = aggregateAzureSegments(segments);
+      result ? finish(resolve, result) : finish(reject, new Error('ucapan tidak terdeteksi'));
+    };
+    recognizer.startContinuousRecognitionAsync(
+      () => {},
+      (err) => finish(reject, new Error(String(err || 'gagal mulai'))))
+  });
+}
+
 // Module: app.js
 // Main application controller for PTE Engine: Belajar PTE Academic (2025 Edition).
 const ALL_BANK_QUESTIONS = [
@@ -12823,6 +13152,9 @@ function clearAudioProgressTimer() {
     uiState.audioProgressTimerId = null;
   }
 }
+
+// Pearson: "The microphone will close after 3 seconds of silence and stop recording."
+const SILENCE_CLOSE_MS = 3000;
 
 function getActiveMicCaptureMode() {
   const m = uiState.appData?.micCaptureMode;
@@ -13675,10 +14007,37 @@ function renderExamCard(mountEl, question, { isMock = false, itemIndex = null, t
           activeSpeechMs: 0,
           audioCaptured: false
         };
+        // Optional AI pronunciation scoring with the user's own key; any failure falls back to the rules
+        let aiPronunciation = null;
+        let aiError = null;
+        const canUseAi =
+          isAiPronunciationConfigured(uiState.appData) &&
+          uiState.recordedPayload?.blob &&
+          textVal &&
+          !['PI', 'ASQ'].includes(question.taskCode);
+        if (canUseAi) {
+          const statusEl = mountEl.querySelector('#sp-rec-status');
+          if (statusEl) statusEl.textContent = 'Status: Menilai pengucapan dengan AI...';
+          if (submitBtn) submitBtn.textContent = 'Menilai...';
+          try {
+            const referenceText =
+              question.taskCode === 'RA' ? question.prompt : question.taskCode === 'RS' ? question.audioText : textVal;
+            aiPronunciation = await assessPronunciationWithAzure({
+              key: uiState.appData.azureSpeechKey,
+              region: uiState.appData.azureSpeechRegion,
+              audioBlob: uiState.recordedPayload.blob,
+              referenceText
+            });
+          } catch (err) {
+            aiError = err?.message || 'tidak diketahui';
+          }
+        }
         const result = scoreSpeakingQuestion(question, {
           ...basePayload,
           transcript: textVal,
-          selfCheckScore
+          selfCheckScore,
+          aiPronunciation,
+          aiError
         });
         handleScoredSubmission(mountEl, question, taskMeta, result.gseScore, result, { isMock });
       } else if (isWriting) {
@@ -13914,7 +14273,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
           }
           <button type="button" id="sp-btn-stop" class="btn btn-navy btn-sm" ${
             uiState.speakingStage !== 'recording' ? 'disabled' : ''
-          }>${isMock ? 'Stop' : 'Selesai rekam'}</button>
+          }>${isMock ? 'Berhenti' : 'Selesai rekam'}</button>
         </div>
       </div>
 
@@ -14090,6 +14449,9 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     clearActiveTimer();
     const support = getSpeechSupportInfo();
 
+    // Like the real test, the microphone closes after 3 seconds of silence (Pearson PTE Academic Test Tips)
+    const silenceWatch = { lastVoiceAt: Date.now(), levelsSeen: false };
+
     try {
       uiState.speakingStage = 'recording';
       uiState.speakingNotice = support.supported
@@ -14109,8 +14471,11 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         onLevel: (pct) => {
           const bar = mountEl.querySelector('#sp-meter-bar');
           if (bar) bar.style.width = `${pct}%`;
+          silenceWatch.levelsSeen = true;
+          if (pct >= 9) silenceWatch.lastVoiceAt = Date.now(); // same speech threshold as the audio engine (rms > 0.025)
         },
         onTranscript: (liveText) => {
+          if (liveText && liveText !== uiState.draftAnswer) silenceWatch.lastVoiceAt = Date.now();
           uiState.draftAnswer = liveText;
           const box = mountEl.querySelector('#sp-transcript-input');
           if (box) box.value = liveText;
@@ -14137,6 +14502,14 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         mountEl,
         () => stopRecFlow(),
         (left) => {
+          if (
+            silenceWatch.levelsSeen &&
+            Date.now() - silenceWatch.lastVoiceAt >= SILENCE_CLOSE_MS &&
+            uiState.speakingStage === 'recording'
+          ) {
+            stopRecFlow({ closedBySilence: true });
+            return;
+          }
           const prog = mountEl.querySelector('#sp-rec-progress');
           if (prog) {
             const pct = Math.min(100, Math.round(((taskMeta.responseSeconds - left) / Math.max(1, taskMeta.responseSeconds)) * 100));
@@ -14154,7 +14527,7 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
     }
   };
 
-  const stopRecFlow = async () => {
+  const stopRecFlow = async ({ closedBySilence = false } = {}) => {
     clearActiveTimer();
     if (!uiState.stopMicFn) return;
     const stopFn = uiState.stopMicFn;
@@ -14181,6 +14554,9 @@ function renderSpeakingTaskBody(bodyEl, mountEl, question, taskMeta, { strict, i
         uiState.speakingNotice =
           'Tidak ada ucapan yang tertranskrip. Cek izin mikrofon di Chrome/Edge desktop online, atau ketik transkrip manual.';
       }
+    }
+    if (closedBySilence) {
+      uiState.speakingNotice = `Mikrofon tertutup karena diam 3 detik, sama seperti di ujian asli. ${uiState.speakingNotice || ''}`.trim();
     }
     uiState.speakingStage = 'recorded';
     renderExamCard(mountEl, question, examRenderOpts);
@@ -16408,6 +16784,8 @@ function populateSettingsModal() {
   if (micModeEl) micModeEl.value = getActiveMicCaptureMode();
   document.getElementById('set-strict-mode').checked = Boolean(d.examStrictMode);
   document.getElementById('set-gemini-key').value = d.geminiApiKey || '';
+  document.getElementById('set-azure-key').value = d.azureSpeechKey || '';
+  document.getElementById('set-azure-region').value = d.azureSpeechRegion || '';
   document.getElementById('settings-save-feedback').textContent = '';
 
   const badge = document.getElementById('gemini-server-badge');
@@ -16577,6 +16955,8 @@ function initApp() {
     const micMode = document.getElementById('set-mic-mode')?.value || getActiveMicCaptureMode();
     const strict = document.getElementById('set-strict-mode').checked;
     const key = document.getElementById('set-gemini-key').value.trim();
+    const azureKey = document.getElementById('set-azure-key').value.trim();
+    const azureRegion = document.getElementById('set-azure-region').value.trim().toLowerCase().replace(/\s+/g, '');
 
     persistAppData({
       ...uiState.appData,
@@ -16587,7 +16967,9 @@ function initApp() {
       audioAccent: accent,
       micCaptureMode: micMode,
       examStrictMode: strict,
-      geminiApiKey: key
+      geminiApiKey: key,
+      azureSpeechKey: azureKey,
+      azureSpeechRegion: azureRegion
     });
 
     document.getElementById('settings-save-feedback').textContent = 'Pengaturan tersimpan.';
@@ -16608,7 +16990,12 @@ function initApp() {
         return;
       }
       // The API key never travels in a backup file; keep the one saved on this device
-      persistAppData({ ...parsed.state, geminiApiKey: uiState.appData.geminiApiKey || '' });
+      persistAppData({
+        ...parsed.state,
+        geminiApiKey: uiState.appData.geminiApiKey || '',
+        azureSpeechKey: uiState.appData.azureSpeechKey || '',
+        azureSpeechRegion: parsed.state.azureSpeechRegion || uiState.appData.azureSpeechRegion || ''
+      });
       applyTheme(parsed.state.theme);
       fb.textContent = 'Backup berhasil dipulihkan.';
       renderCurrentView();

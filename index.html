@@ -211,6 +211,14 @@
               <span id="gemini-server-badge" class="helper-text"></span>
             </div>
 
+            <div class="form-row">
+              <label for="set-azure-key" class="field-label">Key AI Pengucapan: Azure AI Speech (Opsional)</label>
+              <input id="set-azure-key" type="password" placeholder="Kosongkan untuk penilaian gratis bawaan" class="input-field" autocomplete="off" />
+              <label for="set-azure-region" class="field-label">Region Azure Speech</label>
+              <input id="set-azure-region" type="text" placeholder="contoh: southeastasia" class="input-field" autocomplete="off" spellcheck="false" />
+              <span class="helper-text">Dengan key ini, Pronunciation dan Oral Fluency dinilai per bunyi oleh Azure. Key hanya disimpan di browser ini, hanya dikirim ke Azure, dan tidak ikut Backup JSON. Biaya pemakaian mengikuti akun Azure kamu.</span>
+            </div>
+
             <div class="modal-controls-row">
               <button type="submit" class="btn btn-primary">Simpan Pengaturan</button>
               <span id="settings-save-feedback" class="status-text" aria-live="polite"></span>
