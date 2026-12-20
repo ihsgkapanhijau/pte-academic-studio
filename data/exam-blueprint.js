@@ -83,12 +83,12 @@ export const TRAIT_MAXIMA = {
 };
 
 export const SCORE_PRESETS = [
-  { score: 24, label: 'Minimal WHV (24)', visaTier: 'WHV Functional' },
-  { score: 30, label: 'Functional (30)', visaTier: 'Functional English' },
-  { score: 40, label: 'Target Utama (40)', visaTier: 'Target Pribadi' },
-  { score: 50, label: 'Competent (50)', visaTier: 'Competent English' },
-  { score: 65, label: 'Proficient (65)', visaTier: 'Proficient English' },
-  { score: 79, label: 'Superior (79)', visaTier: 'Superior English' }
+  { score: 24, label: 'Acuan WHV 462 (24)' },
+  { score: 30, label: 'Target latihan (30)' },
+  { score: 40, label: 'Target awal (40)' },
+  { score: 50, label: 'Target latihan (50)' },
+  { score: 65, label: 'Target lanjutan (65)' },
+  { score: 79, label: 'Target lanjutan (79)' }
 ];
 
 export const CEFR_BANDS = [
@@ -227,7 +227,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 35,
     responseSeconds: 40,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Prioritas utama target 40+: jaga kelancaran tanpa ragu-ragu. Jangan ulangi kata yang salah ucap.',
+    whvTipId: 'Jaga kelancaran dan beri jeda natural sesuai frasa. Jangan ulangi kata yang salah ucap.',
     summaryId:
       'Membaca teks akademik sepanjang maksimal 60 kata dengan lantang, jelas, dan ritme alami.',
     strategyBefore: [
@@ -268,7 +268,7 @@ export const PTE_TASK_TYPES = [
     prepSeconds: 0,
     responseSeconds: 15,
     hasBeepBeforeRecord: false,
-    whvTipId: 'Jumlah soalnya paling banyak (10-12). Untuk target 40+, cukup tangkap 60-80% kata lalu ucapkan dengan lancar.',
+    whvTipId: 'Ada 10–12 soal. Dengarkan dalam kelompok frasa dan ulangi urutannya tanpa menambah kata.',
     summaryId:
       'Mendengarkan satu kalimat pendek (3-9 detik) lalu mengulanginya persis seperti yang didengar.',
     strategyBefore: [

@@ -714,13 +714,13 @@ test('objective refinements: MCMA-L/HIW negative floor, RO dedup, WFD raw match,
   };
   assert.equal(scoreObjectiveQuestion(synthFibDnd, ['Analyze', 'center']).rawScore, 2);
 
-  // SCORE_PRESETS aligned cleanly with CEFR_BANDS (50 -> B2, 79 -> C1, visaTier separated)
+  // Practice targets map to CEFR reference bands without borrowing visa tier names
   assert.equal(getCefrForScore(50).code, 'B2');
   assert.equal(getCefrForScore(79).code, 'C1');
   for (const preset of SCORE_PRESETS) {
     const band = CEFR_BANDS.find((b) => preset.score >= b.min && preset.score <= b.max);
     assert.ok(band, `Preset ${preset.score} must map to a CEFR band`);
-    assert.ok(typeof preset.visaTier === 'string' && preset.visaTier.length > 0);
+    assert.doesNotMatch(preset.label, /Competent|Proficient|Superior|Functional/);
   }
 });
 
@@ -969,4 +969,33 @@ test('Pusat Materi has one full worked example per task type and a time plan per
   assert.ok(renderDescribeImageSvg(get('DI').chartSpec).includes('<svg'));
   assert.equal(SECTION_TIME_PLAN.parts.length, 3);
   for (const part of SECTION_TIME_PLAN.parts) assert.ok(part.rows.length >= 5);
+});
+
+test('dashboard evidence rejects one high score and accepts broad 4-skill coverage', () => {
+  const single = computeIntegratedScoreReport({ 'swt-01': { lastScore: 85 } }, ALL_QUESTIONS);
+  assert.equal(single.coveragePercent, 7);
+  assert.equal(single.enoughEvidence, false);
+  assert.equal(single.skillEvidence.reading.taskTypes, 1);
+  assert.equal(single.skillEvidence.writing.enoughEvidence, false);
+  assert.equal(single.skillEvidence.listening.taskTypes, 0);
+  const writingOnly = Object.fromEntries(WRITING_QUESTIONS.map((q) => [q.id, { lastScore: 85 }]));
+  assert.equal(computeIntegratedScoreReport(writingOnly, ALL_QUESTIONS).enoughEvidence, false);
+  const full = Object.fromEntries(ALL_QUESTIONS.map((q) => [q.id, { lastScore: 50 }]));
+  const balanced = computeIntegratedScoreReport(full, ALL_QUESTIONS);
+  assert.equal(balanced.enoughEvidence, true);
+  assert.equal(balanced.overall, 50);
+  for (const evidence of Object.values(balanced.skillEvidence)) {
+    assert.equal(evidence.coveragePercent, 100);
+    assert.equal(evidence.enoughEvidence, true);
+  }
+});
+
+test('SWT feedback and full Content marks cannot contradict each other', () => {
+  const question = WRITING_QUESTIONS[0];
+  const sample = 'People moving abroad often progress from early enthusiasm through frustration to growing confidence as they learn unfamiliar social rules and build routines, while exercise, contact with friends, and participation in local groups can make that adjustment easier.';
+  const result = scoreWritingQuestion(question, sample);
+  assert.deepEqual(result.swtIdeaSignals, [
+    { paragraph: 1, detected: true }, { paragraph: 2, detected: false }, { paragraph: 3, detected: true }
+  ]);
+  assert.equal(result.traitScores.find((trait) => trait.key === 'content').score, 3);
 });

@@ -361,8 +361,16 @@ function renderDashboardView(container) {
   ]
     .map((sk) => {
       const val = report.skills[sk.key];
+      const evidence = report.skillEvidence[sk.key];
+      if (val !== null && !evidence.enoughEvidence) {
+        return `<article class="skill-card">
+          <h3>${sk.label}</h3>
+          <p class="helper-text"><strong>Belum cukup data</strong></p>
+          <p class="muted-note">${evidence.taskTypes} tipe dinilai · ${evidence.coveragePercent}% cakupan skill</p>
+          <button type="button" class="text-btn" data-jump-task="${sk.firstTask}">Latih ${sk.firstTask}</button>
+        </article>`;
+      }
       const pct = val !== null ? Math.round(((val - 10) / 80) * 100) : 0;
-      const whvPct = Math.round(((Math.max(10, Math.min(90, data.whvMinScore)) - 10) / 80) * 100);
       const targetPct = Math.round(((Math.max(10, Math.min(90, data.targetScore)) - 10) / 80) * 100);
       if (val === null) {
         return `
@@ -378,12 +386,9 @@ function renderDashboardView(container) {
           </article>
         `;
       }
-      const statusTag =
-        val >= data.targetScore
-          ? `<span class="tag tag-ok">Mencapai target ${data.targetScore}</span>`
-          : val >= data.whvMinScore
-            ? `<span class="tag tag-teal">Di atas batas WHV ${data.whvMinScore}</span>`
-            : `<span class="tag tag-err">Di bawah batas ${data.whvMinScore}</span>`;
+      const statusTag = val >= data.targetScore
+        ? `<span class="tag tag-ok">Estimasi ≥ target latihan ${data.targetScore}</span>`
+        : `<span class="tag tag-navy">Estimasi &lt; target latihan ${data.targetScore}</span>`;
       return `
         <article class="skill-card">
           <div class="audio-controls-row">
@@ -393,7 +398,6 @@ function renderDashboardView(container) {
           <div class="skill-score-num">${val} / 90</div>
           <div class="bar-track" aria-hidden="true">
             <div class="bar-fill" style="width: ${pct}%"></div>
-            <span class="bar-marker-whv" style="left: ${whvPct}%" title="Min WHV ${data.whvMinScore}"></span>
             <span class="bar-marker-target" style="left: ${targetPct}%" title="Target ${data.targetScore}"></span>
           </div>
           <p class="muted-note">${sk.hint}</p>
@@ -403,13 +407,6 @@ function renderDashboardView(container) {
     .join('');
 
   const visiblePriorityTasks = uiState.priorityExpanded ? highImpactTasks : highImpactTasks.slice(0, 5);
-  const overallLabelText =
-    report.overall === null
-      ? 'Estimasi Skor Saat Ini'
-      : report.isPartialEstimate
-        ? `Estimasi Parsial (${report.coveragePercent}% cakupan)`
-        : `Estimasi Skor (${report.coveragePercent}% cakupan)`;
-
   container.innerHTML = `
     <section class="hero-band">
       <div class="hero-copy">
@@ -428,21 +425,20 @@ function renderDashboardView(container) {
       <aside class="target-box" aria-label="Ringkasan Target Skor dan Jadwal">
         <div class="target-metrics-row">
           <div class="metric-pair">
-            <span class="metric-label">${escapeHtml(overallLabelText)}</span>
-            <span class="metric-big">${report.overall !== null ? report.overall : '--'}</span>
-            ${
-              report.overall !== null
-                ? `<span class="muted-note">
-                    ${report.isPartialEstimate ? '<span class="tag tag-amber">Estimasi Parsial &lt; 70%</span> ' : ''}
-                    CEFR ${report.cefr.code} (${report.totalAttemptedScored ?? report.totalAttempted} soal dinilai)
-                  </span>`
-                : `<span class="muted-note">Estimasi muncul setelah kamu mengerjakan soal yang dinilai.</span>`
-            }
+            <span class="metric-label">Estimasi latihan keseluruhan</span>
+            ${report.enoughEvidence
+              ? `<span class="metric-big">${report.overall} / 90</span>`
+              : '<strong class="metric-pending">Belum cukup data</strong>'}
+            <span class="muted-note">${report.totalAttemptedScored} soal dinilai · ${report.coveragePercent}% cakupan</span>
+            <span class="muted-note">${report.enoughEvidence
+              ? 'Patokan latihan, bukan prediksi skor tes.'
+              : 'Estimasi tampil saat cakupan ≥70% dan tiap skill punya cukup variasi soal.'}</span>
           </div>
           <div class="metric-pair">
-            <span class="metric-label">Target / batas WHV</span>
-            <span class="metric-big">${data.targetScore} <small style="font-size:0.9rem;color:var(--text-muted)">/ min ${data.whvMinScore}</small></span>
-            <span class="muted-note">CEFR ${targetCefr.code} | ${daysLeft >= 0 ? `${daysLeft} hari menuju tes` : 'Jadwal tes terlewat'}</span>
+            <span class="metric-label">Target latihan</span>
+            <span class="metric-big">${data.targetScore}</span>
+            <span class="muted-note">CEFR acuan ${targetCefr.code} · ${daysLeft >= 0 ? `${daysLeft} hari menuju tes` : 'Jadwal tes terlewat'}</span>
+            <a class="muted-note" href="https://immi.homeaffairs.gov.au/supporting/Pages/functional-english.aspx" target="_blank" rel="noopener">Acuan WHV 462: 24 overall pada tes resmi</a>
           </div>
         </div>
         <div class="form-row">
@@ -469,7 +465,7 @@ function renderDashboardView(container) {
       <div class="card">
         <h2>Prioritas Bobot Tinggi &amp; Tipe Baru 2025</h2>
         <p class="helper-text">
-          Fokuskan latihan pada tipe dengan kontribusi bobot tertinggi berikut agar estimasi aman di atas batas WHV ${data.whvMinScore}.
+          Mulai dari tipe dengan bobot indikatif tinggi, lalu latihan lintas skill untuk memperluas cakupan.
         </p>
         <div class="priority-list">
           ${visiblePriorityTasks
@@ -2323,7 +2319,6 @@ function wireAudioPlayerButton(bodyEl, question, taskMeta, { strict, onAudioEnd 
 
 /* ---------------- RESULT PANEL & OPTIONAL GEMINI REVIEW ---------------- */
 function renderResultPanelHtml(question, taskMeta, res) {
-  const target = Number(uiState.appData.targetScore) || 40;
   const gse = typeof res.gseScore === 'number' ? res.gseScore : null;
   const progressReport = computeIntegratedScoreReport(uiState.appData.attempts, ALL_BANK_QUESTIONS, PTE_TASK_TYPES);
   const statusBadge =
@@ -2334,24 +2329,13 @@ function renderResultPanelHtml(question, taskMeta, res) {
         : // One item is not an overall score, so no per-question "pass"/WHV label
           '<span class="tag tag-navy">Estimasi per soal</span>';
 
-  const gseScaleHtml =
-    gse !== null
-      ? (() => {
-          const fillPct = Math.max(0, Math.min(100, Math.round(((gse - 10) / 80) * 100)));
-          const targetPinPct = Math.max(0, Math.min(100, Math.round(((target - 10) / 80) * 100)));
-          return `<div class="gse-scale-wrap" aria-label="Posisi skor pada skala 10 sampai 90">
-            <div class="gse-scale-bar">
-              <div class="gse-scale-fill" style="width:${fillPct}%"></div>
-              <span class="gse-scale-pin" style="left:${targetPinPct}%" title="Target ${target}"></span>
-            </div>
-            <div class="gse-scale-ticks">
-              <span>10</span>
-              <span>Target: ${target}</span>
-              <span>90 GSE</span>
-            </div>
-          </div>`;
-        })()
-      : '';
+  const ideaSignalsHtml = Array.isArray(res.swtIdeaSignals) && res.swtIdeaSignals.length
+    ? `<section class="card swt-idea-check">
+        <h3>Cek ide per paragraf</h3>
+        <p class="muted-note">Pencocokan kata dan sinonim, bukan penilaian makna. Parafrase yang tepat bisa tidak terdeteksi.</p>
+        <ul class="swt-idea-list">${res.swtIdeaSignals.map((idea) =>
+          `<li>Paragraf ${idea.paragraph}: <strong>${idea.detected ? 'Sinyal ide terdeteksi' : 'Cek lagi dengan pembahasan'}</strong></li>`).join('')}</ul>
+      </section>` : '';
 
   let traitsHtml = '';
   if (Array.isArray(res.traitScores) && res.traitScores.length > 0) {
@@ -2496,8 +2480,9 @@ function renderResultPanelHtml(question, taskMeta, res) {
         }
       </div>
 
-      ${gseScaleHtml}
+      ${canGemini ? '<p class="helper-text">Feedback otomatis latihan. Skor per soal dan trait adalah perkiraan, bukan nilai resmi Pearson.</p>' : ''}
       ${traitsHtml}
+      ${ideaSignalsHtml}
       ${
         res.lowConfidence
           ? `<div class="partial-estimate-banner"><strong>Kepercayaan Rendah:</strong> Soal ini belum memiliki key points sehingga trait Content tidak dinilai.</div>`
@@ -2867,6 +2852,8 @@ function advanceMockQuestion(question, gseScore, resultObj) {
       coverage: report.coverage,
       coveragePercent: report.coveragePercent,
       isPartialEstimate: report.isPartialEstimate,
+      enoughEvidence: report.enoughEvidence,
+      skillEvidence: report.skillEvidence,
       skills: report.skills,
       skillsProfile: report.skillsProfile,
       itemsCount: sess.results.length,
@@ -2915,7 +2902,7 @@ function renderSimulationView(container) {
     <div>
       <h1>Simulasi Tes &amp; PTE Academic Score Report</h1>
       <p class="helper-text">
-        Uji kesiapan dalam format terurut ala ruang tes komputer, lengkap dengan penilaian terintegrasi skala 10-90 GSE, 8 Skills Profile, serta rincian jawaban per soal.
+        Latihan dengan urutan ala ruang tes komputer. Lihat pembahasan per soal dan estimasi latihan jika cakupan memadai.
       </p>
     </div>
 
@@ -2933,6 +2920,15 @@ function renderSimulationView(container) {
           </div>`
         : ''
     }
+
+    <section class="card mock-mic-preflight" aria-labelledby="mock-mic-preflight-title">
+      <div>
+        <h2 id="mock-mic-preflight-title">Sebelum mulai Speaking</h2>
+        <p class="helper-text">Tes mic dan transkrip sebelum timer jalan. Di HP, buka link di Chrome langsung bila browser dalam aplikasi tidak mendukung mic atau transkrip.</p>
+        ${getSpeechSupportInfo().supported ? '' : '<p class="muted-note">Pengenalan suara tidak terdeteksi di browser ini. Kamu tetap bisa mulai Reading atau Listening.</p>'}
+      </div>
+      <button type="button" class="btn btn-outline" id="mock-mic-check">Cek mic &amp; transkrip</button>
+    </section>
 
     <div class="mock-grid">
       <article class="card mock-card-recommended" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between;">
@@ -3007,7 +3003,7 @@ function renderSimulationView(container) {
                   });
                   return `<button type="button" class="preset-btn ${isSel ? 'is-selected' : ''}" data-select-mock-report="${escapeHtml(
                     h.id
-                  )}">#${i + 1} ${escapeHtml(mockModeLabel(h.mode))} (${h.overall ?? '--'}) | ${escapeHtml(dt)}</button>`;
+                  )}">#${i + 1} ${escapeHtml(mockModeLabel(h.mode))} (${h.enoughEvidence === true ? h.overall ?? '—' : 'Belum cukup data'}) | ${escapeHtml(dt)}</button>`;
                 })
                 .join('')}
             </div>
@@ -3021,12 +3017,13 @@ function renderSimulationView(container) {
         : `<div class="card">
             <h2>Belum Ada Laporan Skor Simulasi</h2>
             <p class="helper-text" style="margin-top:6px;">
-              Jalankan salah satu simulasi di atas hingga soal terakhir untuk melihat PTE Academic Score Report 10-90 GSE, 8 Skills Profile, dan rincian jawaban per soal.
+              Jalankan salah satu simulasi di atas hingga soal terakhir untuk memelihat rincian jawaban per soal dan estimasi skor jika cakupan memadai.
             </p>
           </div>`
     }
   `;
 
+  container.querySelector('#mock-mic-check')?.addEventListener('click', (ev) => openMicCheckModal(ev.currentTarget));
   container.querySelectorAll('[data-start-mock]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (
@@ -3068,27 +3065,16 @@ function renderSimulationView(container) {
 
 function renderScoreReportCardHtml(report) {
   const target = Number(uiState.appData.targetScore) || 40;
-  const whvMin = Number(uiState.appData.whvMinScore) || 24;
-  const overall = report.overall || 10;
-  const cefr = report.cefr || getCefrForScore(overall);
   const coveragePercent =
     typeof report.coveragePercent === 'number'
       ? report.coveragePercent
       : typeof report.coverage === 'number'
         ? Math.round(report.coverage * 1000) / 10
         : null;
-  const isPartial =
-    typeof report.isPartialEstimate === 'boolean'
-      ? report.isPartialEstimate
-      : coveragePercent === null
-        ? report.mode !== 'mini'
-        : coveragePercent < 70;
-  const verdict =
-    overall >= target
-      ? `Estimasi sudah melampaui target pribadimu (${target}) dan batas WHV (${whvMin}).`
-      : overall >= whvMin
-        ? `Sudah melewati batas minimal WHV (${whvMin}), tinggal sedikit lagi menuju target pribadi (${target}).`
-        : `Masih di bawah batas minimal WHV (${whvMin}). Fokuskan latihan di Read Aloud, Repeat Sentence, Describe Image, dan Write from Dictation.`;
+  const showOverall = report.enoughEvidence === true && Number.isFinite(report.overall);
+  const verdict = showOverall
+    ? `Estimasi latihan ${report.overall >= target ? 'mencapai' : 'masih di bawah'} target ${target}. Ini bukan skor resmi atau bukti syarat visa.`
+    : 'Belum cukup data lintas skill untuk menilai target latihan. Lihat pembahasan per soal di bawah.';
 
   const commSkills = [
     { key: 'listening', label: 'Listening' },
@@ -3106,31 +3092,19 @@ function renderScoreReportCardHtml(report) {
             coveragePercent !== null ? `${coveragePercent}%` : 'Legacy'
           } | Selesai: ${new Date(report.finishedAt).toLocaleString('id-ID')}</p>
         </div>
-        <span class="tag ${isPartial ? 'tag-amber' : 'tag-navy'}">${
-          isPartial ? `Estimasi Parsial | CEFR ${escapeHtml(cefr.code)}` : `CEFR ${escapeHtml(cefr.code)} - ${escapeHtml(cefr.label)}`
-        }</span>
+        <span class="tag ${showOverall ? 'tag-navy' : 'tag-amber'}">${showOverall ? 'Estimasi latihan' : 'Cakupan terbatas'}</span>
       </div>
-
-      ${
-        isPartial
-          ? `<div class="partial-estimate-banner">
-              <strong>Estimasi Parsial (${coveragePercent !== null ? `${coveragePercent}%` : '< 70%'} cakupan bobot tes):</strong>
-              Sesi ini hanya mencakup sebagian task type (di bawah 70%), sehingga angka overall di bawah ini adalah <strong>estimasi parsial berbobot</strong>, bukan padanan skor mock penuh lintas 4 skill.
-            </div>`
-          : ''
-      }
 
       <div class="report-header-grid">
         <div class="overall-score-box">
-          <span style="font-size:0.84rem;opacity:0.9;">${isPartial ? 'Estimasi Parsial' : 'Estimated Overall'}</span>
-          <span class="overall-big">${overall}</span>
-          <span style="font-size:0.88rem;">CEFR ${escapeHtml(cefr.code)} (${escapeHtml(cefr.label)})</span>
+          <span style="font-size:0.84rem;opacity:0.9;">Estimasi latihan keseluruhan</span>
+          ${showOverall
+            ? `<span class="overall-big">${report.overall}</span><span>Skala 10–90</span>`
+            : '<strong class="metric-pending">Belum cukup data</strong>'}
         </div>
 
         <div style="display:flex;flex-direction:column;gap:12px;">
-          <p class="helper-text"><strong>Evaluasi Target WHV (${whvMin}) &amp; Target Pribadi (${target}):</strong> ${escapeHtml(
-            verdict
-          )}</p>
+          <p class="helper-text">${escapeHtml(verdict)}</p>
           <div class="skills-strip">
             ${commSkills
               .map(
@@ -3138,7 +3112,7 @@ function renderScoreReportCardHtml(report) {
                 <div class="trait-box">
                   <div class="muted-note">${sk.label}</div>
                   <div style="font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums;">
-                    ${report.skills[sk.key] !== null ? report.skills[sk.key] : '--'}
+                    ${report.skillEvidence?.[sk.key]?.enoughEvidence && Number.isFinite(report.skills?.[sk.key]) ? report.skills[sk.key] : '—'}
                   </div>
                 </div>
               `
@@ -3149,7 +3123,7 @@ function renderScoreReportCardHtml(report) {
       </div>
 
       <div>
-        <h3>Skills Profile (8 Area Resmi PTE)</h3>
+        <h3>Profil latihan (berdasarkan soal dalam sesi ini)</h3>
         <div class="profile-bars" style="margin-top:10px;">
           ${(report.skillsProfile || SKILLS_PROFILE_AREAS)
             .map((area) => {
@@ -3184,7 +3158,6 @@ function renderScoreReportCardHtml(report) {
                     const q = QUESTION_MAP.get(item.questionId);
                     const meta = TASK_META_MAP.get(item.taskCode);
                     const sc = Number(item.gseScore) || 10;
-                    const tagCls = sc >= target ? 'tag-ok' : sc >= whvMin ? 'tag-teal' : 'tag-err';
                     const titleText = item.title || q?.title || item.questionId;
                     const explainText =
                       item.explanationId ||
@@ -3194,13 +3167,13 @@ function renderScoreReportCardHtml(report) {
                           ? q.blanks.map((b, i) => `#${i + 1} (${b.answer}): ${b.explanationId}`).join(' | ')
                           : q?.explanationId || '');
                     return `
-                      <details class="mock-review-item" ${sc < target || idx === 0 ? 'open' : ''}>
+                      <details class="mock-review-item" ${idx === 0 ? 'open' : ''}>
                         <summary class="mock-review-summary">
                           <span style="display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;">
                             <span class="tag tag-navy">#${idx + 1} ${escapeHtml(meta ? meta.code : item.taskCode)}</span>
                             <span>${escapeHtml(titleText)}</span>
                           </span>
-                          <span class="tag ${tagCls}">${sc} / 90 GSE</span>
+                          <span class="tag tag-navy">${sc} / 90 · per soal</span>
                         </summary>
                         <div class="mock-review-body">
                           ${item.summaryId ? `<p class="helper-text"><strong>Ringkasan Skor:</strong> ${escapeHtml(item.summaryId)}</p>` : ''}
@@ -3896,6 +3869,22 @@ function triggerJsonBackupDownload() {
   URL.revokeObjectURL(url);
 }
 
+function openMicCheckModal(triggerEl) {
+  const micModeSelect = document.getElementById('mic-test-mode');
+  if (micModeSelect) {
+    micModeSelect.value = getActiveMicCaptureMode();
+    micModeSelect.disabled = false;
+  }
+  const statusEl = document.getElementById('mic-test-status');
+  const spInfo = getSpeechSupportInfo();
+  if (statusEl) {
+    statusEl.textContent = spInfo.supported
+      ? 'Siap menguji mikrofon dan pengenalan suara (SpeechRecognition tersedia).'
+      : `Peringatan: ${spInfo.reasonId} Level mikrofon tetap bisa diuji, sedangkan transkrip di browser ini perlu diketik manual.`;
+  }
+  openModalDialog('mic-modal', triggerEl);
+}
+
 function initApp() {
   applyTheme(uiState.appData.theme);
   const footerDisclaimer = document.getElementById('footer-disclaimer');
@@ -3918,22 +3907,6 @@ function initApp() {
     const open = navEl.classList.toggle('is-open');
     mobileBtn.setAttribute('aria-expanded', String(open));
   });
-
-  const openMicCheckModal = (triggerEl) => {
-    const micModeSelect = document.getElementById('mic-test-mode');
-    if (micModeSelect) {
-      micModeSelect.value = getActiveMicCaptureMode();
-      micModeSelect.disabled = false;
-    }
-    const statusEl = document.getElementById('mic-test-status');
-    const spInfo = getSpeechSupportInfo();
-    if (statusEl) {
-      statusEl.textContent = spInfo.supported
-        ? 'Siap menguji mikrofon dan pengenalan suara (SpeechRecognition tersedia).'
-        : `Peringatan: ${spInfo.reasonId} Level mikrofon tetap bisa diuji, sedangkan transkrip di browser ini perlu diketik manual.`;
-    }
-    openModalDialog('mic-modal', triggerEl);
-  };
 
   const toggleAppTheme = () => {
     const nextTheme = uiState.appData.theme === 'dark' ? 'light' : 'dark';

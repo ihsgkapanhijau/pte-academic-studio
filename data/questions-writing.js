@@ -14,7 +14,7 @@ export const WRITING_QUESTIONS = [
     explanationId:
       'Gabungkan 3 ide utama dari 3 paragraf menjadi 1 kalimat: fase awal bersemangat lalu muncul kendala budaya, pemahaman aturan lokal yang meredakan cemas, serta 3 kebiasaan untuk mempercepat adaptasi.',
     modelAnswer:
-      'Although relocating abroad often shifts from initial excitement to frustration over unfamiliar customs and language barriers, newcomers overcome this adjustment cycle faster when they learn local communication norms, establish daily routines, and join supportive community clubs.'
+      'Although relocating abroad often shifts from initial excitement to frustration over unfamiliar customs and language barriers, newcomers adapt by learning local expectations and building routines, while regular exercise, staying in touch with friends, and joining local clubs can help them settle sooner.'
   },
   {
     id: 'swt-02',
