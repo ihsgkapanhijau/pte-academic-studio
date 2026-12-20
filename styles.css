@@ -2344,3 +2344,14 @@ body.is-exam-fullscreen .app-main {
     grid-column: span 3;
   }
 }
+
+/* Practice confidence and mobile mock readiness. */
+.metric-pending { display: block; font-size: 1.15rem; margin-block: 0.2rem; }
+.mock-mic-preflight { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.mock-mic-preflight > div { flex: 1 1 20rem; min-width: 0; }
+.mock-mic-preflight h2, .swt-idea-check h3 { margin-block: 0 0.3rem; }
+.mock-mic-preflight .btn { min-height: 44px; }
+.swt-idea-list { margin-block: 0.5rem 0; padding-inline-start: 1.3rem; }
+@media (max-width: 540px) {
+  .mock-mic-preflight .btn { width: 100%; }
+}

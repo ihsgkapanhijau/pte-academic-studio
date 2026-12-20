@@ -11,12 +11,12 @@
 
 ## Features
 
-- **All 23 PTE Academic 2025 task types covered (22 scored tasks + unscored Personal Introduction, 258 original practice items)**:
+- **All 23 PTE Academic 2025 task types covered (22 scored tasks + unscored Personal Introduction, 315 original practice items)**:
   - **Speaking**: Personal Introduction (unscored, excluded from overall/skill estimates), Read Aloud (`RA`), Repeat Sentence (`RS`), Describe Image (`DI` with SVG chart generation), Re-tell Lecture (`RL`), Answer Short Question (`ASQ`), Summarize Group Discussion (`SGD`), and Respond to a Situation (`RTS`).
   - **Writing**: Summarize Written Text (`SWT`) and Write Essay (`WE`), including length bands, single-sentence guardrails, and all 7 official WE traits (including offline heuristic proxies for General Linguistic Range and Spelling).
   - **Reading**: Fill in the Blanks Dropdown (`FIB-DD`), Multiple Choice Multiple Answers (`MCMA-R`), Re-order Paragraphs (`RO` with deduplicated adjacent-pair scoring), Fill in the Blanks Drag and Drop (`FIB-DND`), and Multiple Choice Single Answer (`MCSA-R`).
   - **Listening**: Summarize Spoken Text (`SST`), Multiple Choice Multiple Answers (`MCMA-L`), Fill in the Blanks (`FIB-L` with UK/US spelling equivalence), Highlight Correct Summary (`HCS`), Multiple Choice Single Answer (`MCSA-L`), Select Missing Word (`SMW`), Highlight Incorrect Words (`HIW`), and Write From Dictation (`WFD`).
-- **Full & Mini Mock Exam Simulator + Answer Key Review**: Timed module simulation, saved mock results with task-weight coverage percentage (`Estimasi Parsial` badge when coverage `< 70%`), and question-by-question answer key & explanation review after submission.
+- **Full & Mini Mock Exam Simulator + Answer Key Review**: Timed module simulation, saved mock results with coverage-based feedback, and question-by-question answer key & explanation review after submission.
 - **Indicative Task-Weighted Practice Scoring Engine**: Aggregates item ratios per task type using indicative Pearson task weightings (`TASK_WEIGHTS`) and Score Guide trait maxima (`TRAIT_MAXIMA`) with content-coverage gates and negative marking (`MCMA`, `HIW`), with no backend required.
 - **Browser Audio & Speech Tools**: Built-in Web Speech API playback, Web Audio recording/level monitoring, and microphone self-check. **Important browser requirement**: automatic speech-to-text transcription requires **desktop Chrome or Edge with an internet connection** over a secure origin (`localhost` or `https://`); Firefox, Safari, and offline `file://` standalone HTML do not support live SpeechRecognition and fall back to audio playback + manual transcript input or the `0-5` Self-Check scale (plus optional Gemini audio transcription when running `node server.js` locally with `GEMINI_API_KEY`).
 - **100% Static & Portable**: Runs directly on GitHub Pages, via the zero-dependency Node static server, or as a single self-contained offline HTML file built with `build-standalone.js`.
@@ -34,10 +34,10 @@ pte-academic-studio/
 ├── build-standalone.js         # Single-file offline HTML bundler (outputs to dist/)
 ├── data/
 │   ├── exam-blueprint.js       # 23 task definitions and GSE scoring rules
-│   ├── questions-speaking.js   # 94 speaking practice items
-│   ├── questions-writing.js    # 24 writing practice items
-│   ├── questions-reading.js    # 52 reading practice items
-│   ├── questions-listening.js  # 88 listening practice items
+│   ├── questions-speaking.js   # 121 speaking practice items
+│   ├── questions-writing.js    # 28 writing practice items
+│   ├── questions-reading.js    # 58 reading practice items
+│   ├── questions-listening.js  # 108 listening practice items
 │   └── study-materials.js      # Templates, collocations, glossary, 30-day plan
 ├── lib/
 │   ├── scoring.js              # Objective, writing, speaking, and GSE engine
@@ -66,6 +66,12 @@ node --test tests/core.test.js
 # Build a single-file offline HTML bundle into dist/pte-academic-studio.html
 node build-standalone.js
 ```
+
+### Reading estimates
+- Overall practice estimates require at least 70% of the indicative test weighting, with at least 70% weighting and two distinct scored task types in every skill. These are app display guardrails, not Pearson readiness criteria.
+- A partial mock still shows item-level feedback. Pre-existing mock reports without skill evidence keep their item reviews, but don't display an overall readiness estimate.
+- The target menu sets practice goals; the independent WHV reference applies to an official test, not this app.
+- SWT displays paragraph-level signals from a word/synonym heuristic. A missing signal is not proof that the idea is missing.
 
 ### Optional Local AI Scoring (Gemini)
 
