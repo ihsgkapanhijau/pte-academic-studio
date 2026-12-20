@@ -15,7 +15,13 @@ import { SPEAKING_QUESTIONS } from '../data/questions-speaking.js';
 import { WRITING_QUESTIONS } from '../data/questions-writing.js';
 import { READING_QUESTIONS } from '../data/questions-reading.js';
 import { LISTENING_QUESTIONS } from '../data/questions-listening.js';
-import { ACADEMIC_COLLOCATIONS, PTE_GLOSSARY, WHV_30DAY_PLAN } from '../data/study-materials.js';
+import {
+  ACADEMIC_COLLOCATIONS,
+  MODEL_WALKTHROUGHS,
+  PTE_GLOSSARY,
+  SECTION_TIME_PLAN,
+  WHV_30DAY_PLAN
+} from '../data/study-materials.js';
 import {
   areSpellingEquivalent,
   computeIntegratedScoreReport,
@@ -940,4 +946,27 @@ test('backup JSON never carries the Azure Speech key either', () => {
   const exported = exportAppStateJson(state);
   assert.equal(exported.includes('azure-secret-999'), false);
   assert.equal(importAppStateJson(JSON.stringify({ data: state })).state.azureSpeechKey, '');
+});
+
+test('Pusat Materi has one full worked example per task type and a time plan per part', () => {
+  const codes = MODEL_WALKTHROUGHS.map((w) => w.code);
+  assert.equal(new Set(codes).size, codes.length);
+  assert.deepEqual([...codes].sort(), PTE_TASK_TYPES.map((t) => t.code).sort());
+  for (const w of MODEL_WALKTHROUGHS) {
+    assert.ok(w.prompt && w.answer && w.timingId, `${w.code} incomplete`);
+    assert.ok(Array.isArray(w.whyId) && w.whyId.length >= 2, `${w.code} needs reasons`);
+  }
+  const words = (t) => t.trim().split(/\s+/).length;
+  const get = (c) => MODEL_WALKTHROUGHS.find((w) => w.code === c);
+  const swt = get('SWT').answer;
+  assert.equal((swt.match(/[.!?]/g) || []).length, 1, 'SWT model answer must be one sentence');
+  assert.ok(words(swt) >= 5 && words(swt) <= 75);
+  assert.ok(words(get('WE').answer) >= 200 && words(get('WE').answer) <= 300);
+  assert.ok(words(get('SST').answer) >= 50 && words(get('SST').answer) <= 70);
+  assert.ok(words(get('RA').prompt) <= 60);
+  const hiw = get('HIW').prompt.split('\n\n').map((p) => p.replace(/^[^:]+:\s*/, ''));
+  assert.equal(words(hiw[0]), words(hiw[1]), 'HIW spoken and shown text must have the same word count');
+  assert.ok(renderDescribeImageSvg(get('DI').chartSpec).includes('<svg'));
+  assert.equal(SECTION_TIME_PLAN.parts.length, 3);
+  for (const part of SECTION_TIME_PLAN.parts) assert.ok(part.rows.length >= 5);
 });

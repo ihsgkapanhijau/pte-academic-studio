@@ -2045,6 +2045,65 @@ body.is-exam-fullscreen .app-main {
   }
 }
 
+/* Pusat Materi: worked examples and time plan */
+.walkthrough-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+}
+
+.walkthrough-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.walkthrough-answer > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--teal-text);
+  padding: 6px 0;
+}
+
+.walkthrough-answer[open] > summary {
+  margin-bottom: 8px;
+}
+
+.walkthrough-answer h4 {
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+}
+
+.time-plan-table {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-color);
+}
+
+.time-plan-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 240px) 1fr;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.92rem;
+}
+
+.time-plan-task {
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .time-plan-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .hero-band,

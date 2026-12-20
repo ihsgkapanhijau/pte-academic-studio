@@ -14,8 +14,10 @@ import { LISTENING_QUESTIONS } from './data/questions-listening.js';
 import {
   ACADEMIC_COLLOCATIONS,
   EFFECTIVE_SKILLS_CHECKLISTS,
+  MODEL_WALKTHROUGHS,
   PTE_GLOSSARY,
   SAFE_FRAMEWORKS_2025,
+  SECTION_TIME_PLAN,
   TEST_DAY_GUIDE,
   WHV_30DAY_PLAN
 } from './data/study-materials.js';
@@ -3268,10 +3270,86 @@ function renderGlossaryListHtml(list) {
   </div>`;
 }
 
+const MODEL_WALKTHROUGH_MAP = new Map(MODEL_WALKTHROUGHS.map((w) => [w.code, w]));
+
+function multilineHtml(text) {
+  return escapeHtml(text).replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+}
+
+function renderModelWalkthroughHtml(w) {
+  if (!w) return '';
+  return `
+    <section class="walkthrough-box" aria-label="Contoh soal dan jawaban lengkap">
+      <div class="audio-controls-row">
+        <h3>Contoh Soal &amp; Jawaban Lengkap</h3>
+        <span class="tag tag-navy">${escapeHtml(w.topic)}</span>
+      </div>
+      <p class="field-label" style="margin:0;">${escapeHtml(w.promptLabel)}</p>
+      <div class="academic-passage">${multilineHtml(w.prompt)}</div>
+      ${w.chartSpec ? `<div class="di-chart-wrap">${renderDescribeImageSvg(w.chartSpec)}</div>` : ''}
+      ${w.notesId ? `<p class="helper-text">${escapeHtml(w.notesId)}</p>` : ''}
+      <details class="walkthrough-answer">
+        <summary>Lihat ${escapeHtml(w.answerLabel.charAt(0).toLowerCase() + w.answerLabel.slice(1))}</summary>
+        <div class="academic-passage">${multilineHtml(w.answer)}</div>
+        <h4>Kenapa jawaban ini aman</h4>
+        <ul style="margin:6px 0 0 18px;">
+          ${w.whyId.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}
+        </ul>
+      </details>
+      <p class="helper-text"><strong>Pembagian waktu:</strong> ${escapeHtml(w.timingId)}</p>
+      <p class="muted-note">Soal dan jawaban ini ditulis khusus untuk app ini, bukan soal asli Pearson. Coba jawab sendiri dulu sebelum membuka contohnya.</p>
+    </section>
+  `;
+}
+
+function renderSectionTimePlanHtml() {
+  const plan = SECTION_TIME_PLAN;
+  return `
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="card">
+        <h2>Manajemen Waktu per Bagian</h2>
+        <ul style="margin:8px 0 0 18px;">
+          ${plan.overviewId.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}
+        </ul>
+        <p class="muted-note" style="margin-top:8px;">${escapeHtml(plan.sourceNoteId)}</p>
+      </div>
+      ${plan.parts
+        .map(
+          (part) => `
+        <article class="card" style="display:flex;flex-direction:column;gap:10px;">
+          <div class="audio-controls-row">
+            <h3>${escapeHtml(part.name)}</h3>
+            <span class="tag tag-navy">${escapeHtml(part.officialId)}</span>
+          </div>
+          <p class="helper-text">${escapeHtml(part.timerId)}</p>
+          <div class="time-plan-table" role="table" aria-label="Pembagian waktu ${escapeHtml(part.name)}">
+            ${part.rows
+              .map(
+                (row) => `
+              <div class="time-plan-row" role="row">
+                <span class="time-plan-task" role="cell">${escapeHtml(row.task)}</span>
+                <span role="cell">${escapeHtml(row.timeId)}</span>
+              </div>
+            `
+              )
+              .join('')}
+          </div>
+          <ul style="margin:0 0 0 18px;">
+            ${part.tipsId.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}
+          </ul>
+        </article>
+      `
+        )
+        .join('')}
+    </div>
+  `;
+}
+
 function renderStudyCenterView(container) {
   const tabs = [
     { id: 'guides', label: 'Panduan 23 Tipe Soal' },
     { id: 'frameworks', label: 'Kerangka Aman 2025' },
+    { id: 'timing', label: 'Manajemen Waktu' },
     { id: 'collocations', label: 'Collocations & Flashcard' },
     { id: 'glossary', label: 'Glossary PTE' },
     { id: 'checklist', label: 'Checklist & Hari H' }
@@ -3328,6 +3406,8 @@ function renderStudyCenterView(container) {
             ${g.zeroScoreTraps.map((z) => `<li>${escapeHtml(z)}</li>`).join('')}
           </ul>
         </div>
+
+        ${renderModelWalkthroughHtml(MODEL_WALKTHROUGH_MAP.get(g.code))}
       </div>
     `;
   } else if (uiState.materiTab === 'frameworks') {
@@ -3357,6 +3437,8 @@ function renderStudyCenterView(container) {
         ).join('')}
       </div>
     `;
+  } else if (uiState.materiTab === 'timing') {
+    bodyHtml = renderSectionTimePlanHtml();
   } else if (uiState.materiTab === 'collocations') {
     const cats = ['all', ...new Set(ACADEMIC_COLLOCATIONS.map((c) => c.category))];
     const deck = ACADEMIC_COLLOCATIONS.filter(
@@ -3510,7 +3592,7 @@ function renderStudyCenterView(container) {
   container.innerHTML = `
     <div>
       <h1>Pusat Materi Lengkap PTE Academic 2025</h1>
-      <p class="helper-text">Semua ringkasan strategi, kerangka jawaban, collocations, glossary, dan checklist persiapan PTE Academic edisi 2025 dalam satu tempat.</p>
+      <p class="helper-text">Strategi, contoh soal dan jawaban lengkap tiap tipe soal, kerangka jawaban, manajemen waktu, collocations, glossary, dan checklist persiapan PTE Academic edisi 2025 dalam satu tempat.</p>
     </div>
 
     <div class="subtabs-row" role="tablist" aria-label="Submenu Pusat Materi">
